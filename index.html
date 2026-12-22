@@ -43,13 +43,15 @@
   --accent: #fa243c;
   --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
   --line: rgba(60, 60, 67, 0.11);
-  --glass: rgba(255, 255, 255, 0.80);
-  --glass-strong: rgba(250, 250, 252, 0.88);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-active: rgba(0, 0, 0, 0.06);
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04);
-  --slider-track: #e5e5ea;
+  --glass: rgba(255, 255, 255, 0.56);
+  --glass-strong: rgba(252, 252, 254, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-edge: rgba(0, 0, 0, 0.08);
+  --glass-active: rgba(0, 0, 0, 0.07);
+  --shadow-glass: 0 10px 34px rgba(0, 0, 0, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.04);
+  --slider-track: rgba(60, 60, 67, 0.16);
+  --slider-fill: #1c1c1e;
   --slider-thumb: #ffffff;
   --slider-thumb-shadow: 0 2px 8px rgba(0,0,0,0.22);
   --backdrop: rgba(0, 0, 0, 0.34);
@@ -70,13 +72,15 @@ html[data-theme="dark"] {
   --accent: #ff375f;
   --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
   --line: rgba(255, 255, 255, 0.10);
-  --glass: rgba(28, 28, 30, 0.80);
-  --glass-strong: rgba(34, 34, 38, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-active: rgba(255, 255, 255, 0.12);
-  --shadow-glass: 0 10px 36px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.30);
-  --slider-track: #3a3a3c;
+  --glass: rgba(30, 30, 34, 0.50);
+  --glass-strong: rgba(32, 32, 36, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-edge: rgba(255, 255, 255, 0.10);
+  --glass-active: rgba(255, 255, 255, 0.14);
+  --shadow-glass: 0 12px 38px rgba(0, 0, 0, 0.52), inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.30);
+  --slider-track: rgba(255, 255, 255, 0.20);
+  --slider-fill: #ffffff;
   --slider-thumb: #ffffff;
   --slider-thumb-shadow: 0 2px 8px rgba(0,0,0,0.45);
   --backdrop: rgba(0, 0, 0, 0.62);
@@ -89,14 +93,14 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   overscroll-behavior: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 input, textarea, select {
   -webkit-user-select: text;
@@ -107,6 +111,25 @@ input, textarea, select {
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
 img { display: block; max-width: 100%; -webkit-user-drag: none; }
 
+.status-scrim {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: calc(env(safe-area-inset-top) + 6px);
+  z-index: 40;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--bg) 60%, transparent 100%);
+}
+.bottom-fade {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: calc(156px + env(safe-area-inset-bottom));
+  z-index: 15;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, var(--bg) 96%);
+}
+html[data-theme="dark"] .bottom-fade {
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.86) 82%, var(--bg) 100%);
+}
 .app {
   max-width: 560px;
   margin: 0 auto;
@@ -163,11 +186,12 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
 .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff9500; }
 
 .large-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
   font-size: 34px;
   font-weight: 700;
-  letter-spacing: -0.8px;
-  line-height: 1.1;
-  margin: 2px 0 18px;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
+  margin: 0;
 }
 .section-title {
   font-size: 22px;
@@ -455,8 +479,8 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
   border-radius: 999px;
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: var(--shadow-glass);
   display: none;
   align-items: center;
@@ -486,8 +510,8 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
   border-radius: 999px;
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: var(--shadow-glass);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -510,13 +534,14 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
 
 /* Full-screen Now Playing sheet with dynamic blurred cover glow */
 .player-sheet {
+  will-change: transform;
   position: fixed;
   inset: 0;
   z-index: 50;
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  padding: calc(10px + env(safe-area-inset-top)) 26px calc(22px + env(safe-area-inset-bottom));
+  padding: calc(14px + env(safe-area-inset-top)) 26px calc(24px + env(safe-area-inset-bottom));
   transform: translateY(105%);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
@@ -531,13 +556,14 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
   z-index: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(70px) saturate(180%);
+  filter: blur(38px) saturate(145%);
+  transform: translate3d(0,0,0);
   opacity: 0;
   transition: opacity 0.45s ease;
   pointer-events: none;
 }
-html[data-theme="light"] .player-sheet.has-cover .player-bg-blur { opacity: 0.28; }
-html[data-theme="dark"] .player-sheet.has-cover .player-bg-blur { opacity: 0.45; }
+html[data-theme="light"] .player-sheet.has-cover .player-bg-blur { opacity: 0.12; filter: blur(40px) brightness(1.25); }
+html[data-theme="dark"] .player-sheet.has-cover .player-bg-blur { opacity: 0.32; filter: blur(40px) brightness(0.85); }
 .player-sheet > *:not(.player-bg-blur) { position: relative; z-index: 1; }
 
 .sheet-handle { width: 38px; height: 5px; border-radius: 999px; background: var(--line); margin: 0 auto 10px; flex: none; }
@@ -578,22 +604,24 @@ html[data-theme="dark"] .player-sheet.has-cover .player-bg-blur { opacity: 0.45;
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 7px;
   border-radius: 999px;
-  background: var(--slider-track);
+  background: linear-gradient(to right, var(--slider-fill) var(--pct, 0%), var(--slider-track) var(--pct, 0%));
   outline: none;
-  margin: 8px 0;
+  margin: 10px 0 6px;
+  cursor: pointer;
 }
 .ios-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--slider-thumb);
-  box-shadow: var(--slider-thumb-shadow);
+  background: var(--slider-fill);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+  transition: transform 0.12s ease;
 }
-.ios-range.seek-range::-webkit-slider-thumb { width: 26px; height: 18px; border-radius: 999px; }
+.ios-range:active::-webkit-slider-thumb { transform: scale(1.45); }
 
 .time-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-bottom: 16px; }
 .controls-row { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; margin-bottom: 20px; }
@@ -648,6 +676,7 @@ html[data-theme="dark"] .player-sheet.has-cover .player-bg-blur { opacity: 0.45;
 .backdrop { position: fixed; inset: 0; z-index: 60; background: var(--backdrop); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
 .backdrop.open { opacity: 1; pointer-events: auto; }
 .modal-sheet {
+  will-change: transform;
   position: fixed;
   left: 0;
   right: 0;
@@ -813,16 +842,149 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
 .playlist-info { flex: 1; min-width: 0; text-align: left; }
 .playlist-info .t { font-size: 16px; font-weight: 600; }
 .playlist-info .c { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+/* Live equalizer bars on playing track row */
+.track-art { position: relative; }
+.eq-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.44);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+}
+.track-row.playing .eq-overlay { display: flex; }
+.eq-bar {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: #fff;
+  animation: eqPulse 0.85s ease-in-out infinite;
+}
+.eq-bar:nth-child(2) { animation-delay: 0.2s; height: 17px; }
+.eq-bar:nth-child(3) { animation-delay: 0.4s; height: 10px; }
+.track-row.paused-eq .eq-bar { animation-play-state: paused; height: 5px; }
+@keyframes eqPulse {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+/* 2x2 Playlist Collage */
+.pl-collage {
+  width: 48px; height: 48px;
+  border-radius: 11px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  background: var(--art-bg);
+  flex: none;
+}
+.pl-collage img { width: 100%; height: 100%; object-fit: cover; }
+.pl-collage .cell-empty { background: var(--art-bg); display: grid; place-items: center; color: var(--art-icon); }
+.pl-collage .cell-empty svg { width: 12px; height: 12px; opacity: 0.5; }
+
+.size-pill {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  background: var(--surface-2);
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex: none;
+}
+.compress-banner {
+  position: fixed;
+  z-index: 120;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top) + 12px);
+  background: rgba(28, 28, 30, 0.94);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+  max-width: 90%;
+}
+.compress-banner.show { display: flex; }
+
+
+/* Lightweight GPU-accelerated Apple-style micro-animations */
+@keyframes viewEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.view.active { animation: viewEnter 0.16s ease-out both; }
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.32); }
+  68% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.fav-btn.pop { animation: heartPop 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes artSwap {
+  from { opacity: 0.45; transform: scale(0.94); }
+  to { opacity: 1; }
+}
+.big-art.swap { animation: artSwap 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Smooth mini-player slide-in instead of abrupt pop */
+.mini-player {
+  display: flex !important;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+.mini-player.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.mini-player.visible:active { transform: scale(0.975); }
+
+/* Subtle tactile press feedback */
+.track-info:active { opacity: 0.6; }
+.tabbtn { transition: background-color 0.22s ease, color 0.2s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1); }
+.tabbtn:active { transform: scale(0.92); }
+.genre-tile { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease; }
+.genre-tile:active { transform: scale(0.94); filter: brightness(0.92); }
+.primary-btn, .secondary-btn { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease; }
+.primary-btn:active, .secondary-btn:active { transform: scale(0.97); }
+.ctrl-btn.play-main:active { transform: scale(0.86); }
+
+/* Contained cards for fast scrolling */
+.track-row, .lib-card, .genre-tile, .hero-card, .sq-card { contain: layout style; }
+
+/* Respect iOS Reduce Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 </style>
 </head>
 <body>
+<div class="status-scrim"></div>
 
 <main class="app">
   <!-- ГЛАВНАЯ -->
   <section class="view active" id="view-home">
-    <div class="topbar">
-      <span class="offline-badge" id="offlineBadge"><span class="offline-dot"></span>Офлайн</span>
-      <span style="flex:1"></span>
+    <div class="topbar" style="margin-bottom:14px;align-items:center">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <h1 class="large-title">Главная</h1>
+        <span class="offline-badge" id="offlineBadge"><span class="offline-dot"></span>Офлайн</span>
+      </div>
       <button class="circle-btn" id="openSettingsBtn" aria-label="Настройки">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3.2"/>
@@ -830,19 +992,17 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
         </svg>
       </button>
     </div>
-    <h1 class="large-title" style="margin-bottom:6px">Главная</h1>
     <div id="homeContent"></div>
   </section>
 
   <!-- МЕДИАТЕКА -->
   <section class="view" id="view-library">
     <div id="libMain">
-      <div class="topbar" style="justify-content:flex-end">
-        <button class="circle-btn" id="openAddFromLib" aria-label="Добавить музыку">
+      <div class="topbar" style="margin-bottom:16px;align-items:center">
+          <button class="circle-btn" id="openAddFromLib" aria-label="Добавить музыку">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
       </div>
-      <h1 class="large-title">Медиатека</h1>
 
       <div class="lib-group-label" style="margin-top:4px">
         <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 11h10M4 16h7M17 16V6l4-1v9"/><circle cx="15" cy="17" r="2.2" fill="var(--accent)" stroke="none"/></svg>
@@ -937,6 +1097,7 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
   </section>
 </main>
 
+<div class="bottom-fade"></div>
 <!-- МИНИ-ПЛЕЕР -->
 <div class="mini-player" id="miniPlayer">
   <div class="mini-art" id="miniArt"></div>
@@ -966,7 +1127,6 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
 <!-- ПОЛНОЭКРАННЫЙ ПЛЕЕР -->
 <section class="player-sheet" id="playerSheet" aria-label="Сейчас играет">
   <div class="player-bg-blur" id="playerBgBlur"></div>
-  <div class="sheet-handle"></div>
   <div class="player-head">
     <button class="player-icon-btn" id="closePlayer" aria-label="Свернуть">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -1010,11 +1170,7 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
     </button>
   </div>
 
-  <div class="volume-row">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg>
-    <input class="ios-range" id="volumeRange" type="range" min="0" max="1" step="0.01" value="1">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-  </div>
+  <div style="text-align:center;font-size:11px;color:var(--text-tertiary);margin:-6px 0 16px;letter-spacing:0.01em">Громкость регулируется боковыми кнопками iPhone</div>
 
   <div class="player-footer-row">
     <button class="speed-pill" id="speedCycleBtn">1×</button>
@@ -1071,8 +1227,16 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
       </span>
       <span class="val">›</span>
     </button>
+    <div class="group-row">
+      <span>Сжимать тяжёлые файлы (&gt; 6 МБ)</span>
+      <label class="switch"><input type="checkbox" id="autoCompressToggle"><span class="switch-slider"></span></label>
+    </div>
+    <button class="group-row" id="compressBitrateRow">
+      <span>Битрейт сжатия</span>
+      <span class="val" id="compressBitrateVal">128 кбит/с</span>
+    </button>
     <button class="group-row" id="exportBackupBtn">
-      <span>Экспорт копии медиатеки</span>
+      <span>Экспорт копии (без аудио)</span>
       <span class="val" style="color:var(--accent)">JSON</span>
     </button>
     <button class="group-row" id="importBackupBtn">
@@ -1100,7 +1264,7 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
 
   <div class="group-title">О приложении</div>
   <div class="group-card">
-    <div class="group-row"><span>Версия</span><span class="val">2.1</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">2.6</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <div class="group-row"><span>Память сайта</span><span class="val" id="quotaVal">—</span></div>
@@ -1133,7 +1297,11 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
       <button class="primary-btn" id="urlAddBtn">＋</button>
     </div>
     <div class="status-box" id="urlStatus"></div>
-    <div class="group-note" style="padding:10px 2px 0">Поддерживаются прямые ссылки на аудиофайлы с разрешённым CORS. YouTube, Spotify и Apple Music не отдают прямой аудиофайл и не обходятся.</div>
+    <div class="group-row" style="padding:10px 2px 4px;border:0">
+      <span style="font-size:14px">Сохранять офлайн (в память iPhone)</span>
+      <label class="switch"><input type="checkbox" id="urlSaveOfflineToggle" checked><span class="switch-slider"></span></label>
+    </div>
+    <div class="group-note" style="padding:6px 2px 0">Если выключить — трек будет играть по сети и займёт 0 МБ (скачать его можно позже через «•••»). YouTube, Spotify и Apple Music не поддерживаются.</div><!-- -->
   </div>
 </div>
 
@@ -1146,6 +1314,9 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
   <div class="group-card">
     <button class="group-row" id="menuPlayNextBtn"><span>Играть следующим</span></button>
     <button class="group-row" id="menuFavBtn"><span>В избранное</span></button>
+    <button class="group-row" id="menuCompressBtn"><span>Сжать трек (экономия места)</span></button>
+    <button class="group-row" id="menuOfflineBtn" style="display:none"><span>Скачать офлайн</span></button>
+    <button class="group-row" id="menuRemoveFromPlBtn" style="display:none"><span class="danger-text">Убрать из этого плейлиста</span></button>
     <button class="group-row" id="menuEditBtn"><span>Изменить информацию, обложку и текст</span></button>
     <button class="group-row" id="menuPlaylistBtn"><span>Добавить в плейлист</span></button>
     <button class="group-row" id="menuDeleteBtn"><span class="danger-text">Удалить с устройства</span></button>
@@ -1237,6 +1408,7 @@ textarea.field { min-height: 110px; resize: vertical; line-height: 1.4; }
   </div>
 </div>
 
+<div class="compress-banner" id="compressBanner">Сжатие…</div>
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
@@ -1247,14 +1419,14 @@ const STORE_TRACKS = 'tracks';
 const STORE_PLAYLISTS = 'playlists';
 
 const GENRES = [
-  { name: 'Хиты', color: '#ff4f5e' },
-  { name: 'Электронная', color: '#d846ef' },
-  { name: 'Рэп', color: '#ffd000' },
-  { name: 'Поп', color: '#ff3e6c' },
-  { name: 'Рок', color: '#ff9340' },
-  { name: 'Инди', color: '#0099ff' },
-  { name: 'Классика', color: '#00c86b' },
-  { name: 'Джаз', color: '#3f549b' }
+  { name: 'Хиты', color: 'linear-gradient(135deg, #ff375f, #e11d48)' },
+  { name: 'Электронная', color: 'linear-gradient(135deg, #a855f7, #7c3aed)' },
+  { name: 'Рэп', color: 'linear-gradient(135deg, #f59e0b, #d97706)' },
+  { name: 'Поп', color: 'linear-gradient(135deg, #ec4899, #db2777)' },
+  { name: 'Рок', color: 'linear-gradient(135deg, #ef4444, #b91c1c)' },
+  { name: 'Инди', color: 'linear-gradient(135deg, #0ea5e9, #2563eb)' },
+  { name: 'Классика', color: 'linear-gradient(135deg, #10b981, #047857)' },
+  { name: 'Джаз', color: 'linear-gradient(135deg, #4f46e5, #312e81)' }
 ];
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
@@ -1284,6 +1456,10 @@ let playbackSpeed = 1;
 let resetSpeedOnChange = localStorage.getItem('musica_reset_speed') === '1';
 let sleepEndTime = null;
 let sleepEndTrack = false;
+let autoCompress = localStorage.getItem('musica_auto_compress') === '1';
+let compressBitrate = Number(localStorage.getItem('musica_compress_kbps') || 128);
+let isCompressing = false;
+let activeMenuPlaylistId = null;
 let sleepTimerId = null;
 let parsedLyrics = [];
 
@@ -1296,6 +1472,12 @@ function esc(s) {
 function fmtTime(sec) {
   if (!isFinite(sec) || sec < 0) return '0:00';
   return Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
+}
+function guessAudioMime(name, fallback) {
+  if (fallback && fallback.startsWith('audio/')) return fallback;
+  const ext = (name || '').toLowerCase().split('.').pop();
+  const map = { mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm' };
+  return map[ext] || 'audio/mpeg';
 }
 function fmtBytes(bytes) {
   if (!bytes || bytes <= 0) return '0 МБ';
@@ -1332,6 +1514,126 @@ if (window.matchMedia) {
   if (mq.addEventListener) mq.addEventListener('change', () => {
     if ((localStorage.getItem('musica_theme') || 'light') === 'auto') applyTheme('auto');
   });
+}
+
+
+/* MP3 Compression helper (loads local ./lame.min.js or CDN fallback when online) */
+function loadLameJs() {
+  if (window.lamejs && window.lamejs.Mp3Encoder) return Promise.resolve(true);
+  const tryLoad = (src) => new Promise((res) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => res(!!(window.lamejs && window.lamejs.Mp3Encoder));
+    s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+  return tryLoad('./lame.min.js').then((ok) => ok ? true : (navigator.onLine ? tryLoad('https://cdn.jsdelivr.net/npm/lamejs/lame.min.js') : false));
+}
+
+function showCompressBanner(text) {
+  const b = $('compressBanner');
+  if (!text) { b.classList.remove('show'); return; }
+  b.textContent = text;
+  b.classList.add('show');
+}
+
+async function compressAudioBlob(blob, kbps = 128, label = '') {
+  if (isCompressing) { toast('Дождитесь окончания текущего сжатия'); return null; }
+  isCompressing = true;
+  try {
+    showCompressBanner(`Подготовка кодера…`);
+    const ok = await loadLameJs();
+    if (!ok) {
+      showCompressBanner('');
+      toast('Для офлайн-сжатия нужен файл lame.min.js или интернет');
+      return null;
+    }
+    showCompressBanner(`Декодирую ${label || 'трек'}…`);
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const ab = await blob.arrayBuffer();
+    const decoded = await ctx.decodeAudioData(ab);
+    try { await ctx.close(); } catch (e) {}
+
+    const ch = Math.min(2, decoded.numberOfChannels);
+    const sr = decoded.sampleRate;
+    const leftF = decoded.getChannelData(0);
+    const rightF = ch === 2 ? decoded.getChannelData(1) : leftF;
+    const toI16 = (f) => {
+      const i16 = new Int16Array(f.length);
+      for (let i = 0; i < f.length; i++) {
+        const s = Math.max(-1, Math.min(1, f[i]));
+        i16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      return i16;
+    };
+    const left = toI16(leftF);
+    const right = ch === 2 ? toI16(rightF) : left;
+    const enc = new lamejs.Mp3Encoder(ch, sr, kbps);
+    const block = 1152;
+    const chunks = [];
+    for (let i = 0; i < left.length; i += block) {
+      const l = left.subarray(i, i + block);
+      const buf = ch === 2 ? enc.encodeBuffer(l, right.subarray(i, i + block)) : enc.encodeBuffer(l);
+      if (buf.length > 0) chunks.push(buf);
+      if (i % (block * 60) === 0) {
+        const pct = Math.min(99, Math.round((i / left.length) * 100));
+        showCompressBanner(`Сжатие ${label || 'трека'}: ${pct}%`);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+    const end = enc.flush();
+    if (end.length > 0) chunks.push(end);
+    showCompressBanner('');
+    return new Blob(chunks, { type: 'audio/mpeg' });
+  } catch (err) {
+    showCompressBanner('');
+    toast('Не удалось сжать этот файл в Safari');
+    return null;
+  } finally {
+    isCompressing = false;
+  }
+}
+
+async function readM4ATags(file) {
+  const out = {};
+  try {
+    const ab = await file.slice(0, Math.min(file.size, 2 * 1024 * 1024)).arrayBuffer();
+    const u = new Uint8Array(ab);
+    const dec = new TextDecoder('utf-8', { fatal: false });
+    const findAtom = (nameBytes, start, end) => {
+      for (let i = start; i + 8 <= end; i++) {
+        if (u[i+4] === nameBytes[0] && u[i+5] === nameBytes[1] && u[i+6] === nameBytes[2] && u[i+7] === nameBytes[3]) {
+          const sz = ((u[i] << 24) | (u[i+1] << 16) | (u[i+2] << 8) | u[i+3]) >>> 0;
+          if (sz >= 8 && i + sz <= u.length) return { pos: i, size: sz };
+        }
+      }
+      return null;
+    };
+    const readTextAtom = (tag, ilstStart, ilstEnd) => {
+      const a = findAtom(tag, ilstStart, ilstEnd);
+      if (!a) return '';
+      const d = findAtom([0x64,0x61,0x74,0x61], a.pos + 8, a.pos + a.size);
+      if (!d || d.size <= 16) return '';
+      return dec.decode(u.subarray(d.pos + 16, d.pos + d.size)).trim();
+    };
+    const ilst = findAtom([0x69,0x6c,0x73,0x74], 0, u.length);
+    if (!ilst) return out;
+    const is = ilst.pos + 8, ie = ilst.pos + ilst.size;
+    out.title = readTextAtom([0xa9,0x6e,0x61,0x6d], is, ie);
+    out.artist = readTextAtom([0xa9,0x41,0x52,0x54], is, ie);
+    out.album = readTextAtom([0xa9,0x61,0x6c,0x62], is, ie);
+    const covr = findAtom([0x63,0x6f,0x76,0x72], is, ie);
+    if (covr) {
+      const d = findAtom([0x64,0x61,0x74,0x61], covr.pos + 8, covr.pos + covr.size);
+      if (d && d.size > 16) {
+        const typeFlag = u[d.pos + 11];
+        const mime = typeFlag === 14 ? 'image/png' : 'image/jpeg';
+        out.coverBlob = new Blob([u.subarray(d.pos + 16, d.pos + d.size)], { type: mime });
+      }
+    }
+  } catch (e) {}
+  return out;
 }
 
 /* Pure-JS offline ID3v2.3 / v2.4 parser (title, artist, album, genre, APIC cover) */
@@ -1423,8 +1725,8 @@ function openDB() {
 }
 function store(name, mode = 'readonly') { return db.transaction(name, mode).objectStore(name); }
 function idbGetAll(name) { return new Promise((res, rej) => { const r = store(name).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); }
-function idbAdd(name, val) { return new Promise((res, rej) => { const r = store(name, 'readwrite').add(val); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-function idbPut(name, val) { return new Promise((res, rej) => { const r = store(name, 'readwrite').put(val); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+function idbAdd(name, val) { return new Promise((res, rej) => { const r = store(name, 'readwrite').add(val); r.onsuccess = () => res(r.result); r.onerror = () => { if (r.error && r.error.name === 'QuotaExceededError') toast('Недостаточно места на iPhone'); rej(r.error); }; }); }
+function idbPut(name, val) { return new Promise((res, rej) => { const r = store(name, 'readwrite').put(val); r.onsuccess = () => res(r.result); r.onerror = () => { if (r.error && r.error.name === 'QuotaExceededError') toast('Недостаточно места на iPhone'); rej(r.error); }; }); }
 function idbDel(name, id) { return new Promise((res, rej) => { const r = store(name, 'readwrite').delete(id); r.onsuccess = () => res(); r.onerror = () => rej(r.error); }); }
 
 function sortTracksList(list) {
@@ -1432,6 +1734,7 @@ function sortTracksList(list) {
   if (sortMode === 'title') arr.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ru'));
   else if (sortMode === 'artist') arr.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', 'ru'));
   else if (sortMode === 'plays') arr.sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+  else if (sortMode === 'size') arr.sort((a, b) => (b.size || 0) - (a.size || 0));
   else arr.sort((a, b) => (b.added || 0) - (a.added || 0));
   return arr;
 }
@@ -1448,19 +1751,25 @@ async function reloadData() {
 }
 
 function getTrack(id) { return tracks.find((t) => t.id === id) || null; }
-function artHtml(track) { return track && track.cover ? `<img src="${track.cover}" alt="">` : ICON_NOTE; }
-function trackRowHtml(t) {
+function artHtml(track) { return track && track.cover ? `<img src="${track.cover}" alt="" decoding="async" loading="lazy">` : ICON_NOTE; }
+function trackRowHtml(t, opts = {}) {
   const isPlaying = t.id === currentTrackId;
+  const isPaused = isPlaying && audio.paused;
   const metaParts = [t.artist || 'Неизвестный исполнитель'];
   if (t.album) metaParts.push(t.album);
+  const badge = opts.showSize
+    ? (t.blob ? `<span class="size-pill">${fmtBytes(t.size || t.blob.size)}</span>` : '<span class="size-pill">Онлайн</span>')
+    : (!t.blob && t.url ? '<span class="size-pill">Онлайн</span>' : '');
+  const plAttr = opts.playlistId ? ` data-menu-pl="${opts.playlistId}"` : '';
   return `
-    <div class="track-row ${isPlaying ? 'playing' : ''}">
-      <div class="track-art">${artHtml(t)}</div>
+    <div class="track-row ${isPlaying ? 'playing' : ''} ${isPaused ? 'paused-eq' : ''}">
+      <div class="track-art">${artHtml(t)}<div class="eq-overlay"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div></div>
       <button class="track-info" data-play-id="${t.id}">
         <div class="track-title">${esc(t.title)}</div>
         <div class="track-meta">${t.favorite ? '<span class="fav-dot">♥</span>' : ''}<span>${esc(metaParts.join(' · '))}</span></div>
       </button>
-      <button class="track-more" data-menu-id="${t.id}" aria-label="Действия">${ICON_MORE}</button>
+      ${badge}
+      <button class="track-more" data-menu-id="${t.id}"${plAttr} aria-label="Действия">${ICON_MORE}</button>
     </div>`;
 }
 
@@ -1522,7 +1831,7 @@ function renderHome() {
     <div class="h-scroll">
       ${forYou.map((t) => `
         <button class="hero-card" data-play-id="${t.id}">
-          ${t.cover ? `<img src="${t.cover}" alt="">` : `<div class="art-placeholder">${ICON_NOTE}</div>`}
+          ${t.cover ? `<img src="${t.cover}" alt="" decoding="async" loading="lazy">` : `<div class="art-placeholder">${ICON_NOTE}</div>`}
           <div class="overlay">
             <div class="t">${esc(t.title)}</div>
             <div class="a">${esc(t.artist || 'Неизвестный исполнитель')}</div>
@@ -1579,6 +1888,7 @@ function sortBarHtml(count) {
       <option value="title" ${sortMode==='title'?'selected':''}>По названию</option>
       <option value="artist" ${sortMode==='artist'?'selected':''}>По артисту</option>
       <option value="plays" ${sortMode==='plays'?'selected':''}>Часто слушаемые</option>
+      <option value="size" ${sortMode==='size'?'selected':''}>По размеру</option>
     </select>
   </div>`;
 }
@@ -1607,7 +1917,7 @@ function openLibSub(type) {
     actionBtn.style.display = 'grid';
     actionBtn.onclick = () => openModal('addSheet');
     const list = sortTracksList(tracks);
-    body.innerHTML = list.length ? `${sortBarHtml(list.length)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>` : '<div class="empty-state">Медиатека пуста.<br>Нажмите «+», чтобы добавить трек.</div>';
+    body.innerHTML = list.length ? `${sortBarHtml(list.length)}<div class="track-list">${list.map((t) => trackRowHtml(t, { showSize: type === 'downloaded' })).join('')}</div>` : '<div class="empty-state">Медиатека пуста.<br>Нажмите «+», чтобы добавить трек.</div>';
     bindSortSelect();
     return;
   }
@@ -1620,7 +1930,7 @@ function openLibSub(type) {
       <div class="group-row"><span>Треков на устройстве</span><span class="val">${tracks.length}</span></div>
       <div class="group-row"><span>Размер аудио</span><span class="val">${fmtBytes(totalStorageBytes())}</span></div>
       <div class="group-row"><span>Статус сети</span><span class="val">${navigator.onLine ? 'Онлайн' : 'Офлайн'}</span></div>
-    </div>${list.length ? `${sortBarHtml(list.length)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>` : '<div class="empty-state">Нет сохранённых треков.</div>'}`;
+    </div>${list.length ? `${sortBarHtml(list.length)}<div class="track-list">${list.map((t) => trackRowHtml(t, { showSize: type === 'downloaded' })).join('')}</div>` : '<div class="empty-state">Нет сохранённых треков.</div>'}`;
     bindSortSelect();
     return;
   }
@@ -1637,7 +1947,11 @@ function openLibSub(type) {
     actionBtn.onclick = promptCreatePlaylist;
     body.innerHTML = playlists.length ? playlists.map((p) => {
       const cnt = (p.trackIds || []).filter((id) => tracks.some((t) => t.id === id)).length;
-      return `<div class="playlist-card"><span class="lib-badge badge-pink">${ICON_NOTE}</span><button class="playlist-info" data-open-pl="${p.id}"><div class="t">${esc(p.name)}</div><div class="c">${cnt} трек.</div></button><button class="track-more" data-del-pl="${p.id}" aria-label="Удалить">${ICON_MORE}</button></div>`;
+      const covers = (p.trackIds || []).map((id) => getTrack(id)).filter((t) => t && t.cover).slice(0, 4);
+      const artBox = covers.length
+        ? `<div class="pl-collage">${[0,1,2,3].map((i) => covers[i] ? `<img src="${covers[i].cover}" alt="" decoding="async" loading="lazy">` : `<div class="cell-empty">${ICON_NOTE}</div>`).join('')}</div>`
+        : `<span class="lib-badge badge-pink">${ICON_NOTE}</span>`;
+      return `<div class="playlist-card">${artBox}<button class="playlist-info" data-open-pl="${p.id}"><div class="t">${esc(p.name)}</div><div class="c">${cnt} трек.</div></button><button class="track-more" data-pl-menu="${p.id}" aria-label="Меню">${ICON_MORE}</button></div>`;
     }).join('') : '<div class="empty-state">Пока нет плейлистов.<br>Нажмите «+» справа вверху.</div>';
     return;
   }
@@ -1647,7 +1961,7 @@ function openLibSub(type) {
     if (!p) { openLibSub('playlists'); return; }
     titleEl.textContent = p.name;
     const plTracks = (p.trackIds || []).map((id) => getTrack(id)).filter(Boolean);
-    body.innerHTML = plTracks.length ? `<button class="primary-btn" style="margin-bottom:12px" id="playPlaylistAll">▶ Слушать плейлист</button><div class="track-list">${plTracks.map(trackRowHtml).join('')}</div>` : '<div class="empty-state">В плейлисте пока пусто.</div>';
+    body.innerHTML = plTracks.length ? `<button class="primary-btn" style="margin-bottom:12px" id="playPlaylistAll">▶ Слушать плейлист</button><div class="track-list">${plTracks.map((t) => trackRowHtml(t, { playlistId: p.id })).join('')}</div>` : '<div class="empty-state">В плейлисте пока пусто.</div>';
     const playAll = $('playPlaylistAll');
     if (playAll) playAll.onclick = () => { queue = plTracks.map((t) => t.id); playTrack(plTracks[0].id); };
     return;
@@ -1699,6 +2013,16 @@ function dataUrlToBlob(dataUrl) {
   return new Blob([arr], { type: mime });
 }
 
+function syncPlayingHighlights() {
+  document.querySelectorAll('.track-row').forEach((row) => {
+    const btn = row.querySelector('[data-play-id]');
+    if (!btn) return;
+    const isP = Number(btn.dataset.playId) === currentTrackId;
+    row.classList.toggle('playing', isP);
+    row.classList.toggle('paused-eq', isP && audio.paused);
+  });
+}
+
 function updatePlayerUI() {
   const t = getTrack(currentTrackId);
   const playing = !audio.paused && !!t;
@@ -1715,6 +2039,7 @@ function updatePlayerUI() {
   $('speedCycleBtn').classList.toggle('active', playbackSpeed !== 1);
   $('settingsSpeedVal').textContent = playbackSpeed + '×';
   $('lyricsBtn').classList.toggle('active', !!(t && t.lyrics));
+  syncPlayingHighlights();
 
   if (t) {
     $('miniArt').innerHTML = artHtml(t);
@@ -1779,9 +2104,18 @@ async function playTrack(id) {
   currentTrackId = id;
   if (resetSpeedOnChange) playbackSpeed = 1;
   if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
-  const src = t.blob ? (objectUrl = URL.createObjectURL(t.blob)) : t.url;
+  let src = null;
+  if (t.blob) {
+    const fixedBlob = t.blob.type && t.blob.type.startsWith('audio/')
+      ? t.blob
+      : new Blob([t.blob], { type: guessAudioMime(t.title, t.type) });
+    src = objectUrl = URL.createObjectURL(fixedBlob);
+  } else if (t.url) {
+    src = t.url;
+  }
   if (!src) { toast('Аудиофайл недоступен'); return; }
   audio.src = src;
+  audio.load();
   audio.playbackRate = playbackSpeed;
   t.lastPlayed = Date.now();
   t.playCount = (t.playCount || 0) + 1;
@@ -1789,9 +2123,10 @@ async function playTrack(id) {
   parsedLyrics = parseLyrics(t.lyrics || '');
   updatePlayerUI();
   updateMediaSession(t);
-  try { await audio.play(); } catch (err) { toast('Нажмите ▶ для запуска'); }
-  renderHome();
-  if (libView) openLibSub(libView);
+  try { await audio.play(); } catch (err) {
+    if (err && err.name !== 'AbortError') toast('Нажмите ▶ для запуска');
+  }
+  syncPlayingHighlights();
 }
 
 function togglePlay() {
@@ -1974,22 +2309,35 @@ async function importFiles(fileList) {
       title = parts.slice(1).join(' - ').trim() || clean;
     }
 
-    const tags = await readID3(f);
+    const tags = /\.(m4a|mp4)$/i.test(f.name) ? await readM4ATags(f) : await readID3(f);
     let cover = null;
     if (tags.coverBlob) {
       try { cover = await resizeImageToDataUrl(tags.coverBlob, 480); } catch (e) {}
     }
 
+    const mime = guessAudioMime(f.name, f.type);
+    const finalTitle = tags.title || title;
+    const isDup = tracks.some((tr) => tr.size === f.size && tr.title === finalTitle);
+    if (isDup) continue;
+    let cleanBlob = f;
+    try {
+      const ab = await f.arrayBuffer();
+      cleanBlob = new Blob([ab], { type: mime });
+    } catch (e) {}
+    if (autoCompress && cleanBlob.size > 6 * 1024 * 1024) {
+      const comp = await compressAudioBlob(cleanBlob, compressBitrate, finalTitle);
+      if (comp && comp.size < cleanBlob.size) { cleanBlob = comp; }
+    }
     await idbAdd(STORE_TRACKS, {
-      title: tags.title || title,
+      title: finalTitle,
       artist: tags.artist || artist,
       album: tags.album || '',
       genre: tags.genre || '',
       lyrics: '',
       cover,
-      blob: f,
-      type: f.type || 'audio/mpeg',
-      size: f.size || 0,
+      blob: cleanBlob,
+      type: mime,
+      size: cleanBlob.size || f.size || 0,
       favorite: false,
       playCount: 0,
       added: Date.now(),
@@ -2009,6 +2357,20 @@ async function addByUrl() {
   if (!/^https?:\/\//i.test(url)) { showUrlStatus('Введите корректную ссылку https:// или http://', 'err'); return; }
   if (/youtube\.com|youtu\.be|spotify\.com|music\.apple\.com/i.test(url)) {
     showUrlStatus('Ссылки на YouTube, Spotify и Apple Music не содержат открытый аудиофайл. Импортируйте файл через «Файлы».', 'err');
+    return;
+  }
+  const saveOffline = $('urlSaveOfflineToggle').checked;
+  if (!saveOffline) {
+    const rawName = decodeURIComponent(url.split('/').pop().split('?')[0] || 'Трек');
+    const title = rawName.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim() || 'Аудио по ссылке';
+    await idbAdd(STORE_TRACKS, {
+      title, artist: 'Онлайн-поток', album: '', genre: '', lyrics: '', cover: null,
+      blob: null, url, sourceUrl: url, type: 'audio/mpeg', size: 0,
+      favorite: false, playCount: 0, added: Date.now(), lastPlayed: 0
+    });
+    $('urlInput').value = '';
+    showUrlStatus('Добавлено в онлайн-режиме (0 МБ на iPhone).', 'ok');
+    await reloadData();
     return;
   }
   showUrlStatus('Скачиваю аудиофайл…');
@@ -2088,12 +2450,26 @@ async function importBackup(file) {
 }
 
 /* Track menu & Edit */
-function openTrackMenu(id) {
+function openTrackMenu(id, playlistId = null) {
   const t = getTrack(id);
   if (!t) return;
   menuTrackId = id;
+  activeMenuPlaylistId = playlistId;
   $('menuTrackTitle').textContent = t.title;
   $('menuFavBtn').innerHTML = `<span>${t.favorite ? 'Убрать из избранного' : 'В избранное'}</span>`;
+  $('menuRemoveFromPlBtn').style.display = playlistId ? 'flex' : 'none';
+  $('menuCompressBtn').style.display = t.blob ? 'flex' : 'none';
+  $('menuCompressBtn').innerHTML = `<span>Сжать трек (~${compressBitrate} кбит/с)${t.size ? ' · сейчас ' + fmtBytes(t.size) : ''}</span>`;
+  const offBtn = $('menuOfflineBtn');
+  if (t.url && !t.blob) {
+    offBtn.style.display = 'flex';
+    offBtn.innerHTML = '<span>Скачать офлайн</span>';
+  } else if (t.url && t.blob) {
+    offBtn.style.display = 'flex';
+    offBtn.innerHTML = '<span>Освободить место (оставить онлайн)</span>';
+  } else {
+    offBtn.style.display = 'none';
+  }
   openModal('trackMenuSheet');
 }
 function openEditModal(id) {
@@ -2157,18 +2533,32 @@ document.addEventListener('click', async (e) => {
   const sleepBtn = e.target.closest('[data-sleep]'); if (sleepBtn) { setSleepTimer(sleepBtn.dataset.sleep); closeAllModals(); return; }
   const libBtn = e.target.closest('[data-lib]'); if (libBtn) { openLibSub(libBtn.dataset.lib); return; }
   const plOpen = e.target.closest('[data-open-pl]'); if (plOpen) { openLibSub('playlist:' + plOpen.dataset.openPl); return; }
-  const plDel = e.target.closest('[data-del-pl]');
-  if (plDel) {
-    const id = Number(plDel.dataset.delPl);
+  const plMenu = e.target.closest('[data-pl-menu]');
+  if (plMenu) {
+    const id = Number(plMenu.dataset.plMenu);
     const p = playlists.find((x) => x.id === id);
-    if (p && confirm(`Удалить плейлист «${p.name}»?`)) { await idbDel(STORE_PLAYLISTS, id); await reloadData(); toast('Плейлист удалён'); }
+    if (!p) return;
+    const action = prompt(`Плейлист «${p.name}»:\nВведите новое название чтобы переименовать, или слово УДАЛИТЬ чтобы удалить его:`, p.name);
+    if (action === null) return;
+    const val = action.trim();
+    if (!val) return;
+    if (val.toUpperCase() === 'УДАЛИТЬ') {
+      await idbDel(STORE_PLAYLISTS, id);
+      await reloadData();
+      toast('Плейлист удалён');
+    } else if (val !== p.name) {
+      p.name = val;
+      await idbPut(STORE_PLAYLISTS, p);
+      await reloadData();
+      toast('Плейлист переименован');
+    }
     return;
   }
   const albOpen = e.target.closest('[data-open-album]'); if (albOpen) { openLibSub('album:' + albOpen.dataset.openAlbum); return; }
   const artOpen = e.target.closest('[data-open-artist]'); if (artOpen) { openLibSub('artist:' + artOpen.dataset.openArtist); return; }
   const genreBtn = e.target.closest('[data-genre]'); if (genreBtn) { activeGenre = genreBtn.dataset.genre; renderSearch(); return; }
   const playEl = e.target.closest('[data-play-id]'); if (playEl) { playTrack(Number(playEl.dataset.playId)); return; }
-  const menuEl = e.target.closest('[data-menu-id]'); if (menuEl) { openTrackMenu(Number(menuEl.dataset.menuId)); return; }
+  const menuEl = e.target.closest('[data-menu-id]'); if (menuEl) { openTrackMenu(Number(menuEl.dataset.menuId), menuEl.dataset.menuPl ? Number(menuEl.dataset.menuPl) : null); return; }
 
   const lyrEl = e.target.closest('[data-lyric-time]');
   if (lyrEl && lyrEl.dataset.lyricTime !== '') {
@@ -2247,12 +2637,12 @@ $('playerFav').onclick = async () => {
 };
 
 $('seekRange').oninput = () => {
-  if (isFinite(audio.duration) && audio.duration > 0) {
+  if (audio.readyState > 0 && isFinite(audio.duration) && audio.duration > 0) {
+    $('seekRange').style.setProperty('--pct', ($('seekRange').value / 10) + '%');
     audio.currentTime = ($('seekRange').value / 1000) * audio.duration;
     syncPositionState();
   }
 };
-$('volumeRange').oninput = () => { audio.volume = Number($('volumeRange').value); };
 
 /* Native swipe gestures */
 let pStartY = 0;
@@ -2280,17 +2670,19 @@ audio.onpause = () => {
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   syncPositionState();
 };
+let lastRenderedSec = -1;
 audio.ontimeupdate = () => {
-  if (!isFinite(audio.duration) || audio.duration <= 0) {
-    $('seekRange').value = 0;
-    $('elapsedTime').textContent = '0:00';
-    $('remainTime').textContent = '−0:00';
-    return;
+  if (!isFinite(audio.duration) || audio.duration <= 0) return;
+  const pctVal = (audio.currentTime / audio.duration) * 100;
+  $('seekRange').value = Math.round(pctVal * 10);
+  $('seekRange').style.setProperty('--pct', pctVal.toFixed(1) + '%');
+  const sec = Math.floor(audio.currentTime);
+  if (sec !== lastRenderedSec) {
+    lastRenderedSec = sec;
+    $('elapsedTime').textContent = fmtTime(audio.currentTime);
+    $('remainTime').textContent = '−' + fmtTime(Math.max(0, audio.duration - audio.currentTime));
+    highlightActiveLyric();
   }
-  $('seekRange').value = (audio.currentTime / audio.duration) * 1000;
-  $('elapsedTime').textContent = fmtTime(audio.currentTime);
-  $('remainTime').textContent = '−' + fmtTime(Math.max(0, audio.duration - audio.currentTime));
-  highlightActiveLyric();
 };
 audio.onended = () => {
   if (sleepEndTrack) { setSleepTimer(0); updatePlayerUI(); toast('Таймер сна: конец трека'); return; }
@@ -2302,7 +2694,15 @@ audio.onended = () => {
     if (idx >= 0 && idx < list.length - 1) playTrack(list[idx + 1]); else updatePlayerUI();
   }
 };
-audio.onerror = () => { toast('Safari не смог декодировать этот файл'); updatePlayerUI(); };
+audio.onerror = () => {
+  if (!audio.getAttribute('src') || !audio.error) return;
+  const code = audio.error.code;
+  if (code === 1) return; // MEDIA_ERR_ABORTED — обычное прерывание при смене трека
+  if (code === 2) toast('Ошибка загрузки аудиофайла');
+  else if (code === 3) toast('Ошибка декодирования файла в Safari');
+  else if (code === 4) toast('Формат не поддерживается Safari');
+  updatePlayerUI();
+};
 
 /* Track menu actions */
 $('menuPlayNextBtn').onclick = () => {
@@ -2368,6 +2768,74 @@ $('saveEditBtn').onclick = async () => {
 $('createPlInlineBtn').onclick = async () => { await promptCreatePlaylist(); if (menuTrackId) openAddToPlaylist(menuTrackId); };
 
 /* Settings toggles */
+
+$('menuRemoveFromPlBtn').onclick = async () => {
+  if (!activeMenuPlaylistId || !menuTrackId) return;
+  const p = playlists.find((x) => x.id === activeMenuPlaylistId);
+  if (!p) return;
+  p.trackIds = (p.trackIds || []).filter((id) => id !== menuTrackId);
+  await idbPut(STORE_PLAYLISTS, p);
+  closeAllModals();
+  await reloadData();
+  toast('Убрано из плейлиста');
+};
+$('menuCompressBtn').onclick = async () => {
+  const t = getTrack(menuTrackId);
+  if (!t || !t.blob) return;
+  closeAllModals();
+  const oldSize = t.size || t.blob.size;
+  const comp = await compressAudioBlob(t.blob, compressBitrate, t.title);
+  if (!comp) return;
+  if (comp.size >= oldSize * 0.95) {
+    toast('Файл уже компактный — замена не требуется');
+    return;
+  }
+  t.blob = comp;
+  t.type = 'audio/mpeg';
+  t.size = comp.size;
+  await idbPut(STORE_TRACKS, t);
+  await reloadData();
+  toast(`Сжато: ${fmtBytes(oldSize)} → ${fmtBytes(comp.size)}`);
+};
+$('menuOfflineBtn').onclick = async () => {
+  const t = getTrack(menuTrackId);
+  if (!t || !t.url) return;
+  closeAllModals();
+  if (t.blob) {
+    t.blob = null;
+    t.size = 0;
+    await idbPut(STORE_TRACKS, t);
+    await reloadData();
+    toast('Память освобождена (оставлено онлайн)');
+  } else {
+    toast('Скачиваю офлайн…');
+    try {
+      const res = await fetch(t.url, { mode: 'cors' });
+      if (!res.ok) throw Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      t.blob = blob;
+      t.size = blob.size;
+      await idbPut(STORE_TRACKS, t);
+      await reloadData();
+      toast('Сохранено офлайн: ' + fmtBytes(blob.size));
+    } catch (e) {
+      toast('Не удалось скачать (CORS или нет сети)');
+    }
+  }
+};
+$('autoCompressToggle').checked = autoCompress;
+$('autoCompressToggle').onchange = () => {
+  autoCompress = $('autoCompressToggle').checked;
+  localStorage.setItem('musica_auto_compress', autoCompress ? '1' : '0');
+};
+$('compressBitrateVal').textContent = compressBitrate + ' кбит/с';
+$('compressBitrateRow').onclick = () => {
+  compressBitrate = compressBitrate === 128 ? 96 : 128;
+  localStorage.setItem('musica_compress_kbps', String(compressBitrate));
+  $('compressBitrateVal').textContent = compressBitrate + ' кбит/с';
+  toast('Битрейт сжатия: ' + compressBitrate + ' кбит/с');
+};
+
 $('resetSpeedToggle').checked = resetSpeedOnChange;
 $('resetSpeedToggle').onchange = () => {
   resetSpeedOnChange = $('resetSpeedToggle').checked;

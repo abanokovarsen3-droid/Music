@@ -1,13 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ff6280"/>
-      <stop offset="50%" stop-color="#fa243c"/>
-      <stop offset="100%" stop-color="#c40c44"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222228"/>
+      <stop offset="55%" stop-color="#111115"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#ff375f" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#fa243c" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="noteGrad" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#ff6e89"/>
+      <stop offset="50%" stop-color="#ff335c"/>
+      <stop offset="100%" stop-color="#e11d48"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="115" fill="url(#g)"/>
-  <g fill="#fff">
-    <path d="M206 152l178-30v190c0 24-21 44-48 44s-48-16-48-38 21-40 48-40c8 0 15 1 22 4V174l-124 22v146c0 24-21 44-48 44s-48-16-48-38 21-40 48-40c8 0 15 1 22 4V152z"/>
+  <!-- Full-bleed dark obsidian background (iOS masks corners into squircle) -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <!-- Mathematically exact Apple-style beamed eighth note, centered optically -->
+  <g fill="url(#noteGrad)" transform="translate(2, 4)">
+    <!-- Top beam (smooth rounded parallelogram) -->
+    <path d="M196 142 Q196 128 210 125 L368 95 Q382 92 382 106 L382 152 Q382 162 370 164 L224 192 L224 342 L196 342 Z"/>
+    <!-- Right stem -->
+    <rect x="354" y="106" width="28" height="206"/>
+    <!-- Left stem -->
+    <rect x="196" y="142" width="28" height="200"/>
+    <!-- Left note head (tangent right edge = 224) -->
+    <ellipse cx="172" cy="350" rx="52" ry="39" transform="rotate(-17 172 350)"/>
+    <!-- Right note head (tangent right edge = 382) -->
+    <ellipse cx="330" cy="318" rx="52" ry="39" transform="rotate(-17 330 318)"/>
   </g>
 </svg>
