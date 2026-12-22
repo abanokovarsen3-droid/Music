@@ -1748,9 +1748,12 @@ body:not(.dock-collapsed) .dock-orb-btn {
 }
 
 @media (display-mode: standalone) and (orientation: portrait) {
-  :root, html[data-theme="light"] {
-    --dock-bottom: 19px;
+  :root, html[data-theme="light"], html[data-theme="dark"] {
+    --dock-bottom: 2px;
   }
+  .tabbar, .dock-mini-orbs { bottom: 2px !important; }
+  .mini-player { bottom: 70px !important; }
+  body.dock-collapsed .mini-player.visible { bottom: 2px !important; }
 }
 </style>
 </head>
