@@ -1731,12 +1731,50 @@ body:not(.dock-collapsed) .dock-orb-btn {
 
 @media (display-mode: standalone) and (orientation: portrait) {
   :root, html[data-theme="light"], html[data-theme="dark"] {
-    --dock-bottom: 21px;
+    --dock-bottom: 16px;
   }
-  .tabbar, .dock-mini-orbs { bottom: 21px !important; }
-  .mini-player { bottom: 89px !important; }
-  body.dock-collapsed .mini-player.visible { bottom: 21px !important; }
+  .tabbar, .dock-mini-orbs { bottom: 16px !important; }
+  .mini-player { bottom: 84px !important; }
+  body.dock-collapsed .mini-player.visible { bottom: 16px !important; }
 }
+
+.backup-reminder {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 0.5px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.backup-reminder-text {
+  font-size: 13.5px;
+  line-height: 1.38;
+  color: var(--text-secondary);
+}
+.backup-reminder-text strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.backup-reminder-actions {
+  display: flex;
+  gap: 8px;
+}
+.backup-reminder-actions button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.backup-reminder-actions button:active { transform: scale(0.96); opacity: 0.85; }
+.backup-btn-save { background: var(--accent); color: #fff; }
+.backup-btn-later { background: var(--surface-2); color: var(--text); }
 </style>
 </head>
 <body>
@@ -1758,6 +1796,16 @@ body:not(.dock-collapsed) .dock-orb-btn {
       </button>
     </div>
     <div id="homeContent"></div>
+    <div class="backup-reminder" id="backupReminderCard" style="display:none">
+      <div class="backup-reminder-text">
+        <strong>Резервная копия</strong>
+        Давно не сохраняли плейлисты, тексты и обложки — сделать JSON-файл сейчас?
+      </div>
+      <div class="backup-reminder-actions">
+        <button class="backup-btn-save" id="backupRemSaveBtn">Сохранить</button>
+        <button class="backup-btn-later" id="backupRemLaterBtn">Позже</button>
+      </div>
+    </div>
   </section>
 
   <!-- МЕДИАТЕКА -->
@@ -2024,7 +2072,7 @@ body:not(.dock-collapsed) .dock-orb-btn {
     </button>
     <button class="group-row" id="exportBackupBtn">
       <span>Экспорт копии (без аудио)</span>
-      <span class="val" style="color:var(--accent)">JSON</span>
+      <span class="val" id="backupLastVal" style="color:var(--accent)">JSON</span>
     </button>
     <button class="group-row" id="importBackupBtn">
       <span>Восстановить из копии</span>
@@ -2737,6 +2785,7 @@ function updateNetworkUI() {
 
 function renderHome() {
   const c = $('homeContent');
+  syncBackupReminderUI();
   if (!tracks.length) {
     c.innerHTML = `
       <div class="welcome-card">
@@ -3637,6 +3686,26 @@ async function addByUrl() {
 }
 
 /* Backup Export / Import (metadata, playlists, covers, lyrics) */
+
+function syncBackupReminderUI() {
+  const lastTs = Number(localStorage.getItem('musica_last_backup_ts') || 0);
+  const snoozeUntil = Number(localStorage.getItem('musica_backup_snooze_until') || 0);
+  const valEl = $('backupLastVal');
+  if (valEl) {
+    if (lastTs > 0) {
+      try {
+        const d = new Date(lastTs);
+        valEl.textContent = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      } catch (e) { valEl.textContent = 'JSON'; }
+    } else {
+      valEl.textContent = 'JSON';
+    }
+  }
+  const card = $('backupReminderCard');
+  if (!card) return;
+  const due = tracks.length >= 5 && (lastTs === 0 || (Date.now() - lastTs) > 14 * 86400 * 1000) && Date.now() > snoozeUntil;
+  card.style.display = due ? 'flex' : 'none';
+}
 async function exportBackup() {
   const payload = {
     version: '2.1',
@@ -3651,6 +3720,8 @@ async function exportBackup() {
   a.download = `musica-backup-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try { localStorage.setItem('musica_last_backup_ts', String(Date.now())); localStorage.removeItem('musica_backup_snooze_until'); } catch (e) {}
+  syncBackupReminderUI();
   toast('Копия сохранена');
 }
 async function importBackup(file) {
@@ -3890,7 +3961,7 @@ document.addEventListener('click', async (e) => {
 
 $('backdrop').onclick = closeAllModals;
 $('libBack').onclick = closeLibSub;
-$('openSettingsBtn').onclick = () => { updateNetworkUI(); updateStorageEstimate(); openModal('settingsSheet'); requestAnimationFrame(() => syncThemeSegThumb()); };
+$('openSettingsBtn').onclick = () => { updateNetworkUI(); updateStorageEstimate(); syncBackupReminderUI(); openModal('settingsSheet'); requestAnimationFrame(() => syncThemeSegThumb()); };
 $('openAddFromLib').onclick = () => openModal('addSheet');
 $('openAddFromSearch').onclick = () => openModal('addSheet');
 $('openAddFromSettings').onclick = () => openModal('addSheet');
@@ -4462,6 +4533,12 @@ $('resetSpeedToggle').checked = resetSpeedOnChange;
 $('resetSpeedToggle').onchange = () => {
   resetSpeedOnChange = $('resetSpeedToggle').checked;
   localStorage.setItem('musica_reset_speed', resetSpeedOnChange ? '1' : '0');
+};
+if ($('backupRemSaveBtn')) $('backupRemSaveBtn').onclick = () => exportBackup();
+if ($('backupRemLaterBtn')) $('backupRemLaterBtn').onclick = () => {
+  try { localStorage.setItem('musica_backup_snooze_until', String(Date.now() + 7 * 86400 * 1000)); } catch (e) {}
+  syncBackupReminderUI();
+  toast('Напомню через неделю');
 };
 $('checkUpdateBtn').onclick = async () => {
   if (!navigator.onLine) { toast('Нет интернета для обновления'); return; }
