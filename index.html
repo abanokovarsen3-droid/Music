@@ -845,14 +845,14 @@ html[data-theme="dark"] .tabbar.dragging .tab-thumb {
   z-index: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(18px);
+  filter: blur(16px);
   transform: translate3d(0,0,0);
   opacity: 0;
   transition: opacity 0.45s ease;
   pointer-events: none;
 }
-html[data-theme="light"] .player-sheet.has-cover .player-bg-blur { opacity: 0.16; filter: blur(18px) brightness(1.14); }
-html[data-theme="dark"] .player-sheet.has-cover .player-bg-blur { opacity: 0.42; filter: blur(18px) brightness(0.8); }
+html[data-theme="light"] .player-sheet.has-cover .player-bg-blur { opacity: 0.14; filter: blur(16px); }
+html[data-theme="dark"] .player-sheet.has-cover .player-bg-blur { opacity: 0.36; filter: blur(16px); }
 .player-sheet > *:not(.player-bg-blur):not(.player-tint) { position: relative; z-index: 1; }
 
 .player-grabber-btn {
@@ -897,7 +897,7 @@ html[data-theme="dark"] .player-grabber-bar { background: rgba(255, 255, 255, 0.
   display: grid;
   place-items: center;
   overflow: hidden;
-  box-shadow: 0 22px 54px rgba(0,0,0,0.28);
+  box-shadow: 0 16px 36px rgba(0,0,0,0.26);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
 }
@@ -937,23 +937,23 @@ html[data-theme="dark"] .player-circle-btn { background: rgba(255, 255, 255, 0.1
   outline: none;
   margin: 4px 0 8px;
   cursor: pointer;
-  transition: height 0.15s ease;
+  transition: transform 0.14s ease;
 }
-.ios-range:active { height: 10px; }
+.ios-range:active { transform: scaleY(1.45); }
 .ios-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 0;
-  height: 0;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--slider-fill);
   opacity: 0;
-  transition: transform 0.12s ease, opacity 0.12s ease, width 0.12s ease, height 0.12s ease;
+  transform: scale(0.1);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 .ios-range:active::-webkit-slider-thumb {
-  width: 14px;
-  height: 14px;
   opacity: 1;
+  transform: scale(1);
 }
 
 .time-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
@@ -1403,7 +1403,7 @@ body.dock-collapsed .mini-next {
   pointer-events: none;
 }
 .mini-next {
-  transition: width 0.24s ease, opacity 0.18s ease, transform 0.14s ease;
+  transition: opacity 0.16s ease, transform 0.14s ease;
 }
 .tabbar {
   transition:
@@ -1416,7 +1416,7 @@ body.dock-collapsed .mini-next {
 .tabbtn { transition: color 0.2s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 .tabbtn:active { transform: scale(0.94); }
 .genre-tile { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease; }
-.genre-tile:active { transform: scale(0.94); filter: brightness(0.92); }
+.genre-tile:active { transform: scale(0.94); opacity: 0.85; }
 .primary-btn, .secondary-btn { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease; }
 .primary-btn:active, .secondary-btn:active { transform: scale(0.97); }
 .ctrl-btn.play-main:active { transform: scale(0.86); }
@@ -1731,11 +1731,11 @@ body:not(.dock-collapsed) .dock-orb-btn {
 
 @media (display-mode: standalone) and (orientation: portrait) {
   :root, html[data-theme="light"], html[data-theme="dark"] {
-    --dock-bottom: 2px;
+    --dock-bottom: 21px;
   }
-  .tabbar, .dock-mini-orbs { bottom: 2px !important; }
-  .mini-player { bottom: 70px !important; }
-  body.dock-collapsed .mini-player.visible { bottom: 2px !important; }
+  .tabbar, .dock-mini-orbs { bottom: 21px !important; }
+  .mini-player { bottom: 89px !important; }
+  body.dock-collapsed .mini-player.visible { bottom: 21px !important; }
 }
 </style>
 </head>
@@ -3257,9 +3257,6 @@ function updatePlayerUI() {
   }
   $('miniPlay').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
   $('playPauseBtn').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-  if ($('shuffleBtn')) $('shuffleBtn').classList.toggle('active', shuffleOn);
-  if ($('repeatBtn')) { $('repeatBtn').classList.toggle('active', repeatMode !== 'off'); $('repeatBtn').classList.toggle('repeat-mode-one', repeatMode === 'one'); }
-  if ($('speedCycleBtn')) { $('speedCycleBtn').textContent = playbackSpeed + '×'; $('speedCycleBtn').classList.toggle('active', playbackSpeed !== 1); }
   if ($('menuSpeedVal')) $('menuSpeedVal').textContent = playbackSpeed + '×';
   if ($('playerEqBtn')) $('playerEqBtn').classList.toggle('active', currentEqPreset !== 'flat');
   $('settingsSpeedVal').textContent = playbackSpeed + '×';
@@ -3425,7 +3422,6 @@ function updateSleepUI() {
     label = `${min} мин`;
     sLabel = `${min} мин`;
   }
-  if ($('sleepPillBtn')) { $('sleepPillBtn').textContent = label; $('sleepPillBtn').classList.toggle('active', sleepEndTrack || !!sleepEndTime); }
   if ($('menuSleepVal')) $('menuSleepVal').textContent = (sleepEndTrack || sleepEndTime) ? label : 'Выкл';
   $('settingsSleepVal').textContent = sLabel;
 }
@@ -4216,7 +4212,7 @@ $('clearGenreBtn').onclick = () => { activeGenre = ''; renderSearch(); };
 
 /* Player controls */
 $('miniOpen').onclick = () => $('playerSheet').classList.add('open');
-$('miniArt').onclick = () => $('playerSheet').classList.add('open');
+$('miniArt').onclick = () => { syncSeekProgress(); $('playerSheet').classList.add('open'); };
 $('closePlayer').onclick = () => $('playerSheet').classList.remove('open');
 $('miniPlay').onclick = togglePlay;
 $('miniNext').onclick = (e) => { e.stopPropagation(); playNext(); };
@@ -4234,17 +4230,9 @@ if ($('menuOpenSafariBtn')) $('menuOpenSafariBtn').onclick = () => {
   if (t && (t.url || t.sourceUrl)) window.open(t.url || t.sourceUrl, '_blank', 'noopener');
   closeModal('trackMenuSheet');
 };
-if ($('sleepPillBtn')) $('sleepPillBtn').onclick = () => openModal('sleepSheet');
 $('settingsSleepRow').onclick = () => openModal('sleepSheet');
-if ($('speedCycleBtn')) $('speedCycleBtn').onclick = cycleSpeed;
 $('settingsSpeedRow').onclick = cycleSpeed;
 
-if ($('shuffleBtn')) $('shuffleBtn').onclick = () => { shuffleOn = !shuffleOn; updatePlayerUI(); toast(shuffleOn ? 'Перемешивание включено' : 'Перемешивание выключено'); };
-if ($('repeatBtn')) $('repeatBtn').onclick = () => {
-  repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
-  updatePlayerUI();
-  toast(repeatMode === 'off' ? 'Повтор выключен' : repeatMode === 'all' ? 'Повтор списка' : 'Повтор трека');
-};
 $('playerFav').onclick = async () => {
   const t = getTrack(currentTrackId);
   if (!t) return;
@@ -4289,17 +4277,32 @@ audio.onpause = () => {
   syncPositionState();
 };
 let lastRenderedSec = -1;
-audio.ontimeupdate = () => {
+function syncSeekProgress() {
   if (!isFinite(audio.duration) || audio.duration <= 0) return;
   const pctVal = (audio.currentTime / audio.duration) * 100;
   $('seekRange').value = Math.round(pctVal * 10);
   $('seekRange').style.setProperty('--pct', pctVal.toFixed(1) + '%');
+  $('elapsedTime').textContent = fmtTime(audio.currentTime);
+  $('remainTime').textContent = '−' + fmtTime(Math.max(0, audio.duration - audio.currentTime));
+}
+audio.ontimeupdate = () => {
+  if (!isFinite(audio.duration) || audio.duration <= 0) return;
+  const playerOpen = $('playerSheet').classList.contains('open');
+  const lyricsOpen = $('lyricsSheet').classList.contains('open');
+  if (!playerOpen && !lyricsOpen) return;
+  if (playerOpen) {
+    const pctVal = (audio.currentTime / audio.duration) * 100;
+    $('seekRange').value = Math.round(pctVal * 10);
+    $('seekRange').style.setProperty('--pct', pctVal.toFixed(1) + '%');
+  }
   const sec = Math.floor(audio.currentTime);
   if (sec !== lastRenderedSec) {
     lastRenderedSec = sec;
-    $('elapsedTime').textContent = fmtTime(audio.currentTime);
-    $('remainTime').textContent = '−' + fmtTime(Math.max(0, audio.duration - audio.currentTime));
-    highlightActiveLyric();
+    if (playerOpen) {
+      $('elapsedTime').textContent = fmtTime(audio.currentTime);
+      $('remainTime').textContent = '−' + fmtTime(Math.max(0, audio.duration - audio.currentTime));
+    }
+    if (lyricsOpen) highlightActiveLyric();
   }
 };
 audio.onended = () => {
@@ -4461,11 +4464,21 @@ $('resetSpeedToggle').onchange = () => {
   localStorage.setItem('musica_reset_speed', resetSpeedOnChange ? '1' : '0');
 };
 $('checkUpdateBtn').onclick = async () => {
-  if ('serviceWorker' in navigator) {
-    const reg = await navigator.serviceWorker.getRegistration();
-    if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); toast('Проверка обновлений завершена'); return; }
-  }
-  toast('Актуальная версия уже загружена');
+  if (!navigator.onLine) { toast('Нет интернета для обновления'); return; }
+  toast('Обновляю…');
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+  } catch (e) {}
+  const url = new URL(location.href);
+  url.searchParams.set('v', String(Date.now()));
+  location.replace(url.toString());
 };
 
 window.addEventListener('online', updateNetworkUI);
