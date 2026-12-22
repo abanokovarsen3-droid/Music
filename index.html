@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#000000" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="metaStatusBar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default" id="metaStatusBar">
 <meta name="apple-mobile-web-app-title" content="Музыка">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -25,7 +27,7 @@
 <script>
 (function(){
   try {
-    var pref = localStorage.getItem('musica_theme') || 'light';
+    var pref = localStorage.getItem('musica_theme') || 'auto';
     var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var resolved = pref === 'auto' ? (sysDark ? 'dark' : 'light') : pref;
     document.documentElement.setAttribute('data-theme', resolved);
@@ -34,7 +36,7 @@
     var mc = document.getElementById('metaTheme');
     if (mc) mc.setAttribute('content', resolved === 'dark' ? '#000000' : '#ffffff');
     var ms = document.getElementById('metaStatusBar');
-    if (ms) ms.setAttribute('content', 'black-translucent');
+    if (ms) ms.setAttribute('content', 'default');
   } catch(e){}
 })();
 </script>
@@ -698,7 +700,7 @@ html[data-theme="light"] .hero-play-btn {
   width: min(calc(100% - 32px), 388px);
   bottom: calc(env(safe-area-inset-bottom) + 80px);
   height: 54px;
-  padding: 5px 8px 5px 7px;
+  padding: 7px 8px 7px 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.44);
   border: 0.5px solid rgba(255, 255, 255, 0.76);
@@ -723,7 +725,7 @@ html[data-theme="dark"] .mini-player {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.46), inset 0 0 0 0.5px rgba(255, 255, 255, 0.04);
 }
 .mini-player.visible { display: flex; }
-.mini-art { width: 40px; height: 40px; border-radius: 8px; flex: none; background: var(--art-bg); color: var(--art-icon); display: grid; place-items: center; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.16); }
+.mini-art { width: 40px; height: 40px; border-radius: 50%; flex: none; background: var(--art-bg); color: var(--art-icon); display: grid; place-items: center; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
 .mini-art img { width: 100%; height: 100%; object-fit: cover; }
 .mini-art svg { width: 18px; height: 18px; }
 .mini-info { flex: 1; min-width: 0; text-align: left; }
@@ -837,7 +839,7 @@ html[data-theme="dark"] .tabbar.dragging .tab-thumb {
 .tabbar.dragging .tabbtn.active { color: var(--text); font-weight: 500; }
 .tabbar.dragging .tabbtn.hover-tab { color: var(--accent); font-weight: 600; }
 
-/* Full-screen Now Playing sheet with dynamic blurred cover glow */
+/* Full-screen Now Playing sheet — Apple Music iOS 26/27 style */
 .player-sheet {
   will-change: transform;
   position: fixed;
@@ -846,7 +848,7 @@ html[data-theme="dark"] .tabbar.dragging .tab-thumb {
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  padding: calc(14px + env(safe-area-inset-top)) 26px calc(24px + env(safe-area-inset-bottom));
+  padding: calc(10px + env(safe-area-inset-top)) 26px calc(22px + env(safe-area-inset-bottom));
   transform: translateY(105%);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
@@ -862,121 +864,158 @@ html[data-theme="dark"] .tabbar.dragging .tab-thumb {
   z-index: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(24px) saturate(135%);
+  filter: blur(26px) saturate(135%);
   transform: translate3d(0,0,0);
   opacity: 0;
   transition: opacity 0.45s ease;
   pointer-events: none;
 }
-html[data-theme="light"] .player-sheet.has-cover .player-bg-blur { opacity: 0.14; filter: blur(24px) brightness(1.18) saturate(130%); }
-html[data-theme="dark"] .player-sheet.has-cover .player-bg-blur { opacity: 0.34; filter: blur(24px) brightness(0.85) saturate(135%); }
+html[data-theme="light"] .player-sheet.has-cover .player-bg-blur { opacity: 0.16; filter: blur(26px) brightness(1.16) saturate(130%); }
+html[data-theme="dark"] .player-sheet.has-cover .player-bg-blur { opacity: 0.42; filter: blur(26px) brightness(0.78) saturate(140%); }
 .player-sheet > *:not(.player-bg-blur):not(.player-tint) { position: relative; z-index: 1; }
 
-.sheet-handle { width: 38px; height: 5px; border-radius: 999px; background: var(--line); margin: 0 auto 10px; flex: none; }
-.player-head { position: relative; display: flex; align-items: center; justify-content: space-between; height: 40px; flex: none; }
-.player-head span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 15px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; pointer-events: none; }
-.player-icon-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--text); }
-.player-icon-btn:active { background: var(--glass-active); }
-.player-icon-btn.active { color: var(--accent); }
-.player-icon-btn svg { width: 23px; height: 23px; }
+.player-grabber-btn {
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin: 0 auto 4px;
+  cursor: pointer;
+}
+.player-grabber-bar {
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.36);
+}
+html[data-theme="dark"] .player-grabber-bar { background: rgba(255, 255, 255, 0.32); }
+
+.player-art-col {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 6px 0 18px;
+}
+.player-ctrl-col {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
 
 .big-art {
-  width: min(82vw, 332px);
+  width: min(calc(100vw - 52px), 376px, 46vh);
   aspect-ratio: 1;
   border-radius: 14px;
-  margin: auto auto 22px;
   background: var(--art-bg);
   color: var(--art-icon);
   display: grid;
   place-items: center;
   overflow: hidden;
-  box-shadow: 0 20px 52px rgba(0,0,0,0.18);
+  box-shadow: 0 22px 54px rgba(0,0,0,0.28);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
 }
 .player-sheet.playing .big-art { transform: scale(1); }
-.player-sheet:not(.playing) .big-art { transform: scale(0.91); }
+.player-sheet:not(.playing) .big-art { transform: scale(0.88); }
 .big-art img { width: 100%; height: 100%; object-fit: cover; }
 .big-art svg { width: 54px; height: 54px; opacity: 0.7; }
 
-.player-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.player-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .player-meta-text { min-width: 0; flex: 1; }
-.player-meta-text h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-meta-text h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .player-meta-text p { font-size: 16px; color: var(--text-secondary); margin: 3px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fav-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--text); flex: none; }
-.fav-btn.is-fav { color: var(--accent); }
-.fav-btn svg { width: 25px; height: 25px; }
-
-.ios-range {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 7px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--slider-fill) var(--pct, 0%), var(--slider-track) var(--pct, 0%));
-  outline: none;
-  margin: 10px 0 6px;
-  cursor: pointer;
-}
-.ios-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--slider-fill);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.22);
-  transition: transform 0.12s ease;
-}
-.ios-range:active::-webkit-slider-thumb { transform: scale(1.45); }
-
-.time-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-bottom: 16px; }
-.controls-row { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; margin-bottom: 20px; }
-.ctrl-btn {
-  position: relative;
-  width: 48px;
-  height: 48px;
+.player-meta-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.player-circle-btn {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   color: var(--text);
-  transition: transform 0.12s ease, color 0.15s ease;
+  background: rgba(0, 0, 0, 0.06);
+  transition: transform 0.14s ease, background 0.15s ease, color 0.15s ease;
 }
-.ctrl-btn:active { transform: scale(0.88); }
-.ctrl-btn.active { color: var(--accent); }
-.ctrl-btn svg { width: 26px; height: 26px; }
-.ctrl-btn.play-main { width: 64px; height: 64px; }
-.ctrl-btn.play-main svg { width: 42px; height: 42px; }
-.ctrl-btn.skip svg { width: 34px; height: 34px; }
-.repeat-one {
-  position: absolute;
-  top: 7px;
-  right: 6px;
-  font-size: 9px;
-  font-weight: 800;
-  background: var(--accent);
-  color: #fff;
+html[data-theme="dark"] .player-circle-btn { background: rgba(255, 255, 255, 0.13); }
+.player-circle-btn:active { transform: scale(0.88); }
+.player-circle-btn svg { width: 19px; height: 19px; }
+.fav-btn.is-fav { color: var(--accent); }
+
+.player-progress-wrap { margin-bottom: 24px; }
+.ios-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--slider-fill) var(--pct, 0%), var(--slider-track) var(--pct, 0%));
+  outline: none;
+  margin: 4px 0 8px;
+  cursor: pointer;
+  transition: height 0.15s ease;
+}
+.ios-range:active { height: 10px; }
+.ios-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: var(--slider-fill);
+  opacity: 0;
+  transition: transform 0.12s ease, opacity 0.12s ease, width 0.12s ease, height 0.12s ease;
+}
+.ios-range:active::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
+  opacity: 1;
+}
+
+.time-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 4px 0 28px;
+}
+.ctrl-btn {
+  position: relative;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  display: none;
+  display: grid;
   place-items: center;
+  color: var(--text);
+  transition: transform 0.12s ease, opacity 0.15s ease;
 }
-.ctrl-btn.repeat-mode-one .repeat-one { display: grid; }
+.ctrl-btn:active { transform: scale(0.86); opacity: 0.72; }
+.ctrl-btn.play-main { width: 72px; height: 72px; }
+.ctrl-btn.play-main svg { width: 48px; height: 48px; }
+.ctrl-btn.skip svg { width: 38px; height: 38px; }
 
-.volume-row { display: flex; align-items: center; gap: 12px; color: var(--text-secondary); margin-bottom: 14px; }
-.volume-row svg { width: 18px; height: 18px; flex: none; }
-.volume-row .ios-range { flex: 1; margin: 0; }
-
-.player-footer-row { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; gap: 8px; }
-.speed-pill {
-  font-size: 13px;
-  font-weight: 600;
+.player-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 4px 8px 0;
+}
+.player-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
   color: var(--text-secondary);
-  background: var(--glass-active);
-  padding: 6px 12px;
-  border-radius: 999px;
+  transition: transform 0.14s ease, color 0.15s ease;
 }
-.speed-pill.active { color: var(--accent); background: var(--accent-soft); }
+.player-icon-btn:active { transform: scale(0.88); }
+.player-icon-btn.active { color: var(--text); }
+.player-icon-btn svg { width: 22px; height: 22px; }
 
 /* Modals */
 .backdrop { position: fixed; inset: 0; z-index: 60; background: var(--backdrop); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
@@ -1592,61 +1631,55 @@ body.dock-collapsed .mini-next {
   .player-sheet {
     max-width: 100%;
     padding:
-      calc(16px + env(safe-area-inset-top))
-      max(76px, calc(env(safe-area-inset-right) + 28px))
-      calc(16px + env(safe-area-inset-bottom))
-      max(76px, calc(env(safe-area-inset-left) + 28px));
+      calc(10px + env(safe-area-inset-top))
+      max(68px, calc(env(safe-area-inset-right) + 24px))
+      calc(18px + env(safe-area-inset-bottom))
+      max(68px, calc(env(safe-area-inset-left) + 24px));
     display: grid;
-    grid-template-columns: minmax(180px, 38vh) minmax(0, 1fr);
-    grid-template-rows: 36px auto auto auto auto auto;
-    column-gap: clamp(24px, 5vw, 56px);
-    align-content: center;
+    grid-template-columns: minmax(220px, 44%) minmax(0, 1fr);
+    grid-template-rows: 22px minmax(0, 1fr);
+    column-gap: clamp(28px, 5vw, 56px);
     align-items: center;
   }
-  .player-sheet .player-head {
+  .player-sheet .player-grabber-btn {
     grid-column: 1 / -1;
     grid-row: 1;
-    margin-bottom: 6px;
+    height: 20px;
+    margin: 0;
+  }
+  .player-sheet .player-art-col {
+    grid-column: 1;
+    grid-row: 2;
+    height: 100%;
+    padding: 4px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .player-sheet .big-art {
-    grid-column: 1;
-    grid-row: 2 / span 5;
-    width: 100%;
-    max-width: 38vh;
-    margin: 0 auto;
-    align-self: center;
+    width: min(calc(100vh - 58px), 100%, 340px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 12px;
   }
-  .player-sheet .player-meta {
+  .player-sheet .player-ctrl-col {
     grid-column: 2;
     grid-row: 2;
-    margin: 0 0 10px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 0 0;
   }
-  .player-sheet .seek-range {
-    grid-column: 2;
-    grid-row: 3;
-    margin: 4px 0 6px;
-  }
-  .player-sheet .time-row {
-    grid-column: 2;
-    grid-row: 4;
-    margin-bottom: 10px;
-  }
-  .player-sheet .controls-row {
-    grid-column: 2;
-    grid-row: 5;
-    margin-bottom: 10px;
-    padding: 0;
-    justify-content: space-around;
-  }
-  .player-sheet .player-footer-row {
-    grid-column: 2;
-    grid-row: 6;
-    margin-top: 2px;
-  }
-  /* Hide portrait volume hint text in compact landscape */
-  .player-sheet > div[style*="боковыми кнопками"] {
-    display: none;
-  }
+  .player-sheet .player-meta { margin-bottom: 18px; }
+  .player-sheet .player-meta-text h2 { font-size: 20px; }
+  .player-sheet .player-meta-text p { font-size: 15px; }
+  .player-sheet .player-progress-wrap { margin-bottom: 20px; }
+  .player-sheet .controls-row { padding: 0 0 22px; }
+  .player-sheet .ctrl-btn.play-main { width: 64px; height: 64px; }
+  .player-sheet .ctrl-btn.play-main svg { width: 42px; height: 42px; }
+  .player-sheet .ctrl-btn.skip svg { width: 34px; height: 34px; }
+  .player-sheet .player-footer-row { padding: 0; justify-content: space-between; }
 }
 
 /* v5.3: iOS Sheet Depth Effect */
@@ -1696,9 +1729,22 @@ body.sheet-open .app {
   }
 }
 
+
+/* Solid top status-bar anchor for iOS 26/27 standalone PWA */
+.top-status-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(8px, env(safe-area-inset-top));
+  background: var(--bg);
+  pointer-events: none;
+  z-index: 40;
+}
 </style>
 </head>
 <body>
+<div class="top-status-anchor" aria-hidden="true"></div>
 
 <main class="app">
   <!-- ГЛАВНАЯ -->
@@ -1881,61 +1927,58 @@ body.sheet-open .app {
 <section class="player-sheet" id="playerSheet" aria-label="Сейчас играет">
   <div class="player-tint" id="playerTint"></div>
   <div class="player-bg-blur" id="playerBgBlur"></div>
-  <div class="player-head">
-    <button class="player-icon-btn" id="closePlayer" aria-label="Свернуть">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-    </button>
-    <span>Сейчас играет</span>
-    <button class="player-icon-btn" id="playerMore" aria-label="Действия">
-      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>
-    </button>
+
+  <button class="player-grabber-btn" id="closePlayer" aria-label="Свернуть плеер">
+    <span class="player-grabber-bar"></span>
+  </button>
+
+  <div class="player-art-col">
+    <div class="big-art" id="bigArt"></div>
   </div>
 
-  <div class="big-art" id="bigArt"></div>
-
-  <div class="player-meta">
-    <div class="player-meta-text">
-      <h2 id="playerTitle">—</h2>
-      <p id="playerArtist">—</p>
+  <div class="player-ctrl-col">
+    <div class="player-meta">
+      <div class="player-meta-text">
+        <h2 id="playerTitle">—</h2>
+        <p id="playerArtist">—</p>
+      </div>
+      <div class="player-meta-actions">
+        <button class="player-circle-btn fav-btn" id="playerFav" aria-label="В избранное"></button>
+        <button class="player-circle-btn" id="playerMore" aria-label="Действия">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>
+        </button>
+      </div>
     </div>
-    <button class="fav-btn" id="playerFav" aria-label="В избранное"></button>
-  </div>
 
-  <input class="ios-range seek-range" id="seekRange" type="range" min="0" max="1000" value="0">
-  <div class="time-row">
-    <span id="elapsedTime">0:00</span>
-    <span id="remainTime">−0:00</span>
-  </div>
+    <div class="player-progress-wrap">
+      <input class="ios-range seek-range" id="seekRange" type="range" min="0" max="1000" value="0">
+      <div class="time-row">
+        <span id="elapsedTime">0:00</span>
+        <span id="remainTime">−0:00</span>
+      </div>
+    </div>
 
-  <div class="controls-row">
-    <button class="ctrl-btn" id="shuffleBtn" aria-label="Перемешать">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-    </button>
-    <button class="ctrl-btn skip" id="prevBtn" aria-label="Назад">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 12l9 6V6l-9 6zm-9 0l9 6V6l-9 6z"/></svg>
-    </button>
-    <button class="ctrl-btn play-main" id="playPauseBtn" aria-label="Пауза"></button>
-    <button class="ctrl-btn skip" id="nextBtn" aria-label="Вперёд">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4 6v12l9-6zm9 0l-9-6v12l9-6z"/></svg>
-    </button>
-    <button class="ctrl-btn" id="repeatBtn" aria-label="Повтор">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-      <span class="repeat-one">1</span>
-    </button>
-  </div>
+    <div class="controls-row">
+      <button class="ctrl-btn skip" id="prevBtn" aria-label="Назад">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 12l9 6V6l-9 6zm-9 0l9 6V6l-9 6z"/></svg>
+      </button>
+      <button class="ctrl-btn play-main" id="playPauseBtn" aria-label="Пауза"></button>
+      <button class="ctrl-btn skip" id="nextBtn" aria-label="Вперёд">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4 6v12l9-6zm9 0l-9-6v12l9-6z"/></svg>
+      </button>
+    </div>
 
-  <div style="text-align:center;font-size:11px;color:var(--text-tertiary);margin:-6px 0 16px;letter-spacing:0.01em">Громкость регулируется боковыми кнопками iPhone</div>
-
-  <div class="player-footer-row">
-    <button class="speed-pill" id="speedCycleBtn">1×</button>
-    <button class="speed-pill" id="sleepPillBtn">Сон</button>
-    <span style="flex:1"></span>
-    <button class="player-icon-btn" id="lyricsBtn" aria-label="Текст песни">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
-    </button>
-    <button class="player-icon-btn" id="queueBtn" aria-label="Очередь">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-    </button>
+    <div class="player-footer-row">
+      <button class="player-icon-btn" id="lyricsBtn" aria-label="Текст песни">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+      </button>
+      <button class="player-icon-btn" id="playerEqBtn" aria-label="Эквалайзер">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+      </button>
+      <button class="player-icon-btn" id="queueBtn" aria-label="Очередь">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      </button>
+    </div>
   </div>
 </section>
 
@@ -2071,6 +2114,9 @@ body.sheet-open .app {
     <button class="group-row" id="menuFavBtn"><span>В избранное</span></button>
     <button class="group-row" id="menuCompressBtn"><span>Сжать трек (экономия места)</span></button>
     <button class="group-row" id="menuOfflineBtn" style="display:none"><span>Скачать офлайн</span></button>
+    <button class="group-row" id="menuOpenSafariBtn" style="display:none"><span>Открыть ссылку в Safari</span></button>
+    <button class="group-row" id="menuSpeedBtn"><span>Скорость воспроизведения</span><span class="val" id="menuSpeedVal">1×</span></button>
+    <button class="group-row" id="menuSleepBtn"><span>Таймер сна</span><span class="val" id="menuSleepVal">Выкл</span></button>
     <button class="group-row" id="menuRemoveFromPlBtn" style="display:none"><span class="danger-text">Убрать из этого плейлиста</span></button>
     <button class="group-row" id="menuEditBtn"><span>Изменить информацию, обложку и текст</span></button>
     <button class="group-row" id="menuPlaylistBtn"><span>Добавить в плейлист</span></button>
@@ -2314,7 +2360,7 @@ function applyTheme(pref) {
   const resolved = pref === 'auto' ? (sysDark ? 'dark' : 'light') : pref;
   document.documentElement.setAttribute('data-theme', resolved);
   $('metaTheme').setAttribute('content', resolved === 'dark' ? '#000000' : '#ffffff');
-  $('metaStatusBar').setAttribute('content', 'black-translucent');
+  $('metaStatusBar').setAttribute('content', 'default');
   document.querySelectorAll('[data-theme-choice]').forEach((b) => b.classList.toggle('active', b.dataset.themeChoice === pref));
   syncThemeSegThumb(pref);
 }
@@ -2324,7 +2370,7 @@ function syncThemeSegThumb(pref) {
   const seg = $('themeSegmented');
   const thumb = $('themeSegThumb');
   if (!seg || !thumb) return;
-  const idx = Math.max(0, THEME_ORDER.indexOf(pref || localStorage.getItem('musica_theme') || 'light'));
+  const idx = Math.max(0, THEME_ORDER.indexOf(pref || localStorage.getItem('musica_theme') || 'auto'));
   const innerW = seg.clientWidth - 8;
   if (innerW <= 0) {
     thumb.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
@@ -2357,7 +2403,7 @@ function syncThemeSegThumb(pref) {
     moved = false;
     pointerId = e.pointerId;
     startX = e.clientX;
-    lastIdx = Math.max(0, THEME_ORDER.indexOf(localStorage.getItem('musica_theme') || 'light'));
+    lastIdx = Math.max(0, THEME_ORDER.indexOf(localStorage.getItem('musica_theme') || 'auto'));
     seg.classList.add('dragging');
     const segW = (seg.clientWidth - 8) / THEME_ORDER.length;
     thumb.style.transform = `translate3d(${lastIdx * segW}px, 0, 0) scale(1.04)`;
@@ -2411,7 +2457,7 @@ function applyAccent(color) {
 if (window.matchMedia) {
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', () => {
-    if ((localStorage.getItem('musica_theme') || 'light') === 'auto') applyTheme('auto');
+    if ((localStorage.getItem('musica_theme') || 'auto') === 'auto') applyTheme('auto');
   });
 }
 
@@ -3222,11 +3268,11 @@ function updatePlayerUI() {
   }
   $('miniPlay').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
   $('playPauseBtn').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-  $('shuffleBtn').classList.toggle('active', shuffleOn);
-  $('repeatBtn').classList.toggle('active', repeatMode !== 'off');
-  $('repeatBtn').classList.toggle('repeat-mode-one', repeatMode === 'one');
-  $('speedCycleBtn').textContent = playbackSpeed + '×';
-  $('speedCycleBtn').classList.toggle('active', playbackSpeed !== 1);
+  if ($('shuffleBtn')) $('shuffleBtn').classList.toggle('active', shuffleOn);
+  if ($('repeatBtn')) { $('repeatBtn').classList.toggle('active', repeatMode !== 'off'); $('repeatBtn').classList.toggle('repeat-mode-one', repeatMode === 'one'); }
+  if ($('speedCycleBtn')) { $('speedCycleBtn').textContent = playbackSpeed + '×'; $('speedCycleBtn').classList.toggle('active', playbackSpeed !== 1); }
+  if ($('menuSpeedVal')) $('menuSpeedVal').textContent = playbackSpeed + '×';
+  if ($('playerEqBtn')) $('playerEqBtn').classList.toggle('active', currentEqPreset !== 'flat');
   $('settingsSpeedVal').textContent = playbackSpeed + '×';
   $('lyricsBtn').classList.toggle('active', !!(t && t.lyrics));
   syncPlayingHighlights();
@@ -3390,8 +3436,8 @@ function updateSleepUI() {
     label = `${min} мин`;
     sLabel = `${min} мин`;
   }
-  $('sleepPillBtn').textContent = label;
-  $('sleepPillBtn').classList.toggle('active', sleepEndTrack || !!sleepEndTime);
+  if ($('sleepPillBtn')) { $('sleepPillBtn').textContent = label; $('sleepPillBtn').classList.toggle('active', sleepEndTrack || !!sleepEndTime); }
+  if ($('menuSleepVal')) $('menuSleepVal').textContent = (sleepEndTrack || sleepEndTime) ? label : 'Выкл';
   $('settingsSleepVal').textContent = sLabel;
 }
 
@@ -3586,7 +3632,22 @@ async function addByUrl() {
     await reloadData();
     toast('Сохранено офлайн');
   } catch (err) {
-    showUrlStatus('Не удалось скачать файл (обычно сервер запрещает CORS или нет интернета).', 'err');
+    const rawName = decodeURIComponent(url.split('/').pop().split('?')[0] || 'Трек');
+    const title = rawName.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim() || 'Аудио по ссылке';
+    await idbAdd(STORE_TRACKS, {
+      title, artist: 'Онлайн-поток', album: '', genre: '', lyrics: '', cover: null,
+      blob: null, url, sourceUrl: url, type: 'audio/mpeg', size: 0,
+      favorite: false, playCount: 0, added: Date.now(), lastPlayed: 0
+    });
+    $('urlInput').value = '';
+    const st = $('urlStatus');
+    if (st) {
+      st.className = 'status-note ok';
+      st.style.display = 'block';
+      st.innerHTML = `Сервер закрыл скачивание (CORS), поэтому трек добавлен онлайн. <a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none">Открыть в Safari →</a>`;
+    }
+    await reloadData();
+    toast('Добавлен как онлайн-поток');
   }
 }
 
@@ -3660,6 +3721,10 @@ function openTrackMenu(id, playlistId = null) {
   } else {
     offBtn.style.display = 'none';
   }
+  const safBtn = $('menuOpenSafariBtn');
+  if (safBtn) safBtn.style.display = (t.url && !t.blob) ? 'flex' : 'none';
+  if ($('menuSpeedVal')) $('menuSpeedVal').textContent = playbackSpeed + '×';
+  if ($('menuSleepVal')) $('menuSleepVal').textContent = (sleepEndTrack || sleepEndTime) ? 'Вкл' : 'Выкл';
   openModal('trackMenuSheet');
 }
 function openEditModal(id) {
@@ -3927,7 +3992,9 @@ function fetchItunesJSONP(url) {
       settled = true;
       cleanup();
       reject(new Error('Таймаут запроса к iTunes'));
-    }, 8000);
+    }, 5000);
+    script.charset = 'utf-8';
+    script.async = true;
     window[cbName] = (data) => {
       if (settled) return;
       settled = true;
@@ -3949,14 +4016,19 @@ function fetchItunesJSONP(url) {
 
 async function fetchItunes(query) {
   const baseUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=25&country=${encodeURIComponent(itunesCountry)}`;
+  let jsonpErr = null;
   try {
     const data = await fetchItunesJSONP(baseUrl);
     return mapItunesResults(data);
-  } catch (jsonpErr) {
-    const r = await fetch(baseUrl);
-    if (!r.ok) throw new Error('iTunes HTTP ' + r.status);
+  } catch (e) { jsonpErr = e; }
+  try {
+    const r = await fetch(baseUrl, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const data = await r.json();
     return mapItunesResults(data);
+  } catch (fetchErr) {
+    const msg = [jsonpErr?.message, fetchErr?.message].filter(Boolean).join(' / ');
+    throw new Error(msg || 'Сеть/CORS');
   }
 }
 
@@ -4019,7 +4091,7 @@ async function runOnlineSearch() {
   } catch (err) {
     onlineItems = [];
     renderOnlineResults();
-    statusEl.textContent = 'Не удалось подключиться к iTunes. В Safari/GitHub Pages работает напрямую (в превью Canvas внешние запросы часто ограничены).';
+    statusEl.textContent = `Не удалось подключиться к iTunes (${err?.message || 'ошибка сети'}). В превью Canvas внешние запросы ограничены — проверьте на GitHub Pages.`;
     statusEl.style.display = 'block';
   }
 }
@@ -4183,13 +4255,21 @@ $('nextBtn').onclick = playNext;
 $('playerMore').onclick = () => { if (currentTrackId) openTrackMenu(currentTrackId); };
 $('queueBtn').onclick = openQueueSheet;
 $('lyricsBtn').onclick = () => { renderLyricsSheet(); openModal('lyricsSheet'); };
-$('sleepPillBtn').onclick = () => openModal('sleepSheet');
+if ($('playerEqBtn')) $('playerEqBtn').onclick = () => openModal('eqSheet');
+if ($('menuSpeedBtn')) $('menuSpeedBtn').onclick = () => { cycleSpeed(); if ($('menuSpeedVal')) $('menuSpeedVal').textContent = playbackSpeed + '×'; };
+if ($('menuSleepBtn')) $('menuSleepBtn').onclick = () => { closeModal('trackMenuSheet'); openModal('sleepSheet'); };
+if ($('menuOpenSafariBtn')) $('menuOpenSafariBtn').onclick = () => {
+  const t = getTrack(menuTrackId);
+  if (t && (t.url || t.sourceUrl)) window.open(t.url || t.sourceUrl, '_blank', 'noopener');
+  closeModal('trackMenuSheet');
+};
+if ($('sleepPillBtn')) $('sleepPillBtn').onclick = () => openModal('sleepSheet');
 $('settingsSleepRow').onclick = () => openModal('sleepSheet');
-$('speedCycleBtn').onclick = cycleSpeed;
+if ($('speedCycleBtn')) $('speedCycleBtn').onclick = cycleSpeed;
 $('settingsSpeedRow').onclick = cycleSpeed;
 
-$('shuffleBtn').onclick = () => { shuffleOn = !shuffleOn; updatePlayerUI(); toast(shuffleOn ? 'Перемешивание включено' : 'Перемешивание выключено'); };
-$('repeatBtn').onclick = () => {
+if ($('shuffleBtn')) $('shuffleBtn').onclick = () => { shuffleOn = !shuffleOn; updatePlayerUI(); toast(shuffleOn ? 'Перемешивание включено' : 'Перемешивание выключено'); };
+if ($('repeatBtn')) $('repeatBtn').onclick = () => {
   repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
   updatePlayerUI();
   toast(repeatMode === 'off' ? 'Повтор выключен' : repeatMode === 'all' ? 'Повтор списка' : 'Повтор трека');
@@ -4387,7 +4467,7 @@ $('menuOfflineBtn').onclick = async () => {
       await reloadData();
       toast('Сохранено офлайн: ' + fmtBytes(blob.size));
     } catch (e) {
-      toast('Не удалось скачать (CORS или нет сети)');
+      toast('Сервер запрещает скачивание (CORS) — откройте в Safari');
     }
   }
 };
@@ -4422,7 +4502,7 @@ window.addEventListener('offline', updateNetworkUI);
 
 /* Init */
 (async function init() {
-  applyTheme(localStorage.getItem('musica_theme') || 'light');
+  applyTheme(localStorage.getItem('musica_theme') || 'auto');
   applyAccent(localStorage.getItem('musica_accent') || '#fa243c');
   updateNetworkUI();
   renderGenres();
@@ -4499,10 +4579,10 @@ $('confirmSheetOkBtn').onclick = async () => {
 
 // Queue top pills
 if ($('qShufflePill')) {
-  $('qShufflePill').onclick = () => { $('shuffleBtn').click(); syncQueuePills(); };
+  $('qShufflePill').onclick = () => { shuffleOn = !shuffleOn; updatePlayerUI(); syncQueuePills(); toast(shuffleOn ? 'Перемешивание включено' : 'Перемешивание выключено'); };
 }
 if ($('qRepeatPill')) {
-  $('qRepeatPill').onclick = () => { $('repeatBtn').click(); syncQueuePills(); };
+  $('qRepeatPill').onclick = () => { repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off'; updatePlayerUI(); syncQueuePills(); toast(repeatMode === 'off' ? 'Повтор выключен' : repeatMode === 'all' ? 'Повтор списка' : 'Повтор трека'); };
 }
 if ($('qEqPill')) {
   $('qEqPill').onclick = () => {
