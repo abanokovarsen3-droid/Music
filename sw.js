@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'musica-shell-v9';
+const CACHE_VERSION = 'musica-shell-v38';
 const SHELL_FILES = [
   './',
   './index.html',
