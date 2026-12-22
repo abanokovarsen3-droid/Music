@@ -188,8 +188,8 @@ html[data-theme="dark"] .bottom-fade {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.topbar-center .circle-btn { position: absolute; right: 0; }
-.topbar-center .back-btn { position: absolute; left: 0; }
+.topbar-center .circle-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.topbar-center .back-btn { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 
 .offline-badge {
   display: none;
@@ -417,24 +417,6 @@ html[data-theme="dark"] .bottom-fade {
 .track-more svg { width: 20px; height: 20px; }
 
 /* Online Search Integration (iTunes JSONP) */
-.search-mode-seg { margin: -6px 0 14px; }
-.online-sources {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.online-src-btn { height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; 
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  border: 0.5px solid var(--glass-edge);
-  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
-}
-.online-src-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
 .online-src-btn:active { transform: scale(0.95); }
 .online-status {
   padding: 20px 12px;
@@ -664,7 +646,7 @@ html[data-theme="light"] .hero-play-btn {
   background: var(--surface);
   border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 .search-pill svg { width: 18px; height: 18px; color: var(--text-secondary); flex: none; }
 .search-pill input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; line-height: 1.2; padding: 0; margin: 0; }
@@ -1109,7 +1091,7 @@ html[data-theme="dark"] .seg-thumb {
   background: #3a3a3e;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
 }
-.segmented.dragging .seg-thumb {
+.segmented.segmented.dragging .seg-thumb {
   transition: none;
   box-shadow: 0 5px 16px rgba(0, 0, 0, 0.16);
 }
@@ -1877,16 +1859,6 @@ body:not(.dock-collapsed) .dock-orb-btn {
       <button class="seg-btn" data-search-mode="online">Онлайн</button>
     </div>
     <div id="onlineSearchPane" style="display:none">
-      <div class="online-sources" style="align-items:center;flex-wrap:wrap;gap:6px">
-        <button class="online-src-btn active" data-online-src="deezer">Deezer</button>
-        <button class="online-src-btn" data-online-src="itunes">iTunes</button>
-        <span id="itunesCountriesWrap" style="display:none;align-items:center;gap:5px;margin-left:4px">
-          <button class="online-src-btn" data-itunes-country="US">US</button>
-          <button class="online-src-btn" data-itunes-country="RU">RU</button>
-          <button class="online-src-btn" data-itunes-country="KZ">KZ</button>
-          <button class="online-src-btn" data-itunes-country="GB">GB</button>
-        </span>
-      </div>
       <div id="onlineStatus" class="online-status">Введите название трека или артиста</div>
       <div id="onlineResults"></div>
     </div>
@@ -2153,7 +2125,7 @@ body:not(.dock-collapsed) .dock-orb-btn {
       <div class="cover-preview" id="editCoverPreview"></div>
       <div style="flex:1;display:flex;flex-direction:column;gap:8px">
         <button class="secondary-btn" id="pickCoverBtn" style="padding:10px 12px;font-size:14px">Выбрать обложку</button>
-        <button class="secondary-btn" id="findCoverItunesBtn" style="padding:9px 12px;font-size:13px">Найти обложку в iTunes</button>
+        <button class="secondary-btn" id="findCoverItunesBtn" style="padding:9px 12px;font-size:13px">Найти обложку онлайн</button>
         <button class="text-btn" id="clearCoverBtn" style="text-align:left;font-size:13px">Убрать обложку</button>
         <input id="coverInput" type="file" accept="image/*" hidden>
       </div>
@@ -3934,10 +3906,8 @@ $('exportBackupBtn').onclick = exportBackup;
 $('importBackupBtn').onclick = () => $('backupFileInput').click();
 $('backupFileInput').onchange = async (e) => { if (e.target.files[0]) await importBackup(e.target.files[0]); e.target.value = ''; };
 
-/* Online Music Search (Deezer JSONP primary + iTunes fallback) */
+/* Online Music Search (Deezer JSONP) */
 let searchMode = 'local';
-let onlineSource = localStorage.getItem('musica_online_src') || 'deezer';
-let itunesCountry = localStorage.getItem('musica_itunes_country') || 'US';
 let onlineTimer = null;
 let onlineItems = [];
 let previewAudio = null;
@@ -3972,35 +3942,10 @@ function setSearchMode(mode) {
     $('searchResults').style.display = 'none';
     const gg = document.querySelector('#view-search .genre-grid');
     if (gg) gg.style.display = 'none';
-    syncOnlineSourceUI();
     runOnlineSearchDebounced(true);
   } else {
     renderSearch();
   }
-}
-
-function mapItunesResults(json) {
-  const arr = Array.isArray(json && json.results) ? json.results : [];
-  return arr.filter((x) => x.previewUrl).map((item) => ({
-    uid: 'itunes:' + item.trackId,
-    source: 'iTunes',
-    title: item.trackName || 'Без названия',
-    artist: item.artistName || 'Исполнитель',
-    album: item.collectionName || '',
-    genre: item.primaryGenreName || '',
-    duration: Math.round((item.trackTimeMillis || 30000) / 1000),
-    cover: item.artworkUrl100 ? item.artworkUrl100.replace('100x100bb', '600x600bb') : null,
-    url: item.previewUrl,
-    type: 'audio/mp4',
-    isPreview: true
-  }));
-}
-
-function syncOnlineSourceUI() {
-  document.querySelectorAll('[data-online-src]').forEach((b) => b.classList.toggle('active', b.dataset.onlineSrc === onlineSource));
-  const cw = $('itunesCountriesWrap');
-  if (cw) cw.style.display = onlineSource === 'itunes' ? 'inline-flex' : 'none';
-  document.querySelectorAll('[data-itunes-country]').forEach((b) => b.classList.toggle('active', b.dataset.itunesCountry === itunesCountry));
 }
 
 function fetchJSONP(url, cbParam = 'callback', timeoutMs = 5500) {
@@ -4063,39 +4008,9 @@ async function fetchDeezer(query) {
   return mapDeezerResults(data);
 }
 
-async function fetchItunes(query) {
-  const baseUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=25&country=${encodeURIComponent(itunesCountry)}`;
-  let jsonpErr = null;
-  try {
-    const data = await fetchJSONP(baseUrl, 'callback', 5000);
-    return mapItunesResults(data);
-  } catch (e) { jsonpErr = e; }
-  try {
-    const r = await fetch(baseUrl, { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    return mapItunesResults(data);
-  } catch (fetchErr) {
-    const msg = [jsonpErr?.message, fetchErr?.message].filter(Boolean).join(' / ');
-    throw new Error(msg || 'Сеть/CORS');
-  }
-}
-
 async function fetchOnlineMusic(query) {
-  const primary = onlineSource === 'itunes' ? ['iTunes', fetchItunes] : ['Deezer', fetchDeezer];
-  const fallback = onlineSource === 'itunes' ? ['Deezer', fetchDeezer] : ['iTunes', fetchItunes];
-  let err1 = null;
-  try {
-    const res = await primary[1](query);
-    if (res.length) return { items: res, source: primary[0] };
-  } catch (e) { err1 = e; }
-  try {
-    const res2 = await fallback[1](query);
-    return { items: res2, source: fallback[0] };
-  } catch (err2) {
-    const msg = [primary[0] + ': ' + (err1?.message || 'пусто'), fallback[0] + ': ' + (err2?.message || 'ошибка')].join(' · ');
-    throw new Error(msg);
-  }
+  const items = await fetchDeezer(query);
+  return { items, source: 'Deezer' };
 }
 
 function renderOnlineResults() {
@@ -4141,17 +4056,13 @@ async function runOnlineSearch() {
     statusEl.style.display = 'block';
     return;
   }
-  syncOnlineSourceUI();
-  statusEl.textContent = `Ищу в ${onlineSource === 'itunes' ? `iTunes (${itunesCountry})` : 'Deezer'}…`;
+  statusEl.textContent = 'Ищу…';
   statusEl.style.display = 'block';
   try {
-    const { items, source } = await fetchOnlineMusic(q);
+    const { items } = await fetchOnlineMusic(q);
     onlineItems = items;
     if (!items.length) {
       statusEl.textContent = 'Ничего не найдено — попробуйте другой запрос';
-      statusEl.style.display = 'block';
-    } else if (source.toLowerCase() !== onlineSource) {
-      statusEl.textContent = `Показаны результаты из ${source}`;
       statusEl.style.display = 'block';
     } else {
       statusEl.style.display = 'none';
@@ -4174,24 +4085,6 @@ function runOnlineSearchDebounced(immediate) {
 document.addEventListener('click', async (e) => {
   const modeBtn = e.target.closest('[data-search-mode]');
   if (modeBtn) { if (!modeBtn.closest('#searchModeSeg')) setSearchMode(modeBtn.dataset.searchMode); return; }
-
-  const sBtn = e.target.closest('[data-online-src]');
-  if (sBtn) {
-    onlineSource = sBtn.dataset.onlineSrc;
-    localStorage.setItem('musica_online_src', onlineSource);
-    syncOnlineSourceUI();
-    runOnlineSearchDebounced(true);
-    return;
-  }
-
-  const cBtn = e.target.closest('[data-itunes-country]');
-  if (cBtn) {
-    itunesCountry = cBtn.dataset.itunesCountry;
-    localStorage.setItem('musica_itunes_country', itunesCountry);
-    document.querySelectorAll('[data-itunes-country]').forEach((b) => b.classList.toggle('active', b.dataset.itunesCountry === itunesCountry));
-    runOnlineSearchDebounced(true);
-    return;
-  }
 
   const playBtn = e.target.closest('[data-online-play]');
   if (playBtn) {
@@ -4724,7 +4617,7 @@ if ($('findCoverItunesBtn')) {
   $('findCoverItunesBtn').onclick = async () => {
     const q = (($('editArtist').value || '') + ' ' + ($('editTitle').value || '')).trim();
     if (!q) { toast('Сначала введите название трека'); return; }
-    toast('Ищу обложку в iTunes…');
+    toast('Ищу обложку…');
     try {
       const results = await fetchItunes(q);
       if (results && results.length && results[0].cover) {
@@ -4735,7 +4628,7 @@ if ($('findCoverItunesBtn')) {
         toast('Обложка не найдена');
       }
     } catch (e) {
-      toast('Нет доступа к iTunes (нужен GitHub Pages / Safari)');
+      toast('Не удалось найти обложку — проверьте интернет');
     }
   };
 }
