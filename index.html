@@ -2009,7 +2009,7 @@ html[data-theme="light"] .edit-lyrics-wrap {
 .search-genre-head { display: none; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .search-genre-title { margin: 0; font-size: 20px; }
 
-/* === MUSICA v11.12 Polish: IMG_2302 Player + Fixed Sheet Header + Zero Theme Lag + Liquid Glass Stretch === */
+/* === MUSICA v11.15 Polish: IMG_2302 Player + Fixed Sheet Header + Zero Theme Lag + Liquid Glass Stretch === */
 
 /* Disable expensive transitions while flipping light/dark theme */
 html.theme-switching *,
@@ -2159,7 +2159,7 @@ html[data-theme="light"] .player-sheet .player-circle-btn {
 }
 
 
-/* === MUSICA v11.12 Polish === */
+/* === MUSICA v11.15 Polish === */
 
 /* 1) Unify ALL sheets (full & compact) to the crisp cool-graphite Liquid Glass style (IMG_2339) */
 :root {
@@ -2396,7 +2396,7 @@ html[data-theme="light"] .modal-sheet .cancel-btn:active {
 }
 
 
-/* === MUSICA v11.12 Polish === */
+/* === MUSICA v11.15 Polish === */
 
 /* 1) Native iOS dropdown row for Theme (zero lag, zero sliding thumb) */
 .hig-select-row {
@@ -2574,7 +2574,7 @@ html[data-theme="light"] #shuffleAllBtn:active {
 }
 
 
-/* === MUSICA v11.12 Polish === */
+/* === MUSICA v11.15 Polish === */
 
 /* 1) Uniform padding on ALL full-height sheets (matches #settingsSheet cleanly) */
 html .modal-sheet.sheet-full {
@@ -2691,7 +2691,7 @@ html[data-theme="dark"] .gp-sep { background: rgba(255, 255, 255, 0.14); }
 html[data-theme="light"] .gp-sep { background: rgba(0, 0, 0, 0.10); }
 
 
-/* === MUSICA v11.12 Clean: Stock iOS 26/27 Liquid Glass (Photos 2, 6, 8, 9) === */
+/* === MUSICA v11.15 Clean: Stock iOS 26/27 Liquid Glass (Photos 2, 6, 8, 9) === */
 
 /* 1) Modal sheets (Photo 2): soft top-edge arc highlight fading cleanly down the sides */
 html[data-theme="dark"] .modal-sheet,
@@ -2878,7 +2878,7 @@ html[data-theme="light"] .tab-thumb {
 }
 
 
-/* === MUSICA v11.12 Clean: Exact Photo 3 grey cards across ALL modal sheets + real bottom-of-cascade fixes === */
+/* === MUSICA v11.15 Clean: Exact Photo 3 grey cards across ALL modal sheets + real bottom-of-cascade fixes === */
 
 /* A) Exact Photo 3 (#addSheet) grey card surface on ALL modal sheets — explicit ID specificity, ZERO !important */
 html[data-theme="dark"] :is(#settingsSheet, #addSheet, #trackMenuSheet, #editSheet, #addToPlSheet, #queueSheet, #lyricsSheet, #createPlSheet, #plActionSheet, #confirmSheet, #eqSheet, #sleepSheet) :is(.hig-group, .group-card, .menu-group) {
@@ -2986,14 +2986,14 @@ html[data-theme="dark"] .tab-btn:active {
 }
 
 
-/* === MUSICA v11.12 Clean: Lyrics Card, Queue Buttons, Hide Behind-Sheet Grabber, Dark Glass Tab-Thumb Specular === */
+/* === MUSICA v11.15 Clean: Lyrics Card, Queue Buttons, Hide Behind-Sheet Grabber, Dark Glass Tab-Thumb Specular === */
 
 /* 1) Hide player grabber when any modal sheet sits on top */
 body.has-modal-open .player-grabber-bar {
   opacity: 0;
 }
 
-/* 2) Queue sheet: 2 clean grey rounded buttons with icons (matches Photo 2 + v11.12 cards) */
+/* 2) Queue sheet: 2 clean grey rounded buttons with icons (matches Photo 2 + v11.15 cards) */
 #queueSheet .queue-toggles {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3108,7 +3108,7 @@ html[data-theme="light"] .tabbar:active .tab-thumb::before {
 }
 
 
-/* === MUSICA v11.12 Clean: Unified 120fps GPU sheet transitions across ALL 12 modal sheets === */
+/* === MUSICA v11.15 Clean: Unified 120fps GPU sheet transitions across ALL 12 modal sheets === */
 .modal-sheet,
 .modal-sheet.sheet-compact,
 .modal-sheet.sheet-full {
@@ -3132,6 +3132,91 @@ html[data-theme="light"] .tabbar:active .tab-thumb::before {
     transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.16s ease,
     visibility 0s linear 0s;
+}
+
+/* === MUSICA v11.15 Clean: Seamless full-bleed player artwork (ZERO seam) + dead-center grabber === */
+
+/* 1) Dead-center grabber bar (fix left:0/right:0 vs translateX(-50%) collision) */
+html .player-sheet .player-grabber-btn {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top, 8px));
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+html .player-sheet .player-grabber-bar {
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.50);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.36);
+}
+
+/* 2) Remove hard-edged bottom bar inside .player-art-col that caused the razor seam */
+html .player-sheet .player-art-col::after {
+  display: none;
+  content: none;
+}
+
+/* 3) Full-bleed cover melts seamlessly into the blurred background with zero horizontal line */
+@media (orientation: portrait) {
+  html .player-sheet.has-cover .player-art-col {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 68%;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    z-index: 1;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0, 0, 0, 0.72) 66%, rgba(0, 0, 0, 0.24) 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0, 0, 0, 0.72) 66%, rgba(0, 0, 0, 0.24) 84%, transparent 100%);
+  }
+  html .player-sheet.has-cover .big-art {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  html .player-sheet.has-cover .player-bg-blur {
+    opacity: 0.96;
+    filter: blur(28px);
+    -webkit-filter: blur(28px);
+    transform: translate3d(0, 0, 0) scale(1.24);
+  }
+  html .player-sheet.has-cover .player-tint {
+    opacity: 1;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.04) 26%, rgba(0, 0, 0, 0.18) 46%, rgba(0, 0, 0, 0.56) 70%, rgba(0, 0, 0, 0.78) 100%);
+  }
+  html .player-sheet.has-cover .player-ctrl-col {
+    position: relative;
+    z-index: 10;
+  }
+}
+
+/* === MUSICA v11.15 Clean: Remove bright :active rim glow on buttons (keep gentle zoom only) === */
+html[data-theme="dark"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+  transform: scale(1.06);
+}
+html[data-theme="light"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transform: scale(1.06);
 }
 </style>
 </head>
@@ -6295,8 +6380,8 @@ $('playerMore').onclick = () => { if (currentTrackId) openTrackMenu(currentTrack
 $('queueBtn').onclick = openQueueSheet;
 $('lyricsBtn').onclick = () => { renderLyricsSheet(); openModal('lyricsSheet'); };
 if ($('playerEqBtn')) $('playerEqBtn').onclick = () => openModal('eqSheet');
-if ($('menuSpeedBtn')) $('menuSpeedBtn').onclick = () => { cycleSpeed(); if ($('menuSpeedVal')) $('menuSpeedVal').textContent = playbackSpeed + '×'; };
-if ($('menuSleepBtn')) $('menuSleepBtn').onclick = () => { openModal('sleepSheet'); };
+// v11.15: native <select id='menuSpeedSelect'> handles speed directly (no duplicate cycleSpeed on tap)
+// v11.15: native <select id='menuSleepSelect'> handles Sleep timer directly (no duplicate #sleepSheet)
 if ($('menuOpenSafariBtn')) $('menuOpenSafariBtn').onclick = () => {
   const t = getTrack(menuTrackId);
   if (t && (t.url || t.sourceUrl)) window.open(t.url || t.sourceUrl, '_blank', 'noopener');
@@ -7303,7 +7388,7 @@ audio.addEventListener('play', resumeEqIfNeeded);
 })();
 
 
-/* === MUSICA v11.12: Native <select> bindings + Liquid Glass Track Popover === */
+/* === MUSICA v11.15: Native <select> bindings + Liquid Glass Track Popover === */
 (function initV115Controls() {
   // Bitrate native select
   const brSel = $('compressBitrateSelect');
@@ -7341,6 +7426,8 @@ audio.addEventListener('play', resumeEqIfNeeded);
       const raw = e.target.value;
       const val = raw === 'track' ? 'track' : Number(raw);
       if (typeof setSleepTimer === 'function') setSleepTimer(val);
+      const slVal = $('menuSleepVal');
+      if (slVal) slVal.textContent = raw === '0' ? 'Выкл' : raw === 'track' ? 'Конец трека' : `${val} мин`;
     });
   }
 
