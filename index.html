@@ -2172,7 +2172,7 @@ html[data-theme="light"] .group-row:active {
 
   <div class="group-title">О приложении</div>
   <div class="group-card">
-    <div class="group-row"><span>Версия</span><span class="val">6.9</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">7.1</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <div class="group-row"><span>Память приложения</span><span class="val" id="quotaVal">—</span></div>
@@ -2447,6 +2447,37 @@ function guessAudioMime(name, fallback) {
   const ext = (name || '').toLowerCase().split('.').pop();
   const map = { mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm' };
   return map[ext] || 'audio/mpeg';
+}
+function hasLocalAudio(t) { return !!(t && (t.buffer || t.blob)); }
+function getTrackByteSize(t) {
+  if (!t) return 0;
+  if (t.size) return t.size;
+  if (t.buffer) return t.buffer.byteLength || 0;
+  if (t.blob) return t.blob.size || 0;
+  return 0;
+}
+async function trackToFreshBlob(t, mimeOverride) {
+  if (!t) return null;
+  const mime = mimeOverride || guessAudioMime(t.title, t.type);
+  if (t.buffer && (t.buffer.byteLength || t.buffer.length)) {
+    return new Blob([t.buffer], { type: mime });
+  }
+  if (t.blob) {
+    try {
+      const ab = await t.blob.arrayBuffer();
+      if (ab && ab.byteLength > 0) {
+        // Silently migrate legacy IndexedDB Blob -> ArrayBuffer so iOS WebKit never invalidates it on relaunch
+        t.buffer = ab;
+        t.blob = null;
+        t.type = mime;
+        t.size = ab.byteLength;
+        idbPut(STORE_TRACKS, t).catch(() => {});
+        return new Blob([ab], { type: mime });
+      }
+    } catch (_) {}
+    return new Blob([t.blob], { type: mime });
+  }
+  return null;
 }
 function fmtBytes(bytes) {
   if (!bytes || bytes <= 0) return '0 МБ';
@@ -2813,8 +2844,8 @@ function trackRowHtml(t, opts = {}) {
   const metaParts = [t.artist || 'Неизвестный исполнитель'];
   if (t.album) metaParts.push(t.album);
   const badge = opts.showSize
-    ? (t.blob ? `<span class="size-pill">${fmtBytes(t.size || t.blob.size)}</span>` : '<span class="size-pill">Онлайн</span>')
-    : (!t.blob && t.url ? '<span class="size-pill">Онлайн</span>' : '');
+    ? (hasLocalAudio(t) ? `<span class="size-pill">${fmtBytes(getTrackByteSize(t))}</span>` : '<span class="size-pill">Онлайн</span>')
+    : (!hasLocalAudio(t) && t.url ? '<span class="size-pill">Онлайн</span>' : '');
   const plAttr = opts.playlistId ? ` data-menu-pl="${opts.playlistId}"` : '';
   return `
     <div class="track-row ${isPlaying ? 'playing' : ''} ${isPaused ? 'paused-eq' : ''}">
@@ -2828,7 +2859,7 @@ function trackRowHtml(t, opts = {}) {
     </div>`;
 }
 
-function totalStorageBytes() { return tracks.reduce((s, t) => s + (t.size || (t.blob ? t.blob.size : 0)), 0); }
+function totalStorageBytes() { return tracks.reduce((s, t) => s + getTrackByteSize(t), 0); }
 
 function updateCounts() {
   $('cntPlaylists').textContent = playlists.length;
@@ -3444,17 +3475,27 @@ async function playTrack(id) {
   if (!t) return;
   if (!queue.includes(id)) queue = tracks.map((x) => x.id);
   currentTrackId = id;
-  if (typeof blobRetryTrackId !== 'undefined') blobRetryTrackId = null;
+  blobRetryTrackId = null;
+  blobRetryStep = 0;
   if (resetSpeedOnChange) playbackSpeed = 1;
-  if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+  if (objectUrl) { try { URL.revokeObjectURL(objectUrl); } catch (_) {} objectUrl = null; }
   let src = null;
-  if (t.blob) {
-    const fixedBlob = t.blob.type && t.blob.type.startsWith('audio/')
-      ? t.blob
-      : new Blob([t.blob], { type: guessAudioMime(t.title, t.type) });
-    src = objectUrl = URL.createObjectURL(fixedBlob);
-  } else if (t.url) {
-    src = t.url;
+  if (hasLocalAudio(t)) {
+    let freshBlob = await trackToFreshBlob(t);
+    if (!freshBlob) {
+      try {
+        const freshRec = await idbGet(STORE_TRACKS, t.id);
+        if (freshRec && hasLocalAudio(freshRec)) {
+          freshBlob = await trackToFreshBlob(freshRec);
+        }
+      } catch (_) {}
+    }
+    if (freshBlob) {
+      src = objectUrl = URL.createObjectURL(freshBlob);
+    }
+  }
+  if (!src && (t.url || t.sourceUrl)) {
+    src = t.url || t.sourceUrl;
   }
   if (!src) { toast('Аудиофайл недоступен'); return; }
   audio.src = src;
@@ -3661,14 +3702,21 @@ async function importFiles(fileList) {
     const finalTitle = tags.title || title;
     const isDup = tracks.some((tr) => tr.size === f.size && tr.title === finalTitle);
     if (isDup) continue;
-    let cleanBlob = f;
+    let rawBuffer = null;
+    let finalSize = f.size || 0;
     try {
-      const ab = await f.arrayBuffer();
-      cleanBlob = new Blob([ab], { type: mime });
+      rawBuffer = await f.arrayBuffer();
+      finalSize = rawBuffer.byteLength || f.size || 0;
     } catch (e) {}
-    if (autoCompress && cleanBlob.size > 6 * 1024 * 1024) {
-      const comp = await compressAudioBlob(cleanBlob, compressBitrate, finalTitle);
-      if (comp && comp.size < cleanBlob.size) { cleanBlob = comp; }
+    if (autoCompress && finalSize > 6 * 1024 * 1024) {
+      const srcForComp = rawBuffer ? new Blob([rawBuffer], { type: mime }) : f;
+      const comp = await compressAudioBlob(srcForComp, compressBitrate, finalTitle);
+      if (comp && comp.size < finalSize) {
+        try {
+          rawBuffer = await comp.arrayBuffer();
+          finalSize = rawBuffer.byteLength;
+        } catch (e) {}
+      }
     }
     await idbAdd(STORE_TRACKS, {
       title: finalTitle,
@@ -3677,9 +3725,10 @@ async function importFiles(fileList) {
       genre: tags.genre || '',
       lyrics: '',
       cover,
-      blob: cleanBlob,
+      buffer: rawBuffer,
+      blob: rawBuffer ? null : f,
       type: mime,
-      size: cleanBlob.size || f.size || 0,
+      size: finalSize,
       favorite: false,
       playCount: 0,
       added: Date.now(),
@@ -3726,11 +3775,12 @@ async function addByUrl() {
       return;
     }
     const blob = await res.blob();
+    const urlAb = await blob.arrayBuffer().catch(() => null);
     const rawName = decodeURIComponent(url.split('/').pop().split('?')[0] || 'Трек');
     const title = rawName.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim() || 'Аудио по ссылке';
     await idbAdd(STORE_TRACKS, {
       title, artist: 'Добавлено по ссылке', album: '', genre: '', lyrics: '', cover: null,
-      blob, type: blob.type || ctype || 'audio/mpeg', size: blob.size || 0, sourceUrl: url,
+      buffer: urlAb, blob: urlAb ? null : blob, type: guessAudioMime(rawName, blob.type || ctype), size: (urlAb ? urlAb.byteLength : blob.size) || 0, sourceUrl: url,
       favorite: false, playCount: 0, added: Date.now(), lastPlayed: 0
     });
     $('urlInput').value = '';
@@ -3837,20 +3887,20 @@ function openTrackMenu(id, playlistId = null) {
   $('menuTrackTitle').textContent = t.title;
   $('menuFavBtn').innerHTML = `<span>${t.favorite ? 'Убрать из избранного' : 'В избранное'}</span>`;
   $('menuRemoveFromPlBtn').style.display = playlistId ? 'flex' : 'none';
-  $('menuCompressBtn').style.display = t.blob ? 'flex' : 'none';
+  $('menuCompressBtn').style.display = hasLocalAudio(t) ? 'flex' : 'none';
   $('menuCompressBtn').innerHTML = `<span>Сжать трек (~${compressBitrate} кбит/с)${t.size ? ' · сейчас ' + fmtBytes(t.size) : ''}</span>`;
   const offBtn = $('menuOfflineBtn');
-  if (t.url && !t.blob) {
+  if (t.url && !hasLocalAudio(t)) {
     offBtn.style.display = 'flex';
     offBtn.innerHTML = '<span>Скачать офлайн</span>';
-  } else if (t.url && t.blob) {
+  } else if (t.url && hasLocalAudio(t)) {
     offBtn.style.display = 'flex';
     offBtn.innerHTML = '<span>Освободить место (оставить онлайн)</span>';
   } else {
     offBtn.style.display = 'none';
   }
   const safBtn = $('menuOpenSafariBtn');
-  if (safBtn) safBtn.style.display = (t.url && !t.blob) ? 'flex' : 'none';
+  if (safBtn) safBtn.style.display = (t.url && !hasLocalAudio(t)) ? 'flex' : 'none';
   if ($('menuSpeedVal')) $('menuSpeedVal').textContent = playbackSpeed + '×';
   if ($('menuSleepVal')) $('menuSleepVal').textContent = (sleepEndTrack || sleepEndTime) ? 'Вкл' : 'Выкл';
   openModal('trackMenuSheet');
@@ -4340,35 +4390,49 @@ audio.onended = () => {
   }
 };
 let blobRetryTrackId = null;
+let blobRetryStep = 0;
 audio.onerror = async () => {
   const err = audio.error;
   if (!err) return;
   const t = getTrack(currentTrackId);
-  if (t && t.blob && err.code === 4 && blobRetryTrackId !== t.id) {
-    blobRetryTrackId = t.id;
-    try {
-      const savedTime = audio.currentTime || 0;
-      const wasPlaying = !audio.paused;
-      const fresh = await idbGet(STORE_TRACKS, t.id);
-      if (fresh && fresh.blob) {
-        if (objectUrl && objectUrl.startsWith('blob:')) {
-          try { URL.revokeObjectURL(objectUrl); } catch (_) {}
+  if (!t) return;
+  if (hasLocalAudio(t) && (err.code === 4 || err.code === 3)) {
+    if (blobRetryTrackId !== t.id) { blobRetryTrackId = t.id; blobRetryStep = 0; }
+    if (blobRetryStep < 2) {
+      const step = blobRetryStep++;
+      try {
+        const savedTime = audio.currentTime || 0;
+        const wasPlaying = !audio.paused;
+        const fresh = await idbGet(STORE_TRACKS, t.id);
+        const target = fresh && hasLocalAudio(fresh) ? fresh : t;
+        const baseMime = guessAudioMime(target.title, target.type);
+        const retryMime = step === 0 ? baseMime : (baseMime === 'audio/mp4' ? 'audio/mpeg' : 'audio/mp4');
+        const safeBlob = await trackToFreshBlob(target, retryMime);
+        if (safeBlob) {
+          if (objectUrl && objectUrl.startsWith('blob:')) {
+            try { URL.revokeObjectURL(objectUrl); } catch (_) {}
+          }
+          objectUrl = URL.createObjectURL(safeBlob);
+          audio.src = objectUrl;
+          audio.load();
+          if (savedTime > 0) {
+            audio.addEventListener('loadedmetadata', () => {
+              try { audio.currentTime = savedTime; } catch (_) {}
+            }, { once: true });
+          }
+          if (wasPlaying) audio.play().catch(() => {});
+          return;
         }
-        const safeBlob = new Blob([fresh.blob], { type: fresh.type || 'audio/mpeg' });
-        objectUrl = URL.createObjectURL(safeBlob);
-        audio.src = objectUrl;
-        audio.load();
-        if (savedTime > 0) {
-          audio.addEventListener('loadedmetadata', () => {
-            try { audio.currentTime = savedTime; } catch (_) {}
-          }, { once: true });
-        }
-        if (wasPlaying) audio.play().catch(() => {});
-        return;
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
+    if (t.url || t.sourceUrl) {
+      audio.src = t.url || t.sourceUrl;
+      audio.load();
+      audio.play().catch(() => {});
+      return;
+    }
   }
-  if (t && !t.blob && (t.url || t.sourceUrl)) {
+  if (!hasLocalAudio(t) && (t.url || t.sourceUrl)) {
     toast('Поток прервался или ссылка устарела');
     return;
   }
@@ -4459,10 +4523,12 @@ $('menuRemoveFromPlBtn').onclick = async () => {
 };
 $('menuCompressBtn').onclick = async () => {
   const t = getTrack(menuTrackId);
-  if (!t || !t.blob) return;
+  if (!t || !hasLocalAudio(t)) return;
   closeAllModals();
-  const oldSize = t.size || t.blob.size;
-  const comp = await compressAudioBlob(t.blob, compressBitrate, t.title);
+  const oldSize = getTrackByteSize(t);
+  const srcBlob = await trackToFreshBlob(t);
+  if (!srcBlob) return;
+  const comp = await compressAudioBlob(srcBlob, compressBitrate, t.title);
   if (!comp) return;
   if (comp.size >= oldSize * 0.95) {
     toast('Файл уже компактный — замена не требуется');
@@ -4479,7 +4545,8 @@ $('menuOfflineBtn').onclick = async () => {
   const t = getTrack(menuTrackId);
   if (!t || !t.url) return;
   closeAllModals();
-  if (t.blob) {
+  if (hasLocalAudio(t)) {
+    t.buffer = null;
     t.blob = null;
     t.size = 0;
     await idbPut(STORE_TRACKS, t);
@@ -4491,7 +4558,9 @@ $('menuOfflineBtn').onclick = async () => {
       const res = await fetch(t.url, { mode: 'cors' });
       if (!res.ok) throw Error('HTTP ' + res.status);
       const blob = await res.blob();
-      t.blob = blob;
+      const ab = await blob.arrayBuffer().catch(() => null);
+      t.buffer = ab;
+      t.blob = ab ? null : blob;
       t.size = blob.size;
       await idbPut(STORE_TRACKS, t);
       await reloadData();
@@ -4527,7 +4596,27 @@ if ($('backupRemLaterBtn')) $('backupRemLaterBtn').onclick = () => {
 };
 $('checkUpdateBtn').onclick = async () => {
   if (!navigator.onLine) { toast('Нет интернета для обновления'); return; }
-  toast('Обновляю…');
+  toast('Проверяю обновление…');
+  const ts = Date.now();
+  const basePath = location.pathname.endsWith('.html')
+    ? location.pathname
+    : (location.pathname.endsWith('/') ? location.pathname + 'index.html' : location.pathname + '/index.html');
+  const freshUrl = `${location.origin}${basePath}?v=${ts}`;
+  try {
+    const res = await fetch(freshUrl, { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } });
+    if (res && res.ok) {
+      const txt = await res.text();
+      const m = txt.match(/<span>Версия<\/span>\s*<span class="val">([^<]+)<\/span>/);
+      const remoteVer = m ? m[1].trim() : null;
+      const curEl = Array.from(document.querySelectorAll('.group-row')).find((r) => r.textContent.includes('Версия'));
+      const curVer = curEl ? (curEl.querySelector('.val')?.textContent || '').trim() : null;
+      if (remoteVer && curVer && remoteVer === curVer) {
+        toast(`Уже установлена последняя версия (${curVer})`);
+        return;
+      }
+      toast(remoteVer ? `Найдена версия ${remoteVer}, обновляю…` : 'Загружаю новую версию…');
+    }
+  } catch (e) {}
   try {
     if ('caches' in window) {
       const keys = await caches.keys();
@@ -4538,9 +4627,9 @@ $('checkUpdateBtn').onclick = async () => {
       await Promise.all(regs.map((r) => r.unregister()));
     }
   } catch (e) {}
-  const url = new URL(location.href);
-  url.searchParams.set('v', String(Date.now()));
-  location.replace(url.toString());
+  setTimeout(() => {
+    location.replace(`${location.origin}${location.pathname}?v=${ts}`);
+  }, 180);
 };
 
 window.addEventListener('online', updateNetworkUI);
@@ -4762,9 +4851,39 @@ if ($('findCoverItunesBtn')) {
 function resumeEqIfNeeded() {
   if (eqCtx && eqCtx.state === 'suspended') eqCtx.resume().catch(() => {});
 }
+async function healAudioOnResume() {
+  if (!currentTrackId) return;
+  const t = getTrack(currentTrackId);
+  if (!t || !hasLocalAudio(t)) return;
+  if (audio.error || !audio.src || audio.src.startsWith('blob:') && audio.readyState === 0) {
+    try {
+      const fresh = await idbGet(STORE_TRACKS, t.id);
+      const target = fresh && hasLocalAudio(fresh) ? fresh : t;
+      const safeBlob = await trackToFreshBlob(target);
+      if (safeBlob) {
+        const savedTime = audio.currentTime || 0;
+        if (objectUrl && objectUrl.startsWith('blob:')) {
+          try { URL.revokeObjectURL(objectUrl); } catch (_) {}
+        }
+        objectUrl = URL.createObjectURL(safeBlob);
+        audio.src = objectUrl;
+        audio.load();
+        if (savedTime > 0) {
+          audio.addEventListener('loadedmetadata', () => {
+            try { audio.currentTime = savedTime; } catch (_) {}
+          }, { once: true });
+        }
+      }
+    } catch (_) {}
+  }
+}
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !audio.paused) resumeEqIfNeeded();
+  if (!document.hidden) {
+    if (!audio.paused) resumeEqIfNeeded();
+    healAudioOnResume();
+  }
 });
+window.addEventListener('pageshow', healAudioOnResume);
 audio.addEventListener('play', resumeEqIfNeeded);
 
 

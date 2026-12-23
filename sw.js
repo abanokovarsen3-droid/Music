@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'musica-shell-v52';
+const CACHE_VERSION = 'musica-shell-v54';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -11,9 +11,15 @@ const SHELL_FILES = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(SHELL_FILES))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_VERSION).then(async (cache) => {
+      await Promise.all(
+        SHELL_FILES.map((url) =>
+          fetch(url, { cache: 'no-store' })
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      );
+    }).then(() => self.skipWaiting())
   );
 });
 
@@ -37,7 +43,7 @@ self.addEventListener('fetch', (event) => {
   const isNav = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isNav) {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
