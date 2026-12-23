@@ -1,12 +1,22 @@
-const CACHE_VERSION = 'musica-shell-v125';
+const CACHE_VERSION = 'musica-shell-v142';
 const SHELL_FILES = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon.svg',
-  './apple-touch-icon.png',
-  './icon-192.png',
-  './icon-512.png'
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./apple-touch-icon.png",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./splash-dark-1170x2532.png",
+  "./splash-dark-1179x2556.png",
+  "./splash-dark-1206x2622.png",
+  "./splash-dark-1290x2796.png",
+  "./splash-dark-1320x2868.png",
+  "./splash-light-1170x2532.png",
+  "./splash-light-1179x2556.png",
+  "./splash-light-1206x2622.png",
+  "./splash-light-1290x2796.png",
+  "./splash-light-1320x2868.png"
 ];
 
 self.addEventListener('install', (event) => {
@@ -42,7 +52,6 @@ self.addEventListener('fetch', (event) => {
 
   const isNav = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isNav) {
-    // Cache-first for instant 0ms launch even on slow VPN; refresh cache silently in background
     event.respondWith(
       caches.match('./index.html', { ignoreSearch: true }).then((cached) => {
         const bgFetch = fetch('./index.html', { cache: 'no-store' })
