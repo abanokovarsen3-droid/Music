@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default" id="metaStatusBar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black" id="metaStatusBar">
 <meta name="apple-mobile-web-app-title" content="Музыка">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -65,8 +65,6 @@ html { background: #ffffff; }
 *:focus { outline: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; touch-action: manipulation; -webkit-touch-callout: none; }
 svg { display: block; flex-shrink: 0; }
-.bottom-fade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(48px + var(--dock-bottom)); z-index: 15; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 100%); }
-html[data-theme="dark"] .bottom-fade { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.52) 100%); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 4px; gap: 8px; }
 .topbar-center .circle-btn { position: absolute; right: 0; top: 0; bottom: 0; margin: auto 0; transform: none; }
@@ -382,8 +380,7 @@ body.dock-collapsed .mini-prev, body.dock-collapsed .mini-next { width: 0; opaci
   body.dock-collapsed .mini-player.visible { bottom: var(--dock-bottom); width: min(calc(100% - 210px), 340px); }
   .dock-mini-orbs { width: min(calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 40px), 460px); bottom: var(--dock-bottom); height: 48px; }
   .dock-orb-btn { width: 48px; height: 48px; }
-  .bottom-fade { height: calc(56px + env(safe-area-inset-bottom)); }
-  .player-sheet { max-width: 100%; padding: calc(10px + env(safe-area-inset-top))
+.player-sheet { max-width: 100%; padding: calc(10px + env(safe-area-inset-top))
       max(68px, calc(env(safe-area-inset-right) + 24px))
       calc(18px + env(safe-area-inset-bottom))
       max(68px, calc(env(safe-area-inset-left) + 24px)); display: grid; grid-template-columns: minmax(220px, 44%) minmax(0, 1fr); grid-template-rows: 22px minmax(0, 1fr); column-gap: clamp(28px, 5vw, 56px); align-items: center; }
@@ -505,20 +502,6 @@ html[data-theme="dark"] .tab-thumb { background: rgba(255, 255, 255, 0.10); bord
     opacity 0.24s ease,
     width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
-html[data-theme="dark"] #settingsSheet { background: #000000; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
-html[data-theme="light"] #settingsSheet { background: #f2f2f7; box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(0, 0, 0, 0.06); }
-#settingsSheet { padding: 16px 20px calc(28px + env(safe-area-inset-bottom)); }
-#settingsSheet .modal-head { margin-bottom: 18px; }
-#settingsSheet .modal-head h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.35px; }
-#settingsSheet .group-title { font-size: 12px; font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text-secondary); margin: 22px 16px 7px; }
-#settingsSheet .group-title:first-of-type { margin-top: 6px; }
-#settingsSheet .group-card { border-radius: 24px; border: none; box-shadow: none; overflow: hidden; }
-html[data-theme="dark"] #settingsSheet .group-card { background: #1c1c1e; }
-html[data-theme="light"] #settingsSheet .group-card { background: #ffffff; }
-#settingsSheet .group-row { position: relative; min-height: 52px; padding: 13px 16px; font-size: 16.5px; font-weight: 400; letter-spacing: -0.2px; border-bottom: none; }
-#settingsSheet .group-row + .group-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 0.5px; background: var(--separator); }
-#settingsSheet .group-row .val { font-size: 15.5px; color: var(--text-secondary); }
-#settingsSheet .group-note { font-size: 12.5px; line-height: 1.42; color: var(--text-secondary); padding: 10px 16px 14px; border-top: 0.5px solid var(--separator); }
 #openAddFromLib:active, #openAddFromSearch:active, #libSubAction:active, #shuffleAllBtn:active { transform: scale(0.86); }
 .tabbar .tabbtn { position: relative; z-index: 2; }
 html[data-theme="dark"] .tabbar.dragging .tab-thumb { background: rgba(255, 255, 255, 0.11); border: 0.5px solid rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.13),
@@ -645,8 +628,6 @@ html[data-theme="light"] #lyricsSheet .lyrics-container .secondary-btn { backgro
 .search-pill { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 16px; background: var(--surface); border: none; box-shadow: none; margin-bottom: 16px; min-height: 40px; }
 html[data-theme="dark"] .search-pill { background: #1c1c1e; border: 0.75px solid rgba(255, 255, 255, 0.12); }
 html[data-theme="light"] .search-pill { background: #ececf0; border: 0.75px solid rgba(0, 0, 0, 0.07); }
-html[data-theme="dark"] .modal-sheet { background: rgba(24, 24, 26, 0.84); border-top: none; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
-html[data-theme="light"] .modal-sheet { background: rgba(242, 242, 247, 0.86); border-top: none; box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(0, 0, 0, 0.06); }
 .modal-sheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 999px; background: rgba(142, 142, 147, 0.42); margin: -6px auto 14px; }
 html[data-theme="dark"] .modal-head .done-btn, html[data-theme="dark"] .modal-head .cancel-btn { background: rgba(255, 255, 255, 0.10); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16); }
 html[data-theme="light"] .modal-head .done-btn, html[data-theme="light"] .modal-head .cancel-btn { background: rgba(255, 255, 255, 0.72); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
@@ -729,17 +710,1048 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); f
 #shuffleAllBtn:active svg { transform: rotate(-18deg) scale(1.08); }
 #openSettingsBtn:active svg { transform: rotate(60deg); }
 .modal-sheet { overscroll-behavior-y: contain; border-top: 0.5px solid var(--line); position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 92dvh; overflow-y: auto; z-index: 70; background: var(--bg-grouped); border-radius: 32px 32px 0 0; padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.25, 0.9, 0.3, 1); overscroll-behavior: contain; height: 60dvh; -webkit-overflow-scrolling: touch; }
-.modal-sheet.expanded { height: 92dvh; }
-html[data-theme="dark"] .modal-sheet, html[data-theme="dark"] :is(#settingsSheet, #addSheet, #trackMenuSheet, #editSheet, #addToPlSheet, #queueSheet, #lyricsSheet, #createPlSheet, #plActionSheet, #confirmSheet, #eqSheet, #sleepSheet) { border-top: none; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); background: #1c1c1e; }
-html[data-theme="light"] .modal-sheet, html[data-theme="light"] :is(#settingsSheet, #addSheet, #trackMenuSheet, #editSheet, #addToPlSheet, #queueSheet, #lyricsSheet, #createPlSheet, #plActionSheet, #confirmSheet, #eqSheet, #sleepSheet) { border-top: none; box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(0, 0, 0, 0.06); background: #f2f2f7; }
-
-/* v9.2 floating chrome GPU blur (3 surfaces total: .tabbar, .mini-player, .dock-orb-btn) */
+/* removed conflicting height jump in v10.7 */
+html[data-theme="dark"] .modal-sheet, html[data-theme="dark"] :is(html[data-theme="light"] .modal-sheet, html[data-theme="light"] :is(/* v9.2 floating chrome GPU blur (3 surfaces total: .tabbar, .mini-player, .dock-orb-btn) */
 .tabbar, .mini-player { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 body:not(.dock-collapsed) .dock-orb-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Clean translucent glass without GPU blur on sheets & static buttons */
-html[data-theme="dark"] .modal-sheet { background: rgba(24, 24, 28, 0.94); }
-html[data-theme="light"] .modal-sheet { background: rgba(248, 248, 250, 0.95); }
-body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }</style>
+body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+/* ============================================================================
+   MUSICA v10.7 — Apple Music Player, Delicate Liquid Glass, Unified Sheets & HIG Settings
+   ============================================================================ */
+
+/* 1. Full-bleed Apple Music-style player (IMG_2240) with seamless ambient fade & no-cover gradient */
+.player-sheet {
+  padding: 0 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  background: #0d0e12;
+  color: #ffffff;
+}
+.player-sheet .player-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 22%, color-mix(in srgb, var(--accent) 42%, #1d2230) 0%, transparent 62%),
+    linear-gradient(180deg, #1b1e29 0%, #101218 52%, #0a0b0e 100%);
+  transition: opacity 0.45s ease;
+}
+.player-sheet.has-cover .player-tint { opacity: 0; }
+.player-sheet .player-bg-blur {
+  position: absolute;
+  inset: -40px;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(56px);
+  opacity: 0;
+  transform: scale(1.12);
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.player-sheet.has-cover .player-bg-blur { opacity: 1; }
+.player-sheet .player-grabber-btn {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top, 10px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 8px 28px;
+}
+.player-sheet .player-grabber-bar {
+  display: block;
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+}
+.player-sheet .player-art-col {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 62%;
+  z-index: 1;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.player-sheet .player-art-col::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 56%;
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0) 0%, rgba(16, 20, 26, 0.55) 48%, rgba(14, 18, 24, 0.92) 86%, rgba(12, 15, 20, 0.98) 100%);
+  pointer-events: none;
+}
+.player-sheet .big-art {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.player-sheet.playing .big-art { transform: none; }
+.player-sheet.has-cover .big-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.player-sheet:not(.has-cover) .big-art svg {
+  width: 92px;
+  height: 92px;
+  color: rgba(255, 255, 255, 0.34);
+  transform: translateY(-28px);
+}
+.player-sheet .player-ctrl-col {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding-top: 12px;
+  gap: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.player-sheet .player-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.player-sheet #playerTitle {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+}
+.player-sheet #playerArtist {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 16px;
+  margin-top: 2px;
+}
+.player-sheet .player-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+}
+.player-sheet .player-circle-btn:active { transform: scale(0.90); background: rgba(255, 255, 255, 0.22); }
+.player-sheet #playerFav.is-fav { color: var(--accent); background: rgba(255, 255, 255, 0.14); }
+.player-sheet .seek-range,
+.player-sheet .vol-range {
+  --pct: 0%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) var(--pct), rgba(255, 255, 255, 0.24) var(--pct));
+}
+.player-sheet .time-row {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.player-sheet .controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 6px 0;
+}
+.player-sheet .ctrl-btn { color: #ffffff; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease; }
+.player-sheet .ctrl-btn.play-main { width: 64px; height: 64px; background: transparent; box-shadow: none; }
+.player-sheet .ctrl-btn.play-main svg { width: 46px; height: 46px; }
+.player-sheet .ctrl-btn.skip svg { width: 34px; height: 34px; }
+.player-sheet .ctrl-btn:active { transform: scale(0.86); opacity: 0.72; }
+.player-sheet .player-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-top: 2px;
+}
+.player-sheet .player-icon-btn {
+  width: 44px;
+  height: 38px;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  background: transparent;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+}
+.player-sheet .player-icon-btn.active { color: #ffffff; }
+.player-sheet .player-icon-btn:active { transform: scale(0.90); }
+
+/* 2. Remove harsh white flash/glow on tap across track rows & cards (Video 2) */
+.track-row, .lib-row, .group-row, .sq-card, .hero-card, .search-card, .lib-card {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="dark"] .track-row:active,
+html[data-theme="dark"] .lib-row:active,
+html[data-theme="dark"] .group-row:active,
+html[data-theme="light"] .track-row:active,
+html[data-theme="light"] .lib-row:active,
+html[data-theme="light"] .group-row:active {
+  background-color: transparent;
+  transform: scale(0.985);
+  opacity: 0.78;
+}
+.track-info:active { opacity: 1; }
+
+/* 3. Remove harsh glare/rim highlight from Search pill (IMG_2284) */
+.search-box,
+.search-bar,
+.search-wrap,
+#searchInputWrap {
+  box-shadow: none;
+  border: none;
+}
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .search-bar {
+  background: rgba(118, 118, 128, 0.24);
+}
+html[data-theme="light"] .search-box,
+html[data-theme="light"] .search-bar {
+  background: rgba(118, 118, 128, 0.12);
+}
+
+/* Fix IMG_2276 header X / Back overlap when sheet opens over sub-page */
+body.sheet-open .topbar,
+body.sheet-open .lib-sub-head {
+  pointer-events: none;
+}
+.lib-sub-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lib-sub-head .back-btn {
+  margin-left: 52px;
+}
+
+/* 5. Delicate, softened Liquid Glass across floating chrome */
+html[data-theme="dark"] .tabbar,
+html[data-theme="dark"] .mini-player,
+html[data-theme="dark"] .dock-orb-btn,
+html[data-theme="dark"] .circle-btn {
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.34);
+}
+html[data-theme="light"] .tabbar,
+html[data-theme="light"] .mini-player,
+html[data-theme="light"] .dock-orb-btn,
+html[data-theme="light"] .circle-btn {
+  border: 0.5px solid rgba(0, 0, 0, 0.07);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.55), 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 7. Apple HIG Inset Grouped Settings */
+.hig-section-title {
+  margin: 22px 14px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.hig-group {
+  border-radius: 16px;
+  overflow: hidden;
+  border: none;
+  box-shadow: none;
+}
+.hig-seg-wrap { padding: 10px 12px; }
+.hig-row-sep { border-top: 0.5px solid var(--line); }
+.hig-row-label { font-size: 15px; color: var(--text); margin-right: auto; }
+.hig-group .group-row {
+  min-height: 50px;
+  padding: 10px 14px;
+  font-size: 15px;
+  border-bottom: 0.5px solid var(--line);
+}
+.hig-group .group-row:last-child { border-bottom: none; }
+.hig-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hig-badge svg { width: 16px; height: 16px; }
+.hig-footer-note {
+  margin: 7px 14px 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.hig-footer-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+
+/* ============================================================================
+   AUTHORITATIVE SHEET & iOS SETTINGS SYSTEM (v112 — zero conflicts)
+   ============================================================================ */
+
+/* Backdrop: NO blur, sharp content visible above compact sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.36s ease;
+}
+.backdrop.open { opacity: 1; pointer-events: auto; }
+body.sheet-expanded .backdrop.open { background: rgba(0, 0, 0, 0.50); }
+
+/* Closed sheets: ZERO shadow, ZERO blur, completely hidden (no smear behind tab bar) */
+.modal-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  height: 94dvh;
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  z-index: 70;
+  padding: 18px 16px calc(36px + env(safe-area-inset-bottom, 0px));
+  border-radius: 34px 34px 0 0;
+  border-top: none;
+  box-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, calc(100% + 60px), 0);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  will-change: transform;
+  transition:
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.40s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    visibility 0s linear 0.46s;
+}
+
+/* Open compact sheet: Calculator-style frosted glass */
+.modal-sheet.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 34dvh, 0);
+  padding-bottom: calc(38dvh + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.26);
+  -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
+  transition:
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.40s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    visibility 0s linear 0s;
+}
+html[data-theme="dark"] .modal-sheet.open {
+  background: rgba(12, 12, 14, 0.72);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.14);
+}
+html[data-theme="light"] .modal-sheet.open {
+  background: rgba(242, 242, 247, 0.76);
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Open expanded sheet: solid opaque, zero blur */
+.modal-sheet.open.expanded {
+  transform: translate3d(0, 0, 0);
+  border-radius: 26px 26px 0 0;
+  padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="dark"] .modal-sheet.open.expanded {
+  background: #000000;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+html[data-theme="light"] .modal-sheet.open.expanded {
+  background: #f2f2f7;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.06);
+}
+
+/* Closed fullscreen player: zero shadow leak */
+.player-sheet:not(.open) {
+  box-shadow: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+.player-sheet.open { visibility: visible; pointer-events: auto; }
+
+/* Settings groups: IDENTICAL crisp separation in BOTH compact & expanded, Dark AND Light */
+.hig-section-title {
+  margin: 20px 16px 7px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+html[data-theme="dark"] .hig-section-title { color: rgba(235, 235, 245, 0.58); }
+html[data-theme="light"] .hig-section-title { color: rgba(60, 60, 67, 0.62); }
+
+#settingsSheet .hig-group {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: none;
+  margin: 0;
+}
+html[data-theme="dark"] #settingsSheet .hig-group {
+  background: #1c1c1e;
+  border: 0.5px solid rgba(255, 255, 255, 0.09);
+}
+html[data-theme="light"] #settingsSheet .hig-group {
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.04);
+}
+.hig-seg-wrap { padding: 10px 12px; }
+.hig-row-sep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+}
+html[data-theme="dark"] .hig-row-sep { border-top: 0.5px solid rgba(255, 255, 255, 0.10); }
+html[data-theme="light"] .hig-row-sep { border-top: 0.5px solid rgba(0, 0, 0, 0.08); }
+.hig-row-label { font-size: 15px; color: var(--text); margin-right: auto; }
+
+#settingsSheet .hig-group .group-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 50px;
+  padding: 9px 16px;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text);
+  border: none;
+  background: transparent;
+}
+#settingsSheet .hig-group .group-row::before { display: none; }
+#settingsSheet .hig-group .group-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 58px;
+  right: 0;
+  bottom: 0;
+  height: 0.5px;
+  pointer-events: none;
+}
+html[data-theme="dark"] #settingsSheet .hig-group .group-row:not(:last-child)::after { background: rgba(255, 255, 255, 0.10); }
+html[data-theme="light"] #settingsSheet .hig-group .group-row:not(:last-child)::after { background: rgba(0, 0, 0, 0.08); }
+#settingsSheet .hig-group .group-row .left { display: flex; align-items: center; gap: 14px; }
+#settingsSheet .hig-group .group-row .val { font-size: 15px; }
+html[data-theme="dark"] #settingsSheet .hig-group .group-row .val { color: rgba(235, 235, 245, 0.52); }
+html[data-theme="light"] #settingsSheet .hig-group .group-row .val { color: rgba(60, 60, 67, 0.58); }
+
+.hig-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+html[data-theme="dark"] .hig-badge {
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.09);
+}
+html[data-theme="light"] .hig-badge {
+  background: rgba(118, 118, 128, 0.09);
+  border: 0.5px solid rgba(0, 0, 0, 0.04);
+}
+.hig-badge svg { width: 17px; height: 17px; }
+.hig-footer-note {
+  margin: 7px 16px 2px;
+  font-size: 12px;
+  line-height: 1.42;
+}
+html[data-theme="dark"] .hig-footer-note { color: rgba(235, 235, 245, 0.45); }
+html[data-theme="light"] .hig-footer-note { color: rgba(60, 60, 67, 0.52); }
+
+/* Segmented control: pure flat z-index stacking (NO backdrop-filter/3D bug!) */
+#themeSegmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 36px;
+  padding: 3px;
+  border-radius: 999px;
+  align-items: stretch;
+  overflow: hidden;
+}
+html[data-theme="dark"] #themeSegmented { background: rgba(118, 118, 128, 0.28); }
+html[data-theme="light"] #themeSegmented { background: rgba(118, 118, 128, 0.14); }
+#themeSegmented .seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 999px;
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="dark"] #themeSegmented .seg-thumb {
+  background: #48484a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="light"] #themeSegmented .seg-thumb {
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+#themeSegmented .seg-btn {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+html[data-theme="dark"] #themeSegmented .seg-btn { color: rgba(235, 235, 245, 0.65); }
+html[data-theme="dark"] #themeSegmented .seg-btn.active { color: #ffffff; font-weight: 600; }
+html[data-theme="light"] #themeSegmented .seg-btn { color: rgba(60, 60, 67, 0.68); }
+html[data-theme="light"] #themeSegmented .seg-btn.active { color: #000000; font-weight: 600; }
+
+/* Color swatch active ring */
+.swatch { width: 28px; height: 28px; border-radius: 50%; border: none; }
+html[data-theme="dark"] .swatch.active { box-shadow: 0 0 0 2.5px #1c1c1e, 0 0 0 4.5px var(--accent); }
+html[data-theme="light"] .swatch.active { box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px var(--accent); }
+
+/* Clean iOS switch */
+.switch-slider { background: rgba(120, 120, 128, 0.36); }
+input:checked + .switch-slider { background: #30d158; }
+
+/* Clean floating tabbar without bottom smudge */
+.bottom-fade { display: none; }
+html[data-theme="light"] .tabbar {
+  background: rgba(255, 255, 255, 0.80);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+  border: 0.5px solid rgba(0, 0, 0, 0.06);
+}
+html[data-theme="dark"] .tabbar {
+  background: rgba(28, 28, 30, 0.80);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+}
+
+</style>
+<style id="ios-settings-v113">
+/* Guaranteed clean Apple iOS 26 Settings layout — zero interference from legacy rules */
+#settingsSheet .modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 0 2px;
+}
+#settingsSheet .modal-head h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+#settingsSheet .hig-section-title {
+  display: block;
+  margin: 22px 16px 8px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+#settingsSheet .hig-section-title:first-of-type {
+  margin-top: 4px;
+}
+html[data-theme="dark"] #settingsSheet .hig-section-title {
+  color: rgba(235, 235, 245, 0.56);
+}
+html[data-theme="light"] #settingsSheet .hig-section-title {
+  color: rgba(60, 60, 67, 0.60);
+}
+
+#settingsSheet .hig-group {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: none;
+}
+html[data-theme="dark"] #settingsSheet .hig-group {
+  background: #1c1c1e;
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+html[data-theme="light"] #settingsSheet .hig-group {
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.04);
+}
+
+#settingsSheet .hig-seg-wrap {
+  padding: 10px 12px;
+}
+#settingsSheet .hig-row-sep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+}
+html[data-theme="dark"] #settingsSheet .hig-row-sep {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.10);
+}
+html[data-theme="light"] #settingsSheet .hig-row-sep {
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08);
+}
+#settingsSheet .hig-row-label {
+  font-size: 16px;
+  font-weight: 400;
+  margin-right: auto;
+}
+
+#settingsSheet .hig-group .group-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-align: left;
+  border: none;
+  background: transparent;
+}
+#settingsSheet .hig-group .group-row::before {
+  display: none;
+}
+#settingsSheet .hig-group .group-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 60px;
+  right: 0;
+  bottom: 0;
+  height: 0.5px;
+  pointer-events: none;
+}
+html[data-theme="dark"] #settingsSheet .hig-group .group-row:not(:last-child)::after {
+  background: rgba(255, 255, 255, 0.11);
+}
+html[data-theme="light"] #settingsSheet .hig-group .group-row:not(:last-child)::after {
+  background: rgba(0, 0, 0, 0.09);
+}
+
+#settingsSheet .hig-group .group-row .left {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+#settingsSheet .hig-group .group-row .hig-badge {
+  display: inline-flex !important;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  visibility: visible;
+}
+html[data-theme="dark"] #settingsSheet .hig-group .group-row .hig-badge {
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+}
+html[data-theme="light"] #settingsSheet .hig-group .group-row .hig-badge {
+  background: rgba(118, 118, 128, 0.10);
+  border: 0.5px solid rgba(0, 0, 0, 0.04);
+}
+#settingsSheet .hig-group .group-row .hig-badge svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  opacity: 1;
+}
+
+#settingsSheet .hig-group .group-row .val {
+  font-size: 15px;
+  font-weight: 400;
+  white-space: nowrap;
+  flex: none;
+}
+html[data-theme="dark"] #settingsSheet .hig-group .group-row .val {
+  color: rgba(235, 235, 245, 0.52);
+}
+html[data-theme="light"] #settingsSheet .hig-group .group-row .val {
+  color: rgba(60, 60, 67, 0.58);
+}
+
+#settingsSheet .hig-footer-note {
+  display: block;
+  margin: 8px 16px 6px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  font-weight: 400;
+}
+html[data-theme="dark"] #settingsSheet .hig-footer-note {
+  color: rgba(235, 235, 245, 0.48);
+}
+html[data-theme="light"] #settingsSheet .hig-footer-note {
+  color: rgba(60, 60, 67, 0.55);
+}
+#settingsSheet .hig-footer-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: inherit;
+}
+
+#settingsSheet .hig-group .switch {
+  flex: none;
+}
+
+/* === v10.7: Clean Apple Music Full-Bleed Player + Inset Grouped Settings Sheet (zero saturate/brightness) === */
+@media (orientation: portrait) {
+  .player-sheet {
+    padding: 0 !important;
+    background: #141418 !important;
+    color: #ffffff !important;
+    justify-content: flex-end !important;
+  }
+  .player-sheet .player-grabber-btn {
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+  }
+  .player-sheet .player-grabber-bar {
+    background: rgba(255, 255, 255, 0.42) !important;
+  }
+  .player-sheet:not(.has-cover) .player-bg-blur {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(92, 96, 118, 0.46) 0%, rgba(44, 46, 58, 0.24) 42%, transparent 72%),
+      radial-gradient(circle at 74% 38%, rgba(78, 72, 94, 0.34) 0%, transparent 62%),
+      linear-gradient(180deg, #2b2c36 0%, #1c1c23 56%, #111115 100%) !important;
+    filter: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    z-index: 0 !important;
+    pointer-events: none;
+  }
+  .player-sheet:not(.has-cover) .player-tint {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.14) 50%, rgba(0, 0, 0, 0.42) 100%) !important;
+    opacity: 1 !important;
+    z-index: 1 !important;
+    pointer-events: none;
+  }
+  .player-sheet.has-cover .player-bg-blur {
+    display: block !important;
+    position: absolute !important;
+    inset: -24px !important;
+    background-size: cover !important;
+    background-position: center !important;
+    filter: blur(56px) !important;
+    -webkit-filter: blur(56px) !important;
+    transform: scale(1.36) !important;
+    opacity: 0.96 !important;
+    z-index: 0 !important;
+    pointer-events: none;
+  }
+  .player-sheet.has-cover .player-tint {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.18) 46%, rgba(0, 0, 0, 0.56) 76%, rgba(0, 0, 0, 0.72) 100%) !important;
+    opacity: 1 !important;
+    z-index: 1 !important;
+    pointer-events: none;
+  }
+  .player-sheet .player-art-col {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 60% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    z-index: 2 !important;
+    overflow: hidden;
+  }
+  .player-sheet .big-art {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    border: none !important;
+    transform: none !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+  .player-sheet.has-cover .big-art {
+    -webkit-mask-image: linear-gradient(to bottom, #000 54%, rgba(0, 0, 0, 0.80) 72%, rgba(0, 0, 0, 0.28) 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 54%, rgba(0, 0, 0, 0.80) 72%, rgba(0, 0, 0, 0.28) 88%, transparent 100%);
+  }
+  .player-sheet.has-cover .big-art img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 20% !important;
+    border-radius: 0 !important;
+  }
+  .player-sheet:not(.has-cover) .big-art svg,
+  .player-sheet:not(.has-cover) .big-art .art-ph {
+    width: 92px !important;
+    height: 92px !important;
+    color: rgba(255, 255, 255, 0.24) !important;
+    background: transparent !important;
+    opacity: 1 !important;
+  }
+  .player-sheet .player-ctrl-col {
+    position: relative !important;
+    z-index: 10 !important;
+    width: 100% !important;
+    padding: 0 26px calc(26px + env(safe-area-inset-bottom)) !important;
+    margin-top: auto !important;
+    gap: 16px !important;
+  }
+  .player-sheet #playerTitle { color: #ffffff !important; }
+  .player-sheet #playerArtist { color: rgba(255, 255, 255, 0.78) !important; }
+  .player-sheet .player-circle-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: rgba(255, 255, 255, 0.90) !important;
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .player-sheet #playerFav.is-fav { color: #fa243c !important; }
+  .player-sheet .time-row { color: rgba(255, 255, 255, 0.66) !important; }
+  .player-sheet .ios-range.seek-range {
+    background: linear-gradient(to right, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.92) var(--pct, 0%), rgba(255, 255, 255, 0.26) var(--pct, 0%), rgba(255, 255, 255, 0.26) 100%) !important;
+    border-radius: 999px !important;
+  }
+  .player-sheet .ctrl-btn,
+  .player-sheet .player-icon-btn { color: rgba(255, 255, 255, 0.92) !important; }
+}
+
+/* Inset Grouped Settings Sheet (matching user's approved Settings screenshot) */
+html[data-theme="dark"] #settingsSheet {
+  background: #000000 !important;
+}
+html[data-theme="light"] #settingsSheet {
+  background: #f2f2f7 !important;
+}
+#settingsSheet .group-title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin: 22px 16px 7px;
+}
+#settingsSheet .group-card {
+  border-radius: 24px !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+html[data-theme="dark"] #settingsSheet .group-card { background: #1c1c1e !important; }
+html[data-theme="light"] #settingsSheet .group-card { background: #ffffff !important; }
+#settingsSheet .group-row {
+  position: relative;
+  min-height: 52px;
+  padding: 13px 16px;
+  font-size: 16.5px;
+  border-bottom: none !important;
+}
+#settingsSheet .group-row + .group-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+/* === v10.7: Buttery 60/120fps GPU-Only Sheet Expand/Collapse (zero height/padding/blur jerk) === */
+.modal-sheet,
+.modal-sheet.open,
+.modal-sheet.expanded,
+.modal-sheet.open.expanded {
+  height: 94dvh !important;
+  max-height: 94dvh !important;
+  padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
+  -webkit-backdrop-filter: blur(32px) !important;
+  backdrop-filter: blur(32px) !important;
+  will-change: transform, border-radius, opacity !important;
+  transform-origin: center bottom !important;
+}
+.modal-sheet {
+  transform: translate3d(0, calc(100% + 40px), 0) !important;
+  border-radius: 34px 34px 0 0 !important;
+  transition:
+    transform 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 0.32s ease,
+    opacity 0.22s ease,
+    visibility 0s linear 0.36s !important;
+}
+.modal-sheet.open {
+  transform: translate3d(0, 34dvh, 0) !important;
+  border-radius: 34px 34px 0 0 !important;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.32s ease,
+    opacity 0.20s ease,
+    visibility 0s linear 0s !important;
+}
+.modal-sheet.open.expanded {
+  transform: translate3d(0, 0, 0) !important;
+  border-radius: 26px 26px 0 0 !important;
+}
+
+/* === v10.7: Fix .seg-thumb painting over text on iOS WebKit + Zero-Lag 120fps GPU Sheet Animations === */
+
+/* Isolate stacking context & promote .seg-btn text layer above .seg-thumb GPU layer */
+.segmented {
+  isolation: isolate !important;
+  position: relative !important;
+}
+.seg-thumb {
+  z-index: 0 !important;
+  pointer-events: none !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.seg-btn {
+  position: relative !important;
+  z-index: 2 !important;
+  transform: translateZ(0) !important;
+  -webkit-transform: translateZ(0) !important;
+}
+
+/* Remove expensive full-height backdrop-filter from scrolling 94dvh modal sheets (eliminates 100% of iOS lag!) */
+.modal-sheet,
+.modal-sheet.open,
+.modal-sheet.expanded,
+.modal-sheet.open.expanded {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  height: 94dvh !important;
+  max-height: 94dvh !important;
+  padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
+  will-change: transform !important;
+  contain: layout style !important;
+}
+html[data-theme="dark"] .modal-sheet.open,
+html[data-theme="dark"] .modal-sheet.open.expanded {
+  background: #0e0e10 !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="dark"] #settingsSheet.open,
+html[data-theme="dark"] #settingsSheet.open.expanded {
+  background: #000000 !important;
+}
+html[data-theme="light"] .modal-sheet.open,
+html[data-theme="light"] .modal-sheet.open.expanded {
+  background: #f2f2f7 !important;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Crisp, fast, buttery GPU-only sheet transitions (zero stutter, zero bounce) */
+.modal-sheet {
+  transform: translate3d(0, calc(100% + 24px), 0) !important;
+  border-radius: 30px 30px 0 0 !important;
+  transition:
+    transform 0.24s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.18s ease,
+    visibility 0s linear 0.24s !important;
+}
+.modal-sheet.open {
+  transform: translate3d(0, 34dvh, 0) !important;
+  border-radius: 30px 30px 0 0 !important;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease,
+    visibility 0s linear 0s !important;
+}
+.modal-sheet.open.expanded {
+  transform: translate3d(0, 0, 0) !important;
+  border-radius: 24px 24px 0 0 !important;
+}
+
+/* Crisp player sheet & backdrop transitions */
+.player-sheet {
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease !important;
+}
+.backdrop {
+  transition: opacity 0.24s ease !important;
+}
+</style>
 </head>
 <body>
 <div class="top-status-anchor" aria-hidden="true"></div>
@@ -876,7 +1888,7 @@ body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdro
   </section>
 </main>
 
-<div class="bottom-fade"></div>
+
 <!-- МИНИ-ПЛЕЕР -->
 <div class="mini-player" id="miniPlayer">
   <div class="mini-art" id="miniArt"></div>
@@ -966,7 +1978,7 @@ body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdro
       </button>
     </div>
 
-    <div class="player-footer-row">
+<div class="player-footer-row">
       <button class="player-icon-btn" id="lyricsBtn" aria-label="Текст песни">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
       </button>
@@ -989,16 +2001,18 @@ body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdro
     <button class="done-btn" data-close-modal="settingsSheet">Готово</button>
   </div>
 
-  <div class="group-title">Оформление</div>
-  <div class="group-card">
-    <div class="segmented" id="themeSegmented">
-      <div class="seg-thumb" id="themeSegThumb" aria-hidden="true"></div>
-      <button class="seg-btn" data-theme-choice="light">Светлая</button>
-      <button class="seg-btn" data-theme-choice="dark">Тёмная</button>
-      <button class="seg-btn" data-theme-choice="auto">Авто</button>
+  <div class="hig-section-title">Внешний вид</div>
+  <div class="group-card hig-group">
+    <div class="hig-seg-wrap">
+      <div class="segmented" id="themeSegmented">
+        <div class="seg-thumb" id="themeSegThumb" aria-hidden="true"></div>
+        <button class="seg-btn" data-theme-choice="light">Светлая</button>
+        <button class="seg-btn" data-theme-choice="dark">Тёмная</button>
+        <button class="seg-btn" data-theme-choice="auto">Авто</button>
+      </div>
     </div>
-    <div class="swatch-row" style="border-top:1px solid var(--line)">
-      <span style="font-size:14px;color:var(--text-secondary);margin-right:auto">Акцент</span>
+    <div class="swatch-row hig-row-sep">
+      <span class="hig-row-label">Акцентный цвет</span>
       <button class="swatch" data-accent="#fa243c" style="background:#fa243c" aria-label="Розовый"></button>
       <button class="swatch" data-accent="#af52de" style="background:#af52de" aria-label="Фиолетовый"></button>
       <button class="swatch" data-accent="#007aff" style="background:#007aff" aria-label="Синий"></button>
@@ -1007,70 +2021,99 @@ body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdro
     </div>
   </div>
 
-  <div class="group-title">На устройстве</div>
-  <div class="group-card">
+  <div class="hig-section-title">Медиатека</div>
+  <div class="group-card hig-group">
     <button class="group-row" id="openDownloadedBtn">
       <span class="left">
-        <span class="icon-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M8 11l4 4 4-4"/></svg></span>
+        <span class="hig-badge" style="color:#ff453a"><svg viewBox="0 0 24 24" fill="none" stroke="#ff453a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M8 11l4 4 4-4"/></svg></span>
         <span>Скачанные треки</span>
       </span>
       <span class="val" id="storageVal">— ›</span>
     </button>
     <button class="group-row" id="openAddFromSettings">
       <span class="left">
-        <span class="icon-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></span>
+        <span class="hig-badge" style="color:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></span>
         <span>Добавить музыку</span>
       </span>
       <span class="val">›</span>
     </button>
     <div class="group-row">
-      <span>Сжимать тяжёлые файлы (&gt; 6 МБ)</span>
+      <span class="left">
+        <span class="hig-badge" style="color:#7d7aff"><svg viewBox="0 0 24 24" fill="none" stroke="#7d7aff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6"/></svg></span>
+        <span>Автосжатие (&gt; 6 МБ)</span>
+      </span>
       <label class="switch"><input type="checkbox" id="autoCompressToggle"><span class="switch-slider"></span></label>
     </div>
     <button class="group-row" id="compressBitrateRow">
-      <span>Битрейт сжатия</span>
+      <span class="left">
+        <span class="hig-badge" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="#98989f" stroke-width="2.1" stroke-linecap="round"><path d="M4 12h3l2-5 4 10 2-5h5"/></svg></span>
+        <span>Битрейт сжатия</span>
+      </span>
       <span class="val" id="compressBitrateVal">128 кбит/с</span>
     </button>
-    <button class="group-row" id="exportBackupBtn">
-      <span>Экспорт копии (со сжатым аудио)</span>
-      <span class="val" id="backupLastVal" style="color:var(--accent)">JSON</span>
-    </button>
-    <button class="group-row" id="importBackupBtn">
-      <span>Восстановить из копии</span>
-      <span class="val" style="color:var(--accent)">Выбрать</span>
-    </button>
-    <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
-  </div>
-
-  <div class="group-title">Статистика и порядок</div>
-  <div class="group-card">
-    <div class="group-row"><span>Всего прослушиваний</span><span class="val" id="statPlaysVal">0</span></div>
-    <div class="group-row"><span>Любимый артист</span><span class="val" id="statArtistVal">—</span></div>
     <button class="group-row" id="findDupBtn">
-      <span>Найти дубликаты</span>
+      <span class="left">
+        <span class="hig-badge" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>
+        <span>Найти дубликаты</span>
+      </span>
       <span class="val" style="color:var(--accent)">Проверить</span>
     </button>
   </div>
 
-  <div class="group-title">Воспроизведение</div>
-  <div class="group-card">
+  <div class="hig-section-title">Резервная копия</div>
+  <div class="group-card hig-group">
+    <button class="group-row" id="exportBackupBtn">
+      <span class="left">
+        <span class="hig-badge" style="color:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="#30d158" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V5M8 9l4-4 4 4M5 19h14"/></svg></span>
+        <span>Экспорт (со сжатым аудио)</span>
+      </span>
+      <span class="val" id="backupLastVal" style="color:var(--accent)">.gz</span>
+    </button>
+    <button class="group-row" id="importBackupBtn">
+      <span class="left">
+        <span class="hig-badge" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="#64d2ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M8 11l4 4 4-4M5 19h14"/></svg></span>
+        <span>Восстановить из копии</span>
+      </span>
+      <span class="val" style="color:var(--accent)">Выбрать</span>
+    </button>
+    <input type="file" id="backupFileInput" accept=".gz,.json,application/json,application/gzip" hidden>
+  </div>
+  <div class="hig-footer-note">Копия <code>.musica.gz</code> сохраняет треки в сжатом виде (до 96 кбит/с + gzip), обложки, тексты и плейлисты. Старые <code>.json</code> файлы тоже поддерживаются.</div>
+
+  <div class="hig-section-title">Воспроизведение</div>
+  <div class="group-card hig-group">
     <div class="group-row">
-      <span>Сброс скорости на новом треке</span>
+      <span class="left">
+        <span class="hig-badge" style="color:#bf5af2"><svg viewBox="0 0 24 24" fill="none" stroke="#bf5af2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></span>
+        <span>Сброс скорости на новом треке</span>
+      </span>
       <label class="switch"><input type="checkbox" id="resetSpeedToggle"><span class="switch-slider"></span></label>
     </div>
     <button class="group-row" id="settingsSpeedRow">
-      <span>Скорость воспроизведения</span>
+      <span class="left">
+        <span class="hig-badge" style="color:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-2"/></svg></span>
+        <span>Скорость воспроизведения</span>
+      </span>
       <span class="val" id="settingsSpeedVal">1×</span>
     </button>
     <button class="group-row" id="settingsSleepRow">
-      <span>Таймер сна</span>
+      <span class="left">
+        <span class="hig-badge" style="color:#7d7aff"><svg viewBox="0 0 24 24" fill="none" stroke="#7d7aff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg></span>
+        <span>Таймер сна</span>
+      </span>
       <span class="val" id="settingsSleepVal">Выкл</span>
     </button>
   </div>
 
-  <div class="group-title">О приложении</div>
-  <div class="group-card">
-    <div class="group-row"><span>Версия</span><span class="val">9.1</span></div>
+  <div class="hig-section-title">Статистика</div>
+  <div class="group-card hig-group">
+    <div class="group-row"><span>Всего прослушиваний</span><span class="val" id="statPlaysVal">0</span></div>
+    <div class="group-row"><span>Любимый артист</span><span class="val" id="statArtistVal">—</span></div>
+  </div>
+
+  <div class="hig-section-title">О приложении</div>
+  <div class="group-card hig-group">
+    <div class="group-row"><span>Версия</span><span class="val">10.7</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <div class="group-row"><span>Память приложения</span><span class="val" id="quotaVal">—</span></div>
@@ -1078,8 +2121,8 @@ body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdro
       <span>Проверить обновление</span>
       <span class="val" style="color:var(--accent)">Обновить</span>
     </button>
-    <div class="group-note">После первой загрузки оболочка сохраняется на iPhone — приложение работает полностью офлайн.</div>
   </div>
+  <div class="hig-footer-note">После первой загрузки оболочка сохраняется на iPhone — приложение работает полностью офлайн.</div>
 </div>
 
 <!-- ДОБАВИТЬ МУЗЫКУ -->
@@ -1129,11 +2172,11 @@ body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdro
   </div>
   <div class="group-card menu-group">
     <button class="group-row" id="menuPlaylistBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h10M4 11h10M4 16h6M17 15V6l4-1"/><circle cx="15" cy="16" r="2" fill="currentColor" stroke="none"/></svg></span><span>Добавить в плейлист</span></button>
-    <button class="group-row" id="menuEditBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span><span>Изменить информацию, обложку и текст</span></button>
+    <button class="group-row" id="menuEditBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span><span>Изменить трек, обложку и текст</span></button>
     <button class="group-row" id="menuCompressBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span><span>Сжать трек (экономия места)</span></button>
-    <button class="group-row" id="menuOfflineBtn" style="display:none"><span>Скачать офлайн</span></button>
-    <button class="group-row" id="menuOpenSafariBtn" style="display:none"><span>Открыть ссылку в Safari</span></button>
-    <button class="group-row" id="menuRemoveFromPlBtn" style="display:none"><span class="danger-text">Убрать из этого плейлиста</span></button>
+    <button class="group-row" id="menuOfflineBtn" style="display:none"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Скачать офлайн</span></button>
+    <button class="group-row" id="menuOpenSafariBtn" style="display:none"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span><span>Открыть ссылку в Safari</span></button>
+    <button class="group-row" id="menuRemoveFromPlBtn" style="display:none"><span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span><span class="danger-text">Убрать из этого плейлиста</span></button>
   </div>
   <div class="group-card menu-group">
     <button class="group-row" id="menuDeleteBtn"><span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></span><span class="danger-text">Удалить с устройства</span></button>
@@ -1209,7 +2252,7 @@ body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdro
   <div class="queue-toggles">
     <button class="q-pill" id="qShufflePill">Перемешать</button>
     <button class="q-pill" id="qRepeatPill">Повтор</button>
-    <button class="q-pill" id="qEqPill">Эквалайзер</button>
+    <button class="q-pill" id="qEqPill" style="display:none" aria-hidden="true">Эквалайзер</button>
   </div>
   <div id="queueList" class="group-card" style="padding:4px 12px"></div>
 </div>
@@ -1306,7 +2349,7 @@ const STORE_PLAYLISTS = 'playlists';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
-const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4v10.2a3.3 3.3 0 1 0 2 3V8.2l5-1.2V4l-7 1.7z"/></svg>';
+const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4v10.7a3.3 3.3 0 1 0 2 3V8.2l5-1.2V4l-7 1.7z"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7V5z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2"/></svg>';
 const ICON_MORE = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>';
@@ -1361,7 +2404,7 @@ function guessAudioMime(name, fallback) {
   const map = { mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm' };
   return map[ext] || 'audio/mpeg';
 }
-function hasLocalAudio(t) { return !!(t && (t.buffer || t.blob)); }
+function hasLocalAudio(t) { return !!(t && (t._hasLocal || t.buffer || t.blob || t.data)); }
 function getTrackByteSize(t) {
   if (!t) return 0;
   if (t.size) return t.size;
@@ -1701,6 +2744,13 @@ async function readID3(file) {
 }
 
 /* IndexedDB v2 */
+/* Global stability guards */
+window.addEventListener('unhandledrejection', (e) => {
+  try { console.warn('Unhandled rejection:', e.reason); } catch (_) {}
+});
+window.addEventListener('error', (e) => {
+  try { console.warn('Runtime error:', e.message); } catch (_) {}
+});
 function openDB() {
   return new Promise((res, rej) => {
     const req = indexedDB.open(DB_NAME, DB_VER);
@@ -1713,7 +2763,12 @@ function openDB() {
         d.createObjectStore(STORE_PLAYLISTS, { keyPath: 'id', autoIncrement: true });
       }
     };
-    req.onsuccess = () => { db = req.result; res(); };
+    req.onblocked = () => { toast('Закройте другие вкладки с Музыкой'); };
+    req.onsuccess = () => {
+      db = req.result;
+      db.onversionchange = () => { try { db.close(); } catch (e) {} };
+      res();
+    };
     req.onerror = () => rej(req.error);
   });
 }
@@ -2091,7 +3146,7 @@ function openLibSub(type) {
   if (type === 'favorites') {
     titleEl.textContent = 'Любимая музыка';
     const favs = sortTracksList(tracks.filter((t) => t.favorite));
-    body.innerHTML = favs.length ? `${sortBarHtml(favs.length)}<div class="track-list">${favs.map(trackRowHtml).join('')}</div>` : '<div class="empty-state">Отметьте треки сердечком — они появятся здесь.</div>';
+    body.innerHTML = favs.length ? `${sortBarHtml(favs.length)}<div class="track-list" id="libSubList">${favs.map(trackRowHtml).join('')}</div>` : '<div class="empty-state">Отметьте треки сердечком — они появятся здесь.</div>';
     bindSortSelect();
     return;
   }
@@ -2105,7 +3160,7 @@ function openLibSub(type) {
       const artBox = covers.length
         ? `<div class="pl-collage">${[0,1,2,3].map((i) => covers[i] ? `<img src="${covers[i].cover}" alt="" decoding="async" loading="lazy">` : `<div class="cell-empty">${ICON_NOTE}</div>`).join('')}</div>`
         : `<span class="lib-badge badge-pink">${ICON_NOTE}</span>`;
-      return `<div class="playlist-card">${artBox}<button class="playlist-info" data-open-pl="${p.id}"><div class="t">${esc(p.name)}</div><div class="c">${cnt} трек.</div></button><button class="track-more" data-pl-menu="${p.id}" aria-label="Меню">${ICON_MORE}</button></div>`;
+      return `<div class="playlist-card">${artBox}<button class="playlist-info" data-open-pl="${p.id}"><div class="t">${esc(p.name)}</div><div class="c">${pluralTracks(cnt)}</div></button><button class="track-more" data-pl-menu="${p.id}" aria-label="Меню">${ICON_MORE}</button></div>`;
     }).join('') : '<div class="empty-state">Пока нет плейлистов.<br>Нажмите «+» справа вверху.</div>';
     return;
   }
@@ -2141,7 +3196,7 @@ function openLibSub(type) {
     const plTracks = (p.trackIds || []).map((id) => getTrack(id)).filter(Boolean);
     const cov = (plTracks.find((t) => t.cover) || {}).cover || null;
     body.innerHTML = plTracks.length
-      ? `${buildHero(p.name, `${plTracks.length} трек.`, cov, false)}<div class="track-list">${plTracks.map((t) => trackRowHtml(t, { playlistId: p.id })).join('')}</div>`
+      ? `${buildHero(p.name, `${pluralTracks(plTracks.length)}`, cov, false)}<div class="track-list">${plTracks.map((t) => trackRowHtml(t, { playlistId: p.id })).join('')}</div>`
       : '<div class="empty-state">В плейлисте пока пусто.</div>';
     if (plTracks.length) bindHero(plTracks, cov);
     return;
@@ -2157,7 +3212,7 @@ function openLibSub(type) {
           return `<button class="g-card" data-open-album="${esc(k)}">
             <div class="g-art">${cov ? `<img src="${cov}" alt="" decoding="async" loading="lazy">` : ICON_NOTE}</div>
             <div class="g-title">${esc(k)}</div>
-            <div class="g-sub">${map[k].length} трек.</div>
+            <div class="g-sub">${pluralTracks(map[k].length)}</div>
           </button>`;
         }).join('')}</div>`
       : '<div class="empty-state">Альбомы появятся из ID3-тегов или при редактировании трека.</div>';
@@ -2168,7 +3223,7 @@ function openLibSub(type) {
     titleEl.textContent = name;
     const list = tracks.filter((t) => (t.album || '').trim() === name);
     const cov = (list.find((t) => t.cover) || {}).cover || null;
-    body.innerHTML = `${buildHero(name, `${list.length} трек.`, cov, false)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>`;
+    body.innerHTML = `${buildHero(name, pluralTracks(list.length), cov, false)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>`;
     bindHero(list, cov);
     return;
   }
@@ -2184,7 +3239,7 @@ function openLibSub(type) {
           return `<button class="g-card center" data-open-artist="${esc(k)}">
             <div class="g-art round">${cov ? `<img src="${cov}" alt="" decoding="async" loading="lazy">` : `<span class="mono">${mono}</span>`}</div>
             <div class="g-title">${esc(k)}</div>
-            <div class="g-sub">${map[k].length} трек.</div>
+            <div class="g-sub">${pluralTracks(map[k].length)}</div>
           </button>`;
         }).join('')}</div>`
       : '<div class="empty-state">Пока нет исполнителей.</div>';
@@ -2195,11 +3250,19 @@ function openLibSub(type) {
     titleEl.textContent = name;
     const list = tracks.filter((t) => (t.artist || 'Неизвестный исполнитель').trim() === name);
     const cov = (list.find((t) => t.cover) || {}).cover || null;
-    body.innerHTML = `${buildHero(name, `${list.length} трек.`, cov, true)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>`;
+    body.innerHTML = `${buildHero(name, pluralTracks(list.length), cov, true)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>`;
     bindHero(list, cov);
   }
 }
 
+function pluralTracks(n) {
+  const m = Math.abs(n) % 100;
+  const k = m % 10;
+  if (m > 10 && m < 20) return `${n} треков`;
+  if (k > 1 && k < 5) return `${n} трека`;
+  if (k === 1) return `${n} трек`;
+  return `${n} треков`;
+}
 function closeLibSub() { libView = null; $('libSub').style.display = 'none'; $('libMain').style.display = 'block'; }
 const colorCache = new Map();
 function getCoverTint(coverData, cb) {
@@ -2572,7 +3635,7 @@ function updateMediaSession(t) {
         { src: artSrc, sizes: '192x192', type: artType }
       ]
     });
-    navigator.mediaSession.setActionHandler('play', () => audio.play());
+    navigator.mediaSession.setActionHandler('play', () => { try { const p = audio.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
     navigator.mediaSession.setActionHandler('pause', () => audio.pause());
     navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
     navigator.mediaSession.setActionHandler('nexttrack', () => playNext());
@@ -2780,6 +3843,8 @@ function highlightActiveLyric() {
 
 /* Modals */
 function openModal(id) {
+  document.body.classList.add('sheet-open');
+  document.body.classList.remove('sheet-expanded');
   $('backdrop').classList.add('open');
   document.querySelectorAll('.modal-sheet').forEach((m) => {
     m.classList.remove('open');
@@ -2791,6 +3856,8 @@ function openModal(id) {
   el.classList.add('open');
 }
 function closeAllModals() {
+  document.body.classList.remove('sheet-open');
+  document.body.classList.remove('sheet-expanded');
   $('backdrop').classList.remove('open');
   document.querySelectorAll('.modal-sheet').forEach((m) => {
     m.classList.remove('open');
@@ -2801,18 +3868,24 @@ function closeAllModals() {
 /* Smooth medium -> full sheet detent expansion on scroll / swipe */
 (function initSheetDetents() {
   document.querySelectorAll('.modal-sheet').forEach((sheet) => {
+    let startX = 0;
     let startY = 0;
     let startScroll = 0;
     let tracking = false;
 
     sheet.addEventListener('scroll', () => {
       if (sheet.scrollTop > 18 && !sheet.classList.contains('expanded')) {
-        sheet.classList.add('expanded');
+        sheet.classList.add('expanded'); document.body.classList.add('sheet-expanded');
       }
     }, { passive: true });
 
     sheet.addEventListener('touchstart', (e) => {
       if (!e.touches || !e.touches.length) return;
+      if (e.target && e.target.closest && e.target.closest('.segmented, .seg-btn, .swatch-row, .swatch, input, textarea, select, .ios-range')) {
+        tracking = false;
+        return;
+      }
+      startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
       startScroll = sheet.scrollTop;
       tracking = true;
@@ -2820,14 +3893,16 @@ function closeAllModals() {
 
     sheet.addEventListener('touchmove', (e) => {
       if (!tracking || !e.touches || !e.touches.length) return;
+      const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
+      if (Math.abs(dx) > Math.abs(dy) * 0.75) return;
       // Swipe up from anywhere when not scrolled -> expand to 92dvh
       if (dy < -28 && !sheet.classList.contains('expanded')) {
-        sheet.classList.add('expanded');
+        sheet.classList.add('expanded'); document.body.classList.add('sheet-expanded');
         tracking = false;
       } else if (dy > 48 && startScroll <= 2 && sheet.classList.contains('expanded')) {
         // Swipe down at top when expanded -> collapse back to medium 60dvh
-        sheet.classList.remove('expanded');
+        sheet.classList.remove('expanded'); document.body.classList.remove('sheet-expanded');
         tracking = false;
       }
     }, { passive: true });
@@ -3212,7 +4287,7 @@ async function importBackup(file) {
           match.cover = bt.cover || match.cover;
           match.coverThumb = bt.coverThumb || match.coverThumb;
           match.playCount = Math.max(match.playCount || 0, bt.playCount || 0);
-          if (restoredBuffer && !hasLocalAudio(match)) {
+          if (restoredBuffer && !match._hasLocal && !match.buffer && !match.blob) {
             match.buffer = restoredBuffer;
             match.type = bt.audioType || match.type || guessAudioMime(match.title, match.type);
             match.size = restoredBuffer.byteLength;
@@ -3269,17 +4344,17 @@ function openTrackMenu(id, playlistId = null) {
   menuTrackId = id;
   activeMenuPlaylistId = playlistId;
   $('menuTrackTitle').textContent = t.title;
-  $('menuFavBtn').innerHTML = `<span>${t.favorite ? 'Убрать из избранного' : 'В избранное'}</span>`;
+  $('menuFavBtn').innerHTML = `<span class="menu-ico"${t.favorite ? ' style="color:#fa243c"' : ''}><svg viewBox="0 0 24 24" fill="${t.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.5-9.2-8.6C1.3 8.8 3.1 5 6.8 5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.5 3.8 4 6.9-2.2 4.1-9.2 8.6-9.2 8.6z"/></svg></span><span>${t.favorite ? 'Убрать из избранного' : 'В избранное'}</span>`;
   $('menuRemoveFromPlBtn').style.display = playlistId ? 'flex' : 'none';
   $('menuCompressBtn').style.display = hasLocalAudio(t) ? 'flex' : 'none';
-  $('menuCompressBtn').innerHTML = `<span>Сжать трек (~${compressBitrate} кбит/с)${t.size ? ' · сейчас ' + fmtBytes(t.size) : ''}</span>`;
+  $('menuCompressBtn').innerHTML = `<span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span><span>Сжать трек (~${compressBitrate} кбит/с)${t.size ? ' · сейчас ' + fmtBytes(t.size) : ''}</span>`;
   const offBtn = $('menuOfflineBtn');
   if (t.url && !hasLocalAudio(t)) {
     offBtn.style.display = 'flex';
-    offBtn.innerHTML = '<span>Скачать офлайн</span>';
+    offBtn.innerHTML = '<span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Скачать офлайн</span>';
   } else if (t.url && hasLocalAudio(t)) {
     offBtn.style.display = 'flex';
-    offBtn.innerHTML = '<span>Освободить место (оставить онлайн)</span>';
+    offBtn.innerHTML = '<span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span><span>Освободить место (оставить онлайн)</span>';
   } else {
     offBtn.style.display = 'none';
   }
