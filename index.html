@@ -532,8 +532,6 @@ html[data-theme="light"] .search-card-scrim { background: linear-gradient(180deg
 html[data-theme="light"] .search-card.has-art .search-card-count { color: rgba(28, 28, 30, 0.72); }
 html[data-theme="light"] .search-card.has-art .search-card-title { color: #1c1c1e; }
 
-
-
 #trackMenuSheet .modal-head, #queueSheet .modal-head, #eqSheet .modal-head, #lyricsSheet .modal-head, #addToPlSheet .modal-head, #editSheet .modal-head, #sleepSheet .modal-head, #createPlSheet .modal-head, #plActionSheet .modal-head, #confirmSheet .modal-head { margin-bottom: 18px; }
 #trackMenuSheet .modal-head h3, #queueSheet .modal-head h3, #eqSheet .modal-head h3, #lyricsSheet .modal-head h3, #addToPlSheet .modal-head h3, #editSheet .modal-head h3, #sleepSheet .modal-head h3, #createPlSheet .modal-head h3, #plActionSheet .modal-head h3, #confirmSheet .modal-head h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.35px; }
 #trackMenuSheet .group-card, #queueSheet .group-card, #addToPlSheet .group-card, #editSheet .group-card, #sleepSheet .group-card, #createPlSheet .group-card, #plActionSheet .group-card { border-radius: 24px; border: none; box-shadow: none; overflow: hidden; }
@@ -630,7 +628,6 @@ html[data-theme="dark"] .search-pill { background: rgba(118, 118, 128, 0.24); bo
 html[data-theme="light"] .search-pill { background: rgba(118, 118, 128, 0.12); border: none; box-shadow: none; }
 .modal-sheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 999px; background: rgba(142, 142, 147, 0.42); margin: -6px auto 14px; }
 
-
 .modal-head .done-btn:active, .modal-head .cancel-btn:active { transform: scale(0.92); }
 .modal-head-centered { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
 .modal-head-centered .cancel-btn, .modal-head-centered .done-btn { position: relative; top: auto; bottom: auto; left: auto; right: auto; margin: 0; flex: none; white-space: nowrap; }
@@ -647,8 +644,6 @@ html[data-theme="light"] .menu-group { background: rgba(255, 255, 255, 0.76); }
 .menu-ico.danger-text { color: #ff453a; }
 .player-sheet { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; padding: calc(10px + env(safe-area-inset-top)) 26px calc(22px + env(safe-area-inset-bottom)); transform: translate3d(0, 105%, 0); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; max-width: 560px; margin: 0 auto; overflow: hidden; touch-action: pan-y; transform-origin: center 88%; will-change: transform, border-radius, opacity; }
 .player-sheet:not(.open) { border-radius: 34px 34px 0 0; }
-
-
 
 html[data-theme="dark"] :is(.tabbar, .mini-player) { box-shadow: inset 0.75px 0.75px 0.6px rgba(255, 255, 255, 0.12),
     inset -0.75px -0.75px 0.6px rgba(255, 255, 255, 0.05),
@@ -700,8 +695,6 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); f
 
 .modal-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-bottom: 14px; }
 .circle-btn svg { width: 20px; height: 20px; transition: transform 0.28s cubic-bezier(0.25, 0.9, 0.3, 1); }
-
-
 
 .modal-sheet { overscroll-behavior-y: contain; border-top: 0.5px solid var(--line); position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 92dvh; overflow-y: auto; z-index: 70; background: var(--bg-grouped); border-radius: 32px 32px 0 0; padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.25, 0.9, 0.3, 1); overscroll-behavior: contain; height: 60dvh; -webkit-overflow-scrolling: touch; }
 /* removed conflicting height jump in v10.12 */
@@ -2009,7 +2002,7 @@ html[data-theme="light"] .edit-lyrics-wrap {
 .search-genre-head { display: none; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .search-genre-title { margin: 0; font-size: 20px; }
 
-/* === MUSICA v11.15 Polish: IMG_2302 Player + Fixed Sheet Header + Zero Theme Lag + Liquid Glass Stretch === */
+/* === MUSICA v11.20 Polish: IMG_2302 Player + Fixed Sheet Header + Zero Theme Lag + Liquid Glass Stretch === */
 
 /* Disable expensive transitions while flipping light/dark theme */
 html.theme-switching *,
@@ -2158,8 +2151,7 @@ html[data-theme="light"] .player-sheet .player-circle-btn {
   opacity: 0.85;
 }
 
-
-/* === MUSICA v11.15 Polish === */
+/* === MUSICA v11.20 Polish === */
 
 /* 1) Unify ALL sheets (full & compact) to the crisp cool-graphite Liquid Glass style (IMG_2339) */
 :root {
@@ -2374,7 +2366,7 @@ html[data-theme="light"] .circle-btn:active,
 html[data-theme="light"] .back-btn:active,
 html[data-theme="light"] .dock-orb-btn:active,
 html[data-theme="light"] .modal-sheet .cancel-btn:active {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 /* 5) Instant 1-frame theme switch (no transition storms on bulk cards/rows) */
@@ -2395,8 +2387,7 @@ html[data-theme="light"] .modal-sheet .cancel-btn:active {
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-
-/* === MUSICA v11.15 Polish === */
+/* === MUSICA v11.20 Polish === */
 
 /* 1) Native iOS dropdown row for Theme (zero lag, zero sliding thumb) */
 .hig-select-row {
@@ -2560,7 +2551,7 @@ html[data-theme="dark"] #openSettingsBtn:active,
 html[data-theme="dark"] #openAddFromLib:active,
 html[data-theme="dark"] #openAddFromSearch:active,
 html[data-theme="dark"] #shuffleAllBtn:active {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34), inset 0 0 0 0.5px rgba(255, 255, 255, 0.32);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
 }
 html[data-theme="light"] .circle-btn:active,
 html[data-theme="light"] .back-btn:active,
@@ -2570,11 +2561,10 @@ html[data-theme="light"] #openSettingsBtn:active,
 html[data-theme="light"] #openAddFromLib:active,
 html[data-theme="light"] #openAddFromSearch:active,
 html[data-theme="light"] #shuffleAllBtn:active {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
-
-/* === MUSICA v11.15 Polish === */
+/* === MUSICA v11.20 Polish === */
 
 /* 1) Uniform padding on ALL full-height sheets (matches #settingsSheet cleanly) */
 html .modal-sheet.sheet-full {
@@ -2690,8 +2680,7 @@ html[data-theme="light"] .gp-item:active {
 html[data-theme="dark"] .gp-sep { background: rgba(255, 255, 255, 0.14); }
 html[data-theme="light"] .gp-sep { background: rgba(0, 0, 0, 0.10); }
 
-
-/* === MUSICA v11.15 Clean: Stock iOS 26/27 Liquid Glass (Photos 2, 6, 8, 9) === */
+/* === MUSICA v11.20 Clean: Stock iOS 26/27 Liquid Glass (Photos 2, 6, 8, 9) === */
 
 /* 1) Modal sheets (Photo 2): soft top-edge arc highlight fading cleanly down the sides */
 html[data-theme="dark"] .modal-sheet,
@@ -2877,8 +2866,7 @@ html[data-theme="light"] .tab-thumb {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-
-/* === MUSICA v11.15 Clean: Exact Photo 3 grey cards across ALL modal sheets + real bottom-of-cascade fixes === */
+/* === MUSICA v11.20 Clean: Exact Photo 3 grey cards across ALL modal sheets + real bottom-of-cascade fixes === */
 
 /* A) Exact Photo 3 (#addSheet) grey card surface on ALL modal sheets — explicit ID specificity, ZERO !important */
 html[data-theme="dark"] :is(#settingsSheet, #addSheet, #trackMenuSheet, #editSheet, #addToPlSheet, #queueSheet, #lyricsSheet, #createPlSheet, #plActionSheet, #confirmSheet, #eqSheet, #sleepSheet) :is(.hig-group, .group-card, .menu-group) {
@@ -2985,15 +2973,14 @@ html[data-theme="dark"] .tab-btn:active {
   opacity: 0.88;
 }
 
-
-/* === MUSICA v11.15 Clean: Lyrics Card, Queue Buttons, Hide Behind-Sheet Grabber, Dark Glass Tab-Thumb Specular === */
+/* === MUSICA v11.20 Clean: Lyrics Card, Queue Buttons, Hide Behind-Sheet Grabber, Dark Glass Tab-Thumb Specular === */
 
 /* 1) Hide player grabber when any modal sheet sits on top */
 body.has-modal-open .player-grabber-bar {
   opacity: 0;
 }
 
-/* 2) Queue sheet: 2 clean grey rounded buttons with icons (matches Photo 2 + v11.15 cards) */
+/* 2) Queue sheet: 2 clean grey rounded buttons with icons (matches Photo 2 + v11.20 cards) */
 #queueSheet .queue-toggles {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3107,8 +3094,7 @@ html[data-theme="light"] .tabbar:active .tab-thumb::before {
   opacity: 1;
 }
 
-
-/* === MUSICA v11.15 Clean: Unified 120fps GPU sheet transitions across ALL 12 modal sheets === */
+/* === MUSICA v11.20 Clean: Unified 120fps GPU sheet transitions across ALL 12 modal sheets === */
 .modal-sheet,
 .modal-sheet.sheet-compact,
 .modal-sheet.sheet-full {
@@ -3134,7 +3120,7 @@ html[data-theme="light"] .tabbar:active .tab-thumb::before {
     visibility 0s linear 0s;
 }
 
-/* === MUSICA v11.15 Clean: Seamless full-bleed player artwork (ZERO seam) + dead-center grabber === */
+/* === MUSICA v11.20 Clean: Seamless full-bleed player artwork (ZERO seam) + dead-center grabber === */
 
 /* 1) Dead-center grabber bar (fix left:0/right:0 vs translateX(-50%) collision) */
 html .player-sheet .player-grabber-btn {
@@ -3209,7 +3195,7 @@ html .player-sheet .player-art-col::after {
   }
 }
 
-/* === MUSICA v11.15 Clean: Remove bright :active rim glow on buttons (keep gentle zoom only) === */
+/* === MUSICA v11.20 Clean: Remove bright :active rim glow on buttons (keep gentle zoom only) === */
 html[data-theme="dark"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
   transform: scale(1.06);
@@ -3217,6 +3203,60 @@ html[data-theme="dark"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-sear
 html[data-theme="light"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
   transform: scale(1.06);
+}
+
+/* === MUSICA v11.20 Final: Noticeable Button Zoom + Final iOS Safari Speed Optimization === */
+button,
+[role="button"],
+a,
+.group-row,
+.track-row,
+.lib-card,
+.sq-card,
+.g-card {
+  touch-action: manipulation;
+}
+html :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch) {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+}
+html[data-theme="dark"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+  transform: scale(1.13);
+}
+html[data-theme="light"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transform: scale(1.13);
+}
+html .sheet-body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* === MUSICA v11.20 Clean: Native iOS <select> on ••• + crisp non-fuzzy button zoom === */
+html :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch) {
+  transform-origin: center center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+html :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.13);
+}
+html[data-theme="dark"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+}
+html[data-theme="light"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+/* === MUSICA v11.20 Clean: Status-bar clearance for gear zoom + clean popover === */
+.ios-nav-toolbar {
+  padding-top: 6px;
+}
+html :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn, .modal-head .done-btn, .modal-head .cancel-btn, #openSettingsBtn, #openAddFromLib, #openAddFromSearch):active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.08);
 }
 </style>
 </head>
@@ -3335,7 +3375,6 @@ html[data-theme="light"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-sea
     <div id="searchResults" class="track-list" style="display:none"></div>
   </section>
 </main>
-
 
 <!-- МИНИ-ПЛЕЕР -->
 <div class="mini-player" id="miniPlayer">
@@ -6105,7 +6144,7 @@ function openEditModal(id) {
   $('editGenre').value = t.genre || '';
   $('editLyrics').value = t.lyrics || '';
   if ($('editNotes')) $('editNotes').value = t.notes || '';
-  $('editCoverPreview').innerHTML = editCoverData ? `<img src="${editCoverData}" alt="">` : ICON_NOTE;
+  $('editCoverPreview').innerHTML = editCoverData ? `<img decoding="async" src="${editCoverData}" alt="">` : ICON_NOTE;
   if ($('clearCoverBtn')) $('clearCoverBtn').style.display = editCoverData ? 'flex' : 'none';
   openModal('editSheet');
 }
@@ -6380,8 +6419,8 @@ $('playerMore').onclick = () => { if (currentTrackId) openTrackMenu(currentTrack
 $('queueBtn').onclick = openQueueSheet;
 $('lyricsBtn').onclick = () => { renderLyricsSheet(); openModal('lyricsSheet'); };
 if ($('playerEqBtn')) $('playerEqBtn').onclick = () => openModal('eqSheet');
-// v11.15: native <select id='menuSpeedSelect'> handles speed directly (no duplicate cycleSpeed on tap)
-// v11.15: native <select id='menuSleepSelect'> handles Sleep timer directly (no duplicate #sleepSheet)
+// v11.20: native <select id='menuSpeedSelect'> handles speed directly (no duplicate cycleSpeed on tap)
+// v11.20: native <select id='menuSleepSelect'> handles Sleep timer directly (no duplicate #sleepSheet)
 if ($('menuOpenSafariBtn')) $('menuOpenSafariBtn').onclick = () => {
   const t = getTrack(menuTrackId);
   if (t && (t.url || t.sourceUrl)) window.open(t.url || t.sourceUrl, '_blank', 'noopener');
@@ -6790,7 +6829,7 @@ $('coverInput').onchange = async (e) => {
     const pair = await makeCoverPair(f);
     editCoverData = pair.cover;
     editCoverThumbData = pair.coverThumb;
-    $('editCoverPreview').innerHTML = `<img src="${editCoverThumbData || editCoverData}" alt="">`;
+    $('editCoverPreview').innerHTML = `<img decoding="async" src="${editCoverThumbData || editCoverData}" alt="">`;
     if ($('clearCoverBtn')) $('clearCoverBtn').style.display = 'flex';
   }
   catch (err) { toast('Не удалось прочитать картинку'); }
@@ -6901,12 +6940,7 @@ $('autoCompressToggle').onchange = () => {
   localStorage.setItem('musica_auto_compress', autoCompress ? '1' : '0');
 };
 $('compressBitrateVal').textContent = compressBitrate + ' кбит/с';
-$('compressBitrateRow').onclick = () => {
-  compressBitrate = compressBitrate === 128 ? 96 : 128;
-  localStorage.setItem('musica_compress_kbps', String(compressBitrate));
-  $('compressBitrateVal').textContent = compressBitrate + ' кбит/с';
-  toast('Битрейт сжатия: ' + compressBitrate + ' кбит/с');
-};
+// v11.20: native <select id='compressBitrateSelect'> handles bitrate directly (no duplicate onclick)
 
 $('resetSpeedToggle').checked = resetSpeedOnChange;
 $('resetSpeedToggle').onchange = () => {
@@ -7144,8 +7178,6 @@ audio.addEventListener('timeupdate', () => {
   }
 });
 
-
-
 // Persist per-track speed when cycling speed
 const _origCycleSpeed = cycleSpeed;
 cycleSpeed = function() {
@@ -7255,7 +7287,6 @@ if ($('qShufflePill')) {
 if ($('qRepeatPill')) {
   $('qRepeatPill').onclick = () => { repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off'; updatePlayerUI(); syncQueuePills(); toast(repeatMode === 'off' ? 'Повтор выключен' : repeatMode === 'all' ? 'Повтор списка' : 'Повтор трека'); };
 }
-
 
 // Web Audio API Equalizer presets
 function applyEqPreset(preset) {
@@ -7387,8 +7418,7 @@ audio.addEventListener('play', resumeEqIfNeeded);
   syncQueuePills();
 })();
 
-
-/* === MUSICA v11.15: Native <select> bindings + Liquid Glass Track Popover === */
+/* === MUSICA v11.20: Native <select> bindings + Liquid Glass Track Popover === */
 (function initV115Controls() {
   // Bitrate native select
   const brSel = $('compressBitrateSelect');
@@ -7443,11 +7473,26 @@ audio.addEventListener('play', resumeEqIfNeeded);
   }
 
   // Compact Liquid Glass popover for track card ••• buttons
-  const bd = $('trackPopoverBackdrop');
-  const pop = $('trackPopover');
+  let bd = null, pop = null;
   let popTrackId = null, popPlId = null;
 
+  function ensurePopoverRefs() {
+    if (!bd) bd = $('trackPopoverBackdrop');
+    if (!pop) pop = $('trackPopover');
+    if (bd && !bd._v1116Bound) {
+      bd._v1116Bound = true;
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) closePopover();
+      });
+    }
+    if (pop && !pop._v1116Bound) {
+      pop._v1116Bound = true;
+      pop.addEventListener('click', onPopoverAction);
+    }
+  }
+
   function closePopover() {
+    ensurePopoverRefs();
     if (!bd) return;
     bd.classList.remove('open');
     popTrackId = null;
@@ -7455,12 +7500,16 @@ audio.addEventListener('play', resumeEqIfNeeded);
   }
 
   function openPopover(anchorEl, id, plId) {
+    ensurePopoverRefs();
     const t = getTrack(id);
-    if (!t || !bd || !pop) return;
+    if (!t || !bd || !pop) {
+      if (typeof openTrackMenu === 'function') openTrackMenu(id, plId);
+      return;
+    }
     popTrackId = id;
     popPlId = plId || null;
     const favLbl = $('gpFavLabel');
-    if (favLbl) favLbl.textContent = t.fav ? 'Убрать из избранного' : 'В избранное';
+    if (favLbl) favLbl.textContent = t.favorite ? 'Убрать из избранного' : 'В избранное';
 
     // Position near anchor button safely inside viewport
     const r = anchorEl.getBoundingClientRect();
@@ -7479,58 +7528,53 @@ audio.addEventListener('play', resumeEqIfNeeded);
     bd.classList.add('open');
   }
 
-  // Intercept ••• taps on track cards (capture phase so compact popover opens first)
+  // v11.20: ••• on track cards opens clean #trackPopover (no iOS <select> blank ✓ row)
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-menu-id]');
     if (!btn) return;
-    // Skip fullscreen player ••• button so it still opens full #trackMenuSheet
     if (btn.closest('.player-sheet')) return;
-    const id = Number(btn.dataset.menuId);
-    const plId = btn.dataset.menuPl ? Number(btn.dataset.menuPl) : null;
-    if (!id) return;
+    const rawId = btn.dataset.menuId;
+    const id = getTrack(rawId) ? rawId : Number(rawId);
+    const rawPl = btn.dataset.menuPl;
+    const plId = rawPl ? (isNaN(Number(rawPl)) ? rawPl : Number(rawPl)) : null;
+    if (id === '' || id === null || (typeof id === 'number' && Number.isNaN(id))) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     openPopover(btn, id, plId);
   }, true);
 
-  if (bd) {
-    bd.addEventListener('click', (e) => {
-      if (e.target === bd) closePopover();
-    });
-  }
   document.addEventListener('keydown', (e) => {
+    ensurePopoverRefs();
     if (e.key === 'Escape' && bd && bd.classList.contains('open')) closePopover();
   });
 
-  if (pop) {
-    pop.addEventListener('click', (e) => {
-      const item = e.target.closest('[data-gp-act]');
-      if (!item || !popTrackId) return;
-      const act = item.dataset.gpAct;
-      const id = popTrackId;
-      const plId = popPlId;
-      closePopover();
-      if (act === 'next') {
-        menuTrackId = id;
-        const b = $('menuNextBtn');
-        if (b) b.click();
-      } else if (act === 'fav') {
-        menuTrackId = id;
-        const b = $('menuFavBtn');
-        if (b) b.click();
-      } else if (act === 'pl') {
-        menuTrackId = id;
-        const b = $('menuPlaylistBtn');
-        if (b) b.click();
-      } else if (act === 'more') {
-        if (typeof openTrackMenu === 'function') openTrackMenu(id, plId);
-      } else if (act === 'del') {
-        menuTrackId = id;
-        menuPlaylistId = plId;
-        const b = $('menuDeleteBtn');
-        if (b) b.click();
-      }
-    });
+  function onPopoverAction(e) {
+    const item = e.target.closest('[data-gp-act]');
+    if (!item || !popTrackId) return;
+    const act = item.dataset.gpAct;
+    const id = popTrackId;
+    const plId = popPlId;
+    closePopover();
+    if (act === 'next') {
+      menuTrackId = id;
+      const b = $('menuPlayNextBtn');
+      if (b) b.click();
+    } else if (act === 'fav') {
+      menuTrackId = id;
+      const b = $('menuFavBtn');
+      if (b) b.click();
+    } else if (act === 'pl') {
+      menuTrackId = id;
+      const b = $('menuPlaylistBtn');
+      if (b) b.click();
+    } else if (act === 'more') {
+      if (typeof openTrackMenu === 'function') openTrackMenu(id, plId);
+    } else if (act === 'del') {
+      menuTrackId = id;
+      menuPlaylistId = plId;
+      const b = $('menuDeleteBtn');
+      if (b) b.click();
+    }
   }
 })();
 
@@ -7564,7 +7608,6 @@ audio.addEventListener('play', resumeEqIfNeeded);
   syncVis();
 })();
 </script>
-
 
 <div class="glass-popover-backdrop" id="trackPopoverBackdrop">
   <div class="glass-popover" id="trackPopover" role="menu" aria-label="Действия с треком">
