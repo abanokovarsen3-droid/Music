@@ -710,14 +710,14 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); f
 #shuffleAllBtn:active svg { transform: rotate(-18deg) scale(1.08); }
 #openSettingsBtn:active svg { transform: rotate(60deg); }
 .modal-sheet { overscroll-behavior-y: contain; border-top: 0.5px solid var(--line); position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 92dvh; overflow-y: auto; z-index: 70; background: var(--bg-grouped); border-radius: 32px 32px 0 0; padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.25, 0.9, 0.3, 1); overscroll-behavior: contain; height: 60dvh; -webkit-overflow-scrolling: touch; }
-/* removed conflicting height jump in v10.7 */
+/* removed conflicting height jump in v10.12 */
 html[data-theme="dark"] .modal-sheet, html[data-theme="dark"] :is(html[data-theme="light"] .modal-sheet, html[data-theme="light"] :is(/* v9.2 floating chrome GPU blur (3 surfaces total: .tabbar, .mini-player, .dock-orb-btn) */
 .tabbar, .mini-player { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 body:not(.dock-collapsed) .dock-orb-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Clean translucent glass without GPU blur on sheets & static buttons */
 body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 /* ============================================================================
-   MUSICA v10.7 — Apple Music Player, Delicate Liquid Glass, Unified Sheets & HIG Settings
+   MUSICA v10.12 — Apple Music Player, Delicate Liquid Glass, Unified Sheets & HIG Settings
    ============================================================================ */
 
 /* 1. Full-bleed Apple Music-style player (IMG_2240) with seamless ambient fade & no-cover gradient */
@@ -1456,7 +1456,7 @@ html[data-theme="light"] #settingsSheet .hig-footer-note {
   flex: none;
 }
 
-/* === v10.7: Clean Apple Music Full-Bleed Player + Inset Grouped Settings Sheet (zero saturate/brightness) === */
+/* === v10.12: Clean Apple Music Full-Bleed Player + Inset Grouped Settings Sheet (zero saturate/brightness) === */
 @media (orientation: portrait) {
   .player-sheet {
     padding: 0 !important;
@@ -1633,7 +1633,7 @@ html[data-theme="light"] #settingsSheet .group-card { background: #ffffff !impor
   background: var(--separator);
 }
 
-/* === v10.7: Buttery 60/120fps GPU-Only Sheet Expand/Collapse (zero height/padding/blur jerk) === */
+/* === v10.12: Buttery 60/120fps GPU-Only Sheet Expand/Collapse (zero height/padding/blur jerk) === */
 .modal-sheet,
 .modal-sheet.open,
 .modal-sheet.expanded,
@@ -1671,7 +1671,7 @@ html[data-theme="light"] #settingsSheet .group-card { background: #ffffff !impor
   border-radius: 26px 26px 0 0 !important;
 }
 
-/* === v10.7: Fix .seg-thumb painting over text on iOS WebKit + Zero-Lag 120fps GPU Sheet Animations === */
+/* === v10.12: Fix .seg-thumb painting over text on iOS WebKit + Zero-Lag 120fps GPU Sheet Animations === */
 
 /* Isolate stacking context & promote .seg-btn text layer above .seg-thumb GPU layer */
 .segmented {
@@ -1750,6 +1750,234 @@ html[data-theme="light"] .modal-sheet.open.expanded {
 }
 .backdrop {
   transition: opacity 0.24s ease !important;
+}
+
+/* === v10.12: Sleeker Apple Music Mini-Player & Logical Inset Grouped #editSheet === */
+.dock-mini-orbs { height: 46px !important; }
+.dock-orb-btn { width: 46px !important; height: 46px !important; }
+.dock-orb-btn svg { width: 20px !important; height: 20px !important; }
+.mini-player { height: 46px !important; padding: 5px 8px 5px 6px !important; gap: 8px !important; }
+body.dock-collapsed .mini-player.visible { height: 46px !important; padding: 5px 8px 5px 5px !important; width: min(calc(100% - 160px), 260px) !important; }
+.mini-art { width: 34px !important; height: 34px !important; }
+.mini-art svg { width: 16px !important; height: 16px !important; }
+.mini-title { font-size: 13px !important; line-height: 1.18 !important; }
+.mini-artist { font-size: 11px !important; line-height: 1.18 !important; margin-top: 1px !important; }
+.mini-progress-track { left: 22px !important; right: 22px !important; height: 1.5px !important; bottom: 0 !important; }
+
+/* #editSheet clean iOS Inset Grouped redesign */
+.edit-cover-stage { display: flex; flex-direction: column; align-items: center; padding: 8px 0 18px; }
+.edit-cover-stage .cover-preview {
+  width: 128px !important; height: 128px !important; border-radius: 18px !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34); cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.edit-cover-stage .cover-preview:active { transform: scale(0.96); }
+.edit-cover-stage .cover-preview svg { width: 42px; height: 42px; opacity: 0.72; }
+.edit-form-card { padding: 0 !important; overflow: hidden; }
+.edit-form-row {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 46px; padding: 4px 16px;
+  border-bottom: 0.5px solid var(--separator);
+}
+.edit-form-row:last-child { border-bottom: 0; }
+.edit-form-label {
+  flex: none; width: 96px; font-size: 15px; font-weight: 400;
+  color: var(--text-secondary); margin: 0;
+}
+.edit-form-input {
+  flex: 1; min-width: 0; background: transparent !important; border: 0 !important;
+  outline: 0 !important; padding: 10px 0 !important; margin: 0 !important;
+  font-size: 15px !important; color: var(--text) !important; border-radius: 0 !important;
+  text-align: left; -webkit-appearance: none; appearance: none;
+}
+.edit-form-input::placeholder { color: var(--text-secondary); opacity: 0.55; }
+.edit-form-select { cursor: pointer; background-image: none; }
+.edit-lyrics-wrap { padding: 10px 16px 12px; border-bottom: 0.5px solid var(--separator); }
+.edit-lyrics-wrap .field {
+  background: transparent !important; padding: 4px 0 0 !important; margin: 4px 0 0 !important;
+  border-radius: 0 !important; min-height: 112px !important; font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+.edit-lyrics-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+
+/* === v10.12: Unified Sheet & Card Palette (all modal sheets match #settingsSheet) === */
+html[data-theme="dark"] .modal-sheet {
+  background: #000000 !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="light"] .modal-sheet {
+  background: #f2f2f7 !important;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.10) !important;
+}
+html[data-theme="dark"] .modal-sheet .group-card {
+  background: #1c1c1e !important;
+  border: 0 !important;
+}
+html[data-theme="light"] .modal-sheet .group-card {
+  background: #ffffff !important;
+  border: 0 !important;
+}
+html[data-theme="dark"] .modal-sheet .field:not(.edit-form-input) {
+  background: #2c2c2e;
+}
+html[data-theme="light"] .modal-sheet .field:not(.edit-form-input) {
+  background: #e5e5ea;
+}
+
+/* === v10.12: Fix #editSheet flex alignment + Match ALL Modal Sheets to #settingsSheet === */
+#editSheet .group-row {
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  min-height: 50px !important;
+  padding: 11px 16px !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+}
+#editSheet .group-row + .group-row,
+#editSheet .edit-form-row + .edit-form-row {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="light"] #editSheet .group-row + .group-row,
+html[data-theme="light"] #editSheet .edit-form-row + .edit-form-row {
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+}
+#editSheet .edit-form-row {
+  border-bottom: 0 !important;
+}
+#editSheet .edit-lyrics-wrap {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.10) !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="light"] #editSheet .edit-lyrics-wrap {
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+}
+#editSheet .group-row[style*="border-bottom"] {
+  border-bottom: 0 !important;
+}
+
+/* Match .modal-sheet section headers & icon badges to #settingsSheet */
+.modal-sheet .group-title {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  margin: 18px 0 7px 14px !important;
+  padding: 0 !important;
+}
+html[data-theme="dark"] .modal-sheet .group-title { color: rgba(235, 235, 245, 0.55) !important; }
+html[data-theme="light"] .modal-sheet .group-title { color: rgba(60, 60, 67, 0.60) !important; }
+
+/* Unified rounded-square icon badges matching #settingsSheet .hig-badge */
+:is(#editSheet, #trackMenuSheet) .menu-ico {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: none !important;
+}
+html[data-theme="dark"] :is(#editSheet, #trackMenuSheet) .menu-ico {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme="light"] :is(#editSheet, #trackMenuSheet) .menu-ico {
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+:is(#editSheet, #trackMenuSheet) .menu-ico svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+#trackMenuSheet .group-row {
+  justify-content: flex-start !important;
+  gap: 12px !important;
+}
+#trackMenuSheet .group-row .val {
+  margin-left: auto !important;
+}
+
+/* Crisp 20-22px card radius across all modal sheets matching #settingsSheet */
+.modal-sheet .group-card {
+  border-radius: 20px !important;
+  overflow: hidden !important;
+}
+
+/* === v10.12: True 1:1 #settingsSheet Style Across ALL Modal Sheets === */
+html[data-theme="dark"] .modal-sheet {
+  background: #000000 !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="light"] .modal-sheet {
+  background: #f2f2f7 !important;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+}
+html[data-theme="dark"] .modal-sheet .group-card {
+  background: #1c1c1e !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 20px !important;
+}
+html[data-theme="light"] .modal-sheet .group-card {
+  background: #ffffff !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.04) !important;
+  border-radius: 20px !important;
+}
+/* Flatten nested input boxes inside #createPlSheet and #plActionSheet cards */
+#createPlSheet .group-card,
+#plActionSheet .group-card {
+  padding: 4px 16px !important;
+}
+#createPlSheet .field,
+#plActionSheet .field {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 12px 0 !important;
+  margin: 0 !important;
+  font-size: 16px !important;
+}
+#plActionSheet .field-label {
+  display: block !important;
+  margin: 10px 0 0 !important;
+  font-size: 12px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.02em !important;
+}
+/* Match .modal-head buttons cleanly with #settingsSheet */
+.modal-sheet .modal-head {
+  padding-top: 2px !important;
+  margin-bottom: 16px !important;
+}
+.modal-sheet .modal-head h3 {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.35px !important;
+}
+.modal-sheet .cancel-btn {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--text-secondary) !important;
+  padding: 8px 6px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+.modal-sheet .done-btn {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--accent) !important;
+  padding: 8px 6px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+#settingsSheet .done-btn {
+  background: #1c1c1e !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+}
+html[data-theme="light"] #settingsSheet .done-btn {
+  background: #ffffff !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
 }
 </style>
 </head>
@@ -2113,7 +2341,7 @@ html[data-theme="light"] .modal-sheet.open.expanded {
 
   <div class="hig-section-title">О приложении</div>
   <div class="group-card hig-group">
-    <div class="group-row"><span>Версия</span><span class="val">10.7</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">10.12</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <div class="group-row"><span>Память приложения</span><span class="val" id="quotaVal">—</span></div>
@@ -2190,46 +2418,68 @@ html[data-theme="light"] .modal-sheet.open.expanded {
     <h3>Редактировать</h3>
     <button class="done-btn" id="saveEditBtn">Сохранить</button>
   </div>
-  <div class="group-card menu-group" style="padding:16px">
-    <div class="cover-edit-row" style="margin-bottom:0">
-      <div class="cover-preview" id="editCoverPreview"></div>
-      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
-        <button class="secondary-btn" id="pickCoverBtn" style="padding:10px 12px;font-size:14px">Выбрать обложку</button>
-        <button class="secondary-btn" id="findCoverItunesBtn" style="padding:9px 12px;font-size:13px">Найти обложку онлайн</button>
-        <button class="text-btn" id="clearCoverBtn" style="text-align:left;font-size:13px">Убрать обложку</button>
-        <input id="coverInput" type="file" accept="image/*" hidden>
-      </div>
-    </div>
+
+  <div class="edit-cover-stage">
+    <div class="cover-preview" id="editCoverPreview" role="button" tabindex="0" aria-label="Выбрать обложку"></div>
   </div>
+
+  <div class="group-card menu-group">
+    <button class="group-row" id="pickCoverBtn">
+      <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
+      <span>Выбрать обложку</span>
+    </button>
+    <button class="group-row" id="clearCoverBtn">
+      <span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      <span class="danger-text">Убрать обложку</span>
+    </button>
+    <input id="coverInput" type="file" accept="image/*" hidden>
+  </div>
+
   <div class="group-title">Основное</div>
-  <div class="group-card menu-group" style="padding:12px 16px">
-    <label class="field-label" style="margin-top:0">Название</label>
-    <input class="field" id="editTitle" placeholder="Название трека">
-    <label class="field-label">Исполнитель</label>
-    <input class="field" id="editArtist" placeholder="Исполнитель">
-    <label class="field-label">Альбом</label>
-    <input class="field" id="editAlbum" placeholder="Необязательно">
-    <label class="field-label">Жанр</label>
-    <select class="field" id="editGenre">
-      <option value="">Без жанра</option>
-      <option value="Хиты">Хиты</option>
-      <option value="Электронная">Электронная</option>
-      <option value="Рэп">Рэп</option>
-      <option value="Поп">Поп</option>
-      <option value="Рок">Рок</option>
-      <option value="Инди">Инди</option>
-      <option value="Классика">Классика</option>
-      <option value="Джаз">Джаз</option>
-    </select>
+  <div class="group-card menu-group edit-form-card">
+    <label class="edit-form-row">
+      <span class="edit-form-label">Название</span>
+      <input class="edit-form-input" id="editTitle" placeholder="Название трека">
+    </label>
+    <label class="edit-form-row">
+      <span class="edit-form-label">Исполнитель</span>
+      <input class="edit-form-input" id="editArtist" placeholder="Исполнитель">
+    </label>
+    <label class="edit-form-row">
+      <span class="edit-form-label">Альбом</span>
+      <input class="edit-form-input" id="editAlbum" placeholder="Необязательно">
+    </label>
+    <label class="edit-form-row">
+      <span class="edit-form-label">Жанр</span>
+      <select class="edit-form-input edit-form-select" id="editGenre">
+        <option value="">Без жанра</option>
+        <option value="Хиты">Хиты</option>
+        <option value="Электронная">Электронная</option>
+        <option value="Рэп">Рэп</option>
+        <option value="Поп">Поп</option>
+        <option value="Рок">Рок</option>
+        <option value="Инди">Инди</option>
+        <option value="Классика">Классика</option>
+        <option value="Джаз">Джаз</option>
+      </select>
+    </label>
   </div>
+
   <div class="group-title">Текст и заметка</div>
-  <div class="group-card menu-group" style="padding:12px 16px">
-    <label class="field-label" style="margin-top:0">Текст песни (обычный или .lrc)</label>
-    <textarea class="field" id="editLyrics" placeholder="[00:12.00] Первая строка..."></textarea>
-    <button class="secondary-btn" id="pickLrcBtn" style="margin-top:8px;padding:10px;font-size:14px">Импортировать файл .lrc</button>
+  <div class="group-card menu-group edit-form-card">
+    <button class="group-row" id="pickLrcBtn" style="border-bottom:0.5px solid var(--separator)">
+      <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+      <span>Импортировать файл .lrc</span>
+    </button>
     <input id="lrcInput" type="file" accept=".lrc,.txt,text/plain" hidden>
-    <label class="field-label">Личная заметка к треку</label>
-    <input class="field" id="editNotes" placeholder="Откуда трек, настроение, комментарий…">
+    <div class="edit-lyrics-wrap">
+      <div class="edit-lyrics-label">Текст песни (обычный или .lrc)</div>
+      <textarea class="field" id="editLyrics" placeholder="[00:12.00] Первая строка..."></textarea>
+    </div>
+    <label class="edit-form-row">
+      <span class="edit-form-label">Заметка</span>
+      <input class="edit-form-input" id="editNotes" placeholder="Настроение, комментарий…">
+    </label>
   </div>
 </div>
 
@@ -2349,7 +2599,7 @@ const STORE_PLAYLISTS = 'playlists';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
-const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4v10.7a3.3 3.3 0 1 0 2 3V8.2l5-1.2V4l-7 1.7z"/></svg>';
+const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4v10.12a3.3 3.3 0 1 0 2 3V8.2l5-1.2V4l-7 1.7z"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7V5z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2"/></svg>';
 const ICON_MORE = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>';
@@ -3769,7 +4019,7 @@ function setSleepTimer(val) {
         setSleepTimer(0);
         toast('Таймер сна: пауза');
       } else updateSleepUI();
-    }, 10000);
+    }, 5000);
     toast(`Таймер сна: ${val} мин`);
   } else {
     toast('Таймер сна выключен');
@@ -3854,6 +4104,15 @@ function openModal(id) {
   el.classList.remove('expanded');
   el.scrollTop = 0;
   el.classList.add('open');
+}
+function closeModal(id) {
+  const el = $(id);
+  if (el) { el.classList.remove('open'); el.classList.remove('expanded'); }
+  if (!document.querySelector('.modal-sheet.open')) {
+    document.body.classList.remove('sheet-open');
+    document.body.classList.remove('sheet-expanded');
+    $('backdrop').classList.remove('open');
+  }
 }
 function closeAllModals() {
   document.body.classList.remove('sheet-open');
@@ -4377,6 +4636,7 @@ function openEditModal(id) {
   $('editLyrics').value = t.lyrics || '';
   if ($('editNotes')) $('editNotes').value = t.notes || '';
   $('editCoverPreview').innerHTML = editCoverData ? `<img src="${editCoverData}" alt="">` : ICON_NOTE;
+  if ($('clearCoverBtn')) $('clearCoverBtn').style.display = editCoverData ? 'flex' : 'none';
   openModal('editSheet');
 }
 
@@ -4649,11 +4909,11 @@ $('queueBtn').onclick = openQueueSheet;
 $('lyricsBtn').onclick = () => { renderLyricsSheet(); openModal('lyricsSheet'); };
 if ($('playerEqBtn')) $('playerEqBtn').onclick = () => openModal('eqSheet');
 if ($('menuSpeedBtn')) $('menuSpeedBtn').onclick = () => { cycleSpeed(); if ($('menuSpeedVal')) $('menuSpeedVal').textContent = playbackSpeed + '×'; };
-if ($('menuSleepBtn')) $('menuSleepBtn').onclick = () => { closeModal('trackMenuSheet'); openModal('sleepSheet'); };
+if ($('menuSleepBtn')) $('menuSleepBtn').onclick = () => { openModal('sleepSheet'); };
 if ($('menuOpenSafariBtn')) $('menuOpenSafariBtn').onclick = () => {
   const t = getTrack(menuTrackId);
   if (t && (t.url || t.sourceUrl)) window.open(t.url || t.sourceUrl, '_blank', 'noopener');
-  closeModal('trackMenuSheet');
+  closeAllModals();
 };
 $('settingsSleepRow').onclick = () => openModal('sleepSheet');
 $('settingsSpeedRow').onclick = cycleSpeed;
@@ -5050,6 +5310,7 @@ $('menuDeleteBtn').onclick = () => {
 
 /* Edit form */
 $('pickCoverBtn').onclick = () => $('coverInput').click();
+if ($('editCoverPreview')) $('editCoverPreview').onclick = () => $('coverInput').click();
 $('coverInput').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try {
@@ -5057,11 +5318,12 @@ $('coverInput').onchange = async (e) => {
     editCoverData = pair.cover;
     editCoverThumbData = pair.coverThumb;
     $('editCoverPreview').innerHTML = `<img src="${editCoverThumbData || editCoverData}" alt="">`;
+    if ($('clearCoverBtn')) $('clearCoverBtn').style.display = 'flex';
   }
   catch (err) { toast('Не удалось прочитать картинку'); }
   e.target.value = '';
 };
-$('clearCoverBtn').onclick = () => { editCoverData = null; editCoverThumbData = null; $('editCoverPreview').innerHTML = ICON_NOTE; };
+$('clearCoverBtn').onclick = () => { editCoverData = null; editCoverThumbData = null; $('editCoverPreview').innerHTML = ICON_NOTE; if ($('clearCoverBtn')) $('clearCoverBtn').style.display = 'none'; document.querySelectorAll('.cover-result-btn.selected').forEach((b) => b.classList.remove('selected')); };
 $('pickLrcBtn').onclick = () => $('lrcInput').click();
 $('lrcInput').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -5357,7 +5619,9 @@ if ($('lyricsStampBtn')) {
     lines[nextIdx] = stamp + lines[nextIdx].trim();
     t.lyrics = lines.join('\n');
     await idbPut(STORE_TRACKS, t);
-    renderLyrics(t);
+    parsedLyrics = parseLyrics(t.lyrics || '');
+    lastActiveLyricIdx = -1;
+    renderLyricsSheet();
     toast(`Тайминг ${mm}:${ss} сохранён`);
   };
 }
@@ -5386,7 +5650,22 @@ if ($('lyricsStampBtn')) {
 })();
 
 // Enforce A–B loop inside timeupdate
+function checkSleepTimerNow() {
+  if (sleepEndTime && Date.now() >= sleepEndTime) {
+    audio.pause();
+    setSleepTimer(0);
+    toast('Таймер сна: пауза');
+    return true;
+  }
+  return false;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && sleepEndTime) {
+    if (!checkSleepTimerNow()) updateSleepUI();
+  }
+});
 audio.addEventListener('timeupdate', () => {
+  if (checkSleepTimerNow()) return;
   if (abTrackId === currentTrackId && abPointA !== null && abPointB !== null && audio.currentTime >= abPointB) {
     audio.currentTime = abPointA;
   }
@@ -5563,28 +5842,6 @@ document.addEventListener('click', (e) => {
     if (currentEqPreset !== prev || eqBtn.dataset.eq === 'flat') toast('Эквалайзер: ' + eqBtn.textContent);
   }
 });
-
-// Find cover in iTunes button inside Edit Track sheet
-if ($('findCoverItunesBtn')) {
-  $('findCoverItunesBtn').onclick = async () => {
-    const q = (($('editArtist').value || '') + ' ' + ($('editTitle').value || '')).trim();
-    if (!q) { toast('Сначала введите название трека'); return; }
-    toast('Ищу обложку…');
-    try {
-      const results = await fetchItunes(q);
-      if (results && results.length && results[0].cover) {
-        editCoverData = results[0].cover;
-        editCoverThumbData = null;
-        $('editCoverPreview').innerHTML = `<img src="${esc(editCoverData)}" alt="" decoding="async">`;
-        toast('Обложка найдена!');
-      } else {
-        toast('Обложка не найдена');
-      }
-    } catch (e) {
-      toast('Не удалось найти обложку — проверьте интернет');
-    }
-  };
-}
 
 // Mini-player gestures: swipe left/right to change track, swipe up to open player
 (function initMiniPlayerGestures() {

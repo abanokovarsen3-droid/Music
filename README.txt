@@ -1,4 +1,4 @@
-MUSICA v10.7 Release — iPhone Offline PWA Player
+MUSICA v10.12 Release — iPhone Offline PWA Player
 
 Что входит в релиз:
 - Полноэкранный плеер в стиле Apple Music: обложка на всю ширину с плавным переходом в размытый фон; при отсутствии обложки — мягкий графитово-синеватый градиент с парящей нотой.
