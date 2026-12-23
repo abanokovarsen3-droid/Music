@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'musica-shell-v54';
+const CACHE_VERSION = 'musica-shell-v103';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -42,32 +42,34 @@ self.addEventListener('fetch', (event) => {
 
   const isNav = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isNav) {
+    // Cache-first for instant 0ms launch even on slow VPN; refresh cache silently in background
     event.respondWith(
-      fetch(req.url, { cache: 'no-store' })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((r) => r || caches.match('./', { ignoreSearch: true })))
+      caches.match('./index.html', { ignoreSearch: true }).then((cached) => {
+        const bgFetch = fetch('./index.html', { cache: 'no-store' })
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy));
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || bgFetch;
+      })
     );
     return;
   }
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
-      const net = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || net;
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
+        }
+        return res;
+      });
     })
   );
 });
