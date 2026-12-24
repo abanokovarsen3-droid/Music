@@ -1,22 +1,15 @@
-const CACHE_VERSION = 'musica-shell-v150';
+const CACHE_VERSION = 'musica-shell-v160-1';
 const SHELL_FILES = [
   "./",
   "./index.html",
+  "./styles.css",
+  "./app.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./apple-touch-icon.png",
   "./icon-192.png",
   "./icon-512.png",
-  "./splash-dark-1170x2532.png",
-  "./splash-dark-1179x2556.png",
-  "./splash-dark-1206x2622.png",
-  "./splash-dark-1290x2796.png",
-  "./splash-dark-1320x2868.png",
-  "./splash-light-1170x2532.png",
-  "./splash-light-1179x2556.png",
-  "./splash-light-1206x2622.png",
-  "./splash-light-1290x2796.png",
-  "./splash-light-1320x2868.png"
+  "./icon-512-maskable.png"
 ];
 
 self.addEventListener('install', (event) => {
@@ -69,6 +62,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Splash screens and other static assets are cached lazily on first request
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
@@ -78,7 +72,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
         }
         return res;
-      });
+      }).catch(() => new Response('', { status: 504, statusText: 'Offline' }));
     })
   );
 });
