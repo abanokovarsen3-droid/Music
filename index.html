@@ -60,7 +60,9 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
   } catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=12.7">
+<link rel="preload" href="styles.css?v=12.8" as="style">
+<link rel="preload" href="app.js?v=12.8" as="script">
+<link rel="stylesheet" href="styles.css?v=12.8">
 
 </head>
 <body>
@@ -508,7 +510,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
   <div class="hig-section-title">О приложении</div>
   <div class="group-card hig-group">
-    <div class="group-row"><span>Версия</span><span class="val">12.7</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">12.8</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <button class="group-row" id="checkUpdateBtn">
@@ -884,7 +886,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
-<script src="app.js?v=12.7" defer></script>
+<script src="app.js?v=12.8" defer></script>
 
 </body>
 </html>

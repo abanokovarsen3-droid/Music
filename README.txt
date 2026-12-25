@@ -1,4 +1,4 @@
-MUSICA v12.7 Clean — iPhone Offline PWA Player
+MUSICA v12.8 Clean — iPhone Offline PWA Player
 
 Что исправлено и улучшено:
 - Единый чистый CSS без слоёв заплаток v10.12: убраны ~270 лишних !important, починен сломанный селектор :is(, убраны конфликтующие тени, свечения и :active-анимации.
@@ -225,3 +225,9 @@ MUSICA v12.7 Clean — iPhone Offline PWA Player
 - Единый <meta name="theme-color" id="metaThemeColor"> без конфликта media-запросов (iPhone Dark Mode + Light Theme).
 - manifest.webmanifest: background_color/theme_color -> #f6f6f8.
 - Обновлена отображаемая версия в «Настройки → О приложении» на 12.7.
+
+--- v12.8 ---
+- Возвращено положение нижнего бара (100lvh + --dock-bottom: 21px в standalone iOS при black-translucent).
+- Минификация styles.css (-16%, ~48 КБ экономии при каждой загрузке).
+- Preload для styles.css и app.js, отложенный старт backfillCoverThumbs().
+- Версия в «Настройки → О приложении» обновлена до 12.8.

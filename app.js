@@ -4218,7 +4218,7 @@ audio.addEventListener('play', restoreVolumeClean);
   const _ts = $('themeSelect'); if (_ts) _ts.addEventListener('change', (e) => applyTheme(e.target.value));
   applyAccent(localStorage.getItem('musica_accent') || '#fa243c');
   updateNetworkUI();
-  try { await openDB(); await reloadData({ startup: true }); runWhenIdle(() => { backfillCoverThumbs(); }, 1500); }
+  try { await openDB(); await reloadData({ startup: true }); setTimeout(() => runWhenIdle(() => { backfillCoverThumbs(); }, 500), 2500); }
   catch (e) { toast('Хранилище недоступно в этом режиме Safari'); }
 
   setTimeout(async () => {
