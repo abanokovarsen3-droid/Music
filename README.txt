@@ -1,4 +1,4 @@
-MUSICA v11.93 Clean — iPhone Offline PWA Player
+MUSICA v11.92 Clean — iPhone Offline PWA Player
 
 Что исправлено и улучшено:
 - Единый чистый CSS без слоёв заплаток v10.12: убраны ~270 лишних !important, починен сломанный селектор :is(, убраны конфликтующие тени, свечения и :active-анимации.
@@ -206,6 +206,9 @@ MUSICA v11.93 Clean — iPhone Offline PWA Player
 - В SHELL_FILES (sw.js) заранее добавлен "./lame.min.js" (безопасно: если файла ещё нет, install не падает).
 - CACHE_VERSION обновлён до musica-shell-v225.
 
---- v11.93 ---
-- В архив встроен локальный lame.min.js для 100% офлайн-сжатия MP3 (уже включён в SHELL_FILES в sw.js).
-- CACHE_VERSION обновлён до musica-shell-v226.
+
+v11.93 — Починено сжатие MP3:
+- menuCompressBtn теперь перезаписывает t.buffer и чистит старые t.blob / t.data / кэш (раньше старый буфер оставался в IndexedDB).
+- Автосжатие при импорте теперь обновляет MIME на audio/mpeg.
+- loadLameJs поддерживает ./lame.all.js (приоритетно) и ./lame.min.js, плюс надёжные CDN-фолбеки без crossOrigin.
+- Ресемплинг до 44.1 кГц для нестандартных частот (88.2/96 кГц) и показ реальной причины ошибки в тосте.

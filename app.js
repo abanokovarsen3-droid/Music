@@ -196,22 +196,47 @@ if (window.matchMedia) {
   });
 }
 
-/* MP3 Compression helper (loads local ./lame.min.js or CDN fallback when online) */
+/* MP3 Compression helper (v11.93: local lame.all.js/lame.min.js + reliable CDN fallback, resampling, buffer fix) */
+let _lameLoadPromise = null;
 function loadLameJs() {
   if (window.lamejs && window.lamejs.Mp3Encoder) return Promise.resolve(true);
+  if (_lameLoadPromise) return _lameLoadPromise;
   const tryLoad = (src) => new Promise((res) => {
     const s = document.createElement('script');
     s.src = src;
-    if (/^https?:\/\//.test(src)) { s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer'; }
-    s.onload = () => res(!!(window.lamejs && window.lamejs.Mp3Encoder));
-    s.onerror = () => res(false);
+    s.async = true;
+    if (/^https?:\/\//.test(src)) { s.referrerPolicy = 'no-referrer'; }
+    s.onload = () => {
+      const ok = !!(window.lamejs && window.lamejs.Mp3Encoder);
+      if (!ok && s.parentNode) s.parentNode.removeChild(s);
+      res(ok);
+    };
+    s.onerror = () => {
+      if (s.parentNode) s.parentNode.removeChild(s);
+      res(false);
+    };
     document.head.appendChild(s);
   });
-  return tryLoad('./lame.min.js').then((ok) => ok ? true : (navigator.onLine ? tryLoad('https://cdn.jsdelivr.net/npm/lamejs/lame.min.js') : false));
+  const localSources = ['./lame.all.js', './lame.min.js'];
+  const cdnSources = navigator.onLine ? [
+    'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.all.js',
+    'https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js',
+    'https://unpkg.com/lamejs@1.2.0/lame.min.js'
+  ] : [];
+  _lameLoadPromise = (async () => {
+    for (const src of localSources.concat(cdnSources)) {
+      if (await tryLoad(src)) return true;
+    }
+    return false;
+  })().finally(() => {
+    if (!(window.lamejs && window.lamejs.Mp3Encoder)) _lameLoadPromise = null;
+  });
+  return _lameLoadPromise;
 }
 
 function showCompressBanner(text) {
   const b = $('compressBanner');
+  if (!b) return;
   if (!text) { b.classList.remove('show'); return; }
   b.textContent = text;
   b.classList.add('show');
@@ -219,21 +244,41 @@ function showCompressBanner(text) {
 
 async function compressAudioBlob(blob, kbps = 128, label = '') {
   if (isCompressing) { toast('Дождитесь окончания текущего сжатия'); return null; }
+  if (!blob || !blob.size) { toast('Аудиофайл пустой или не найден'); return null; }
   isCompressing = true;
+  let ctx = null;
   try {
-    showCompressBanner(`Подготовка кодера…`);
+    showCompressBanner('Подготовка кодера…');
     const ok = await loadLameJs();
     if (!ok) {
       showCompressBanner('');
-      toast('Для офлайн-сжатия нужен файл lame.min.js или интернет');
+      toast('Нет lame.all.js / lame.min.js и недоступен интернет');
       return null;
     }
     showCompressBanner(`Декодирую ${label || 'трек'}…`);
     const AC = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AC();
+    if (!AC) throw new Error('AudioContext недоступен');
+    ctx = new AC();
     const ab = await blob.arrayBuffer();
-    const decoded = await ctx.decodeAudioData(ab);
+    let decoded = await ctx.decodeAudioData(ab.slice(0));
     try { await ctx.close(); } catch (e) {}
+    ctx = null;
+
+    const validRates = [16000, 22050, 24000, 32000, 44100, 48000];
+    if (!validRates.includes(decoded.sampleRate)) {
+      const targetSr = 44100;
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (OAC) {
+        const outCh = Math.min(2, decoded.numberOfChannels);
+        const frameCount = Math.ceil(decoded.duration * targetSr);
+        const oac = new OAC(outCh, frameCount, targetSr);
+        const srcNode = oac.createBufferSource();
+        srcNode.buffer = decoded;
+        srcNode.connect(oac.destination);
+        srcNode.start(0);
+        decoded = await oac.startRendering();
+      }
+    }
 
     const ch = Math.min(2, decoded.numberOfChannels);
     const sr = decoded.sampleRate;
@@ -249,13 +294,13 @@ async function compressAudioBlob(blob, kbps = 128, label = '') {
     };
     const left = toI16(leftF);
     const right = ch === 2 ? toI16(rightF) : left;
-    const enc = new lamejs.Mp3Encoder(ch, sr, kbps);
+    const enc = new lamejs.Mp3Encoder(ch, sr, Number(kbps) || 128);
     const block = 1152;
     const chunks = [];
     for (let i = 0; i < left.length; i += block) {
       const l = left.subarray(i, i + block);
       const buf = ch === 2 ? enc.encodeBuffer(l, right.subarray(i, i + block)) : enc.encodeBuffer(l);
-      if (buf.length > 0) chunks.push(buf);
+      if (buf && buf.length > 0) chunks.push(new Uint8Array(buf));
       if (i % (block * 60) === 0) {
         const pct = Math.min(99, Math.round((i / left.length) * 100));
         showCompressBanner(`Сжатие ${label || 'трека'}: ${pct}%`);
@@ -263,14 +308,18 @@ async function compressAudioBlob(blob, kbps = 128, label = '') {
       }
     }
     const end = enc.flush();
-    if (end.length > 0) chunks.push(end);
+    if (end && end.length > 0) chunks.push(new Uint8Array(end));
+    if (!chunks.length) throw new Error('Кодер вернул пустой MP3');
     showCompressBanner('');
     return new Blob(chunks, { type: 'audio/mpeg' });
   } catch (err) {
+    console.error('[MUSICA compress]', err);
     showCompressBanner('');
-    toast('Не удалось сжать этот файл в Safari');
+    const reason = (err && err.message) ? String(err.message).slice(0, 60) : 'ошибка кодера';
+    toast(`Не удалось сжать: ${reason}`);
     return null;
   } finally {
+    if (ctx) { try { await ctx.close(); } catch (e) {} }
     isCompressing = false;
   }
 }
@@ -2416,6 +2465,7 @@ async function importFiles(fileList) {
         try {
           rawBuffer = await comp.arrayBuffer();
           finalSize = rawBuffer.byteLength;
+          mime = 'audio/mpeg';
         } catch (e) {}
       }
     }
@@ -3587,19 +3637,26 @@ $('menuCompressBtn').onclick = async () => {
   closeAllModals();
   const oldSize = getTrackByteSize(t);
   const srcBlob = await trackToFreshBlob(t);
-  if (!srcBlob) return;
+  if (!srcBlob) {
+    toast('Не удалось прочитать исходный файл трека');
+    return;
+  }
   const comp = await compressAudioBlob(srcBlob, compressBitrate, t.title);
   if (!comp) return;
   if (comp.size >= oldSize * 0.95) {
     toast('Файл уже компактный — замена не требуется');
     return;
   }
-  t.blob = comp;
+  const newBuf = await comp.arrayBuffer();
+  t.buffer = newBuf;
+  t.blob = null;
+  t.data = null;
   t.type = 'audio/mpeg';
-  t.size = comp.size;
+  t.size = newBuf.byteLength;
+  audioBlobCache.delete(t.id);
   await idbPut(STORE_TRACKS, t);
   await reloadData();
-  toast(`Сжато: ${fmtBytes(oldSize)} → ${fmtBytes(comp.size)}`);
+  toast(`Сжато: ${fmtBytes(oldSize)} → ${fmtBytes(newBuf.byteLength)}`);
 };
 $('menuOfflineBtn').onclick = async () => {
   const t = getTrack(menuTrackId);
