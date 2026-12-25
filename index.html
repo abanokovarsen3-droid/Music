@@ -55,13 +55,28 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     document.head.appendChild(mTc);
     var ms = document.getElementById('metaStatusBar');
     if (ms) ms.setAttribute('content', resolved === 'dark' ? 'black' : 'default');
+    document.documentElement.classList.add('booting');
+    var _et = localStorage.getItem('musica_extra_tab') || 'none';
+    if (_et === 'favorites' || _et === 'playlists') {
+      document.documentElement.setAttribute('data-extra-tab', _et);
+    } else {
+      document.documentElement.setAttribute('data-extra-tab', 'none');
+    }
+    window.addEventListener('load', function(){
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          document.documentElement.classList.remove('booting');
+        });
+      });
+    }, { once: true });
+
 
   } catch(e){}
 })();
 </script>
-<link rel="preload" href="styles.css?v=13.7" as="style">
-<link rel="preload" href="app.js?v=13.7" as="script">
-<link rel="stylesheet" href="styles.css?v=13.7">
+<link rel="preload" href="styles.css?v=13.8" as="style">
+<link rel="preload" href="app.js?v=13.8" as="script">
+<link rel="stylesheet" href="styles.css?v=13.8">
 
 </head>
 <body>
@@ -509,7 +524,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
   <div class="hig-section-title">О приложении</div>
   <div class="group-card hig-group">
-    <div class="group-row"><span>Версия</span><span class="val">13.7</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">13.8</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <button class="group-row" id="checkUpdateBtn">
@@ -885,7 +900,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
-<script src="app.js?v=13.7" defer></script>
+<script src="app.js?v=13.8" defer></script>
 
 </body>
 </html>
