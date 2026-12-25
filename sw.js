@@ -1,10 +1,9 @@
-const CACHE_VERSION = 'musica-shell-v250';
+const CACHE_VERSION = 'musica-shell-v251';
 const SHELL_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
-  "./lame.min.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./apple-touch-icon.png",

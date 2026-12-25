@@ -1,3 +1,8 @@
+MUSICA v13.7
+- Удалён несуществующий ./lame.min.js из SHELL_FILES в sw.js (убран лишний 404 при установке Service Worker).
+- Удалён дублирующий @media (display-mode:standalone) блок с жёсткими bottom:21px/91px в styles.css.
+- Обновлены версии до 13.7 (musica-shell-v251).
+
 MUSICA v13.6
 - Полностью удалены все 10 splash-файлов (`splash-*.png`, ~1.06 МБ) и все ссылки на них в `index.html` и `sw.js`.
 
