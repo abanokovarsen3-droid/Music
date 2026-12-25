@@ -148,9 +148,9 @@ function applyTheme(pref) {
   _themeSwitchTimer = setTimeout(() => {
     document.documentElement.classList.remove('theme-switching');
   }, 90);
-  const topColor = resolved === 'dark' ? '#000000' : '#f2f2f7';
+  const topColor = resolved === 'dark' ? '#000000' : '#f6f6f8';
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', topColor));
-  const ms = $('metaStatusBar'); if (ms) ms.setAttribute('content', resolved === 'dark' ? 'black' : 'default');
+  const ms = $('metaStatusBar'); if (ms) ms.setAttribute('content', 'black-translucent');
   document.querySelectorAll('[data-theme-choice]').forEach((b) => b.classList.toggle('active', b.dataset.themeChoice === pref));
   const tSel = $('themeSelect'), tVal = $('themeSelectVal');
   if (tSel && tSel.value !== pref) tSel.value = pref;
@@ -3143,10 +3143,23 @@ document.addEventListener('click', async (e) => {
     if (!p) return;
     p.trackIds = p.trackIds || [];
     const idx = p.trackIds.indexOf(menuTrackId);
-    if (idx >= 0) p.trackIds.splice(idx, 1); else p.trackIds.push(menuTrackId);
-    await idbPut(STORE_PLAYLISTS, p);
-    await reloadData();
-    openAddToPlaylist(menuTrackId);
+    const added = idx < 0;
+    if (added) p.trackIds.push(menuTrackId);
+    else p.trackIds.splice(idx, 1);
+
+    // Smooth in-place badge update — no reloadData(), no innerHTML flash, no openModal() re-trigger
+    const valEl = togPl.querySelector('.val');
+    if (valEl) {
+      valEl.textContent = added ? '✓ Добавлен' : 'Добавить';
+      valEl.style.color = added ? 'var(--accent)' : 'var(--text-secondary)';
+      valEl.style.transition = 'color 0.16s ease, transform 0.16s ease';
+      valEl.style.transform = 'scale(0.94)';
+      requestAnimationFrame(() => { valEl.style.transform = 'scale(1)'; });
+    }
+    try { await idbPut(STORE_PLAYLISTS, p); } catch (_) {}
+    if (libView === 'playlist:' + p.id) openLibSub(libView);
+    else if (libView === 'playlists') openLibSub('playlists');
+    return;
   }
 });
 

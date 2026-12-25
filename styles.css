@@ -7909,3 +7909,18 @@ html .mini-player #miniNext svg {
   height: 18px !important;
   display: block !important;
 }
+
+/* ============================================================================
+   MUSICA v12.6 — Seamless Status Bar & Zero-Flash Playlist Row Toggle
+   ============================================================================ */
+html[data-theme="light"] {
+  background-color: #f6f6f8 !important;
+}
+html[data-theme="dark"] {
+  background-color: #000000 !important;
+}
+html #addToPlSheet .group-row .val {
+  display: inline-block;
+  transition: color 0.16s ease, transform 0.16s ease;
+  will-change: transform;
+}
