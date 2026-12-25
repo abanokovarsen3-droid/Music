@@ -1,3 +1,6 @@
+MUSICA v13.0
+- Исправлено положение нижнего бара на рабочем столе iPhone при black-translucent: убраны конфликтующие жёсткие bottom:21px и position:static, добавлена точная автокалибровка --dock-bottom по разнице screen.height и window.innerHeight.
+
 MUSICA v12.9 Clean — iPhone Offline PWA Player
 
 Что исправлено и улучшено:
