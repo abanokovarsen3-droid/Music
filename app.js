@@ -150,7 +150,7 @@ function applyTheme(pref) {
   }, 90);
   const topColor = resolved === 'dark' ? '#000000' : '#f6f6f8';
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', topColor));
-  const ms = $('metaStatusBar'); if (ms) ms.setAttribute('content', 'black');
+  const ms = $('metaStatusBar'); if (ms) ms.setAttribute('content', resolved === 'dark' ? 'black' : 'default');
   document.querySelectorAll('[data-theme-choice]').forEach((b) => b.classList.toggle('active', b.dataset.themeChoice === pref));
   const tSel = $('themeSelect'), tVal = $('themeSelectVal');
   if (tSel && tSel.value !== pref) tSel.value = pref;

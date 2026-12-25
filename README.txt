@@ -1,3 +1,6 @@
+MUSICA v13.3
+- Из MUSICA v12.5 перенесено точное положение нижнего бара и статус-бара (2 standalone-блока в styles.css, динамический metaStatusBar dark=black/light=default и двойные theme-color в index.html/app.js). Все остальные фиксы и оптимизации (плавный плейлист, светлая тема, минификация, preload) сохранены.
+
 MUSICA v13.2
 - Возвращён apple-mobile-web-app-status-bar-style="black" (как в v11.93–v12.5) и --dock-bottom: 21px для standalone-режима — бар снова встаёт прямо над полосой «Домой» на полную высоту экрана iPhone (все остальные исправления и оптимизации сохранены).
 
