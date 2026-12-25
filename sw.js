@@ -1,10 +1,9 @@
-const CACHE_VERSION = 'musica-shell-v226';
+const CACHE_VERSION = 'musica-shell-v238';
 const SHELL_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
-  "./lame.all.js",
   "./lame.min.js",
   "./manifest.webmanifest",
   "./icon.svg",
@@ -52,16 +51,25 @@ self.addEventListener('fetch', (event) => {
     || url.pathname.endsWith('/');
 
   if (isShell) {
+    // Stale-While-Revalidate: instant launch from cache, background refresh for updates
     event.respondWith(
-      fetch(req, { cache: 'no-store' })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then((c) => c || caches.match('./index.html')))
+      caches.open(CACHE_VERSION).then(async (cache) => {
+        const cached = await cache.match(req, { ignoreSearch: true });
+        const networkPromise = fetch(req, { cache: 'no-cache' })
+          .then((res) => {
+            if (res && res.ok) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => null);
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
+        }
+        const net = await networkPromise;
+        return net || (await cache.match('./index.html')) || new Response('', { status: 504, statusText: 'Offline' });
+      })
     );
     return;
   }

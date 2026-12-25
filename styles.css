@@ -3200,7 +3200,8 @@ html[data-theme="light"] .ios-list-row:active {
 }
 
 /* === v11.25: Pixel-exact #libSub HIG header matching #view-library & #view-search === */
-#libSub .lib-sub-toolbar {
+#libSub .lib-sub-toolbar,
+#searchSub .lib-sub-toolbar {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -3215,6 +3216,7 @@ html[data-theme="light"] .ios-list-row:active {
   z-index: 2 !important;
 }
 #libSub .lib-back-circle,
+#searchSub .lib-back-circle,
 #libSub #libSubAction {
   width: 44px !important;
   height: 44px !important;
@@ -3225,7 +3227,8 @@ html[data-theme="light"] .ios-list-row:active {
   place-items: center;
   flex: none !important;
 }
-#libSub .lib-back-circle svg {
+#libSub .lib-back-circle svg,
+#searchSub .lib-back-circle svg {
   width: 22px !important;
   height: 22px !important;
   margin-left: -1px;
@@ -3233,7 +3236,8 @@ html[data-theme="light"] .ios-list-row:active {
 #libSub #libSubAction {
   margin-left: auto !important;
 }
-#libSub .lib-sub-large-title {
+#libSub .lib-sub-large-title,
+#searchSub .lib-sub-large-title {
   font-size: 34px !important;
   font-weight: 700 !important;
   line-height: 41px !important;
@@ -3322,7 +3326,8 @@ html[data-theme="light"] .player-sheet:not(.has-cover) .ios-range.seek-range {
 
 /* === MUSICA v11.26.1: Unified Header Toolbar Geometry & Strict Header/Button Touch Lock === */
 .ios-nav-toolbar,
-#libSub .lib-sub-toolbar {
+#libSub .lib-sub-toolbar,
+#searchSub .lib-sub-toolbar {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
@@ -3335,7 +3340,8 @@ html[data-theme="light"] .player-sheet:not(.has-cover) .ios-range.seek-range {
   position: relative !important;
   z-index: 2 !important;
 }
-#libSub .lib-sub-toolbar {
+#libSub .lib-sub-toolbar,
+#searchSub .lib-sub-toolbar {
   justify-content: space-between !important;
 }
 .ios-nav-toolbar-group {
@@ -3345,6 +3351,7 @@ html[data-theme="light"] .player-sheet:not(.has-cover) .ios-range.seek-range {
 }
 .ios-nav-toolbar .circle-btn,
 #libSub .lib-back-circle,
+#searchSub .lib-back-circle,
 #libSub #libSubAction {
   width: 44px !important;
   height: 44px !important;
@@ -3896,7 +3903,8 @@ html[data-theme="light"] .ios-artist-avatar:has(.ios-artist-initial) {
 
 /* === MUSICA v11.28.7: Exact Header Alignment, Right-Anchored Pill Zoom & v11.27.2 Directional Glare === */
 html .ios-nav-toolbar,
-html #libSub .lib-sub-toolbar {
+html #libSub .lib-sub-toolbar,
+#searchSub .lib-sub-toolbar {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
@@ -3910,10 +3918,11 @@ html #libSub .lib-sub-toolbar {
   position: relative !important;
   z-index: 2 !important;
 }
-html #libSub .lib-sub-toolbar {
+html #libSub .lib-sub-toolbar,
+#searchSub .lib-sub-toolbar {
   justify-content: space-between !important;
 }
-html :is(#openSettingsBtn, #openAddFromSearch, #libBack, #libSubAction) {
+html :is(#openSettingsBtn, #openAddFromSearch, #libBack, #searchBack, #libSubAction) {
   width: 44px !important;
   height: 44px !important;
   min-width: 44px !important;
@@ -3926,16 +3935,16 @@ html :is(#openSettingsBtn, #openAddFromSearch, #libBack, #libSubAction) {
   line-height: 0 !important;
   box-sizing: border-box !important;
 }
-html :is(#openSettingsBtn, #openAddFromSearch, #shuffleAllBtn, #openAddFromLib, #libBack, #libSubAction) {
+html :is(#openSettingsBtn, #openAddFromSearch, #shuffleAllBtn, #openAddFromLib, #libBack, #searchBack, #libSubAction) {
   line-height: 0 !important;
   opacity: 1 !important;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, box-shadow 0.22s ease !important;
 }
-html[data-theme="dark"] :is(#openSettingsBtn, #openAddFromSearch, #shuffleAllBtn, #openAddFromLib, #libBack, #libSubAction),
+html[data-theme="dark"] :is(#openSettingsBtn, #openAddFromSearch, #shuffleAllBtn, #openAddFromLib, #libBack, #searchBack, #libSubAction),
 html[data-theme="dark"] .ios-nav-toolbar-group {
   color: rgba(255, 255, 255, 0.94) !important;
 }
-html[data-theme="light"] :is(#openSettingsBtn, #openAddFromSearch, #shuffleAllBtn, #openAddFromLib, #libBack, #libSubAction),
+html[data-theme="light"] :is(#openSettingsBtn, #openAddFromSearch, #shuffleAllBtn, #openAddFromLib, #libBack, #searchBack, #libSubAction),
 html[data-theme="light"] .ios-nav-toolbar-group {
   color: #111113 !important;
 }
@@ -4620,7 +4629,8 @@ html[data-theme="dark"] .pl-folder-front-new > svg:not(.pl-folder-svg) {
 
 /* 9) Bulletproof position: fixed top buttons + scroll-revealed frosted blur (v11.45) */
 html .ios-nav-toolbar,
-html #libSub .lib-sub-toolbar {
+html #libSub .lib-sub-toolbar,
+#searchSub .lib-sub-toolbar {
   position: fixed !important;
   top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
   left: 0 !important;
@@ -4641,14 +4651,17 @@ html #libSub .lib-sub-toolbar {
   transform: translateZ(0) !important;
 }
 html .ios-nav-toolbar > *,
-html #libSub .lib-sub-toolbar > * {
+html #libSub .lib-sub-toolbar > *,
+html #searchSub .lib-sub-toolbar > * {
   pointer-events: auto !important;
 }
 
 html #view-home > .ios-large-title,
 html #libMain > .ios-large-title,
+html #searchMain > .ios-large-title,
 html #view-search > .ios-large-title,
-html #libSub > .lib-sub-large-title {
+html #libSub > .lib-sub-large-title,
+html #searchSub > .lib-sub-large-title {
   padding-top: 54px !important;
 }
 
@@ -5063,6 +5076,7 @@ button, a, .group-row, .menu-row, .track-row, .hs-chip, .hs-card, .pl-folder-car
 .track-list > .track-row {
   content-visibility: auto;
   contain-intrinsic-size: 0 60px;
+  contain: layout style;
 }
 
 .modal-sheet {
@@ -7155,7 +7169,7 @@ html #libSub .sort-bar,
 html .lib-card .lib-count.is-zero {
   display: none !important;
 }
-html #libSubBody .empty-state {
+html :is(#libSubBody, #searchSubBody) .empty-state {
   padding: 64px 32px !important;
   text-align: center !important;
   font-size: 15px !important;
@@ -7165,7 +7179,8 @@ html #libSubBody .empty-state {
 
 /* 2. Pinned Toolbars & Content-Only Push Animation (never traps position:fixed) */
 html .ios-nav-toolbar,
-html #libSub .lib-sub-toolbar {
+html #libSub .lib-sub-toolbar,
+#searchSub .lib-sub-toolbar {
   top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
   height: 50px !important;
   min-height: 50px !important;
@@ -7176,13 +7191,16 @@ html #libSub .lib-sub-toolbar {
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 html #libSub.lib-push-in > .lib-sub-large-title,
-html #libSub.lib-push-in > #libSubBody {
+html #libSub.lib-push-in > #libSubBody,
+html #searchSub.lib-push-in > .lib-sub-large-title,
+html #searchSub.lib-push-in > #searchSubBody {
   animation: libSubContentPushIn 0.26s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 /* 3. Inline Root Tab Titles (optical vertical center lock with 44px buttons) */
 html #view-home > .ios-large-title,
 html #libMain > .ios-large-title,
+html #searchMain > .ios-large-title,
 html #view-search > .ios-large-title {
   box-sizing: content-box !important;
   padding-top: 6px !important;
@@ -7200,15 +7218,16 @@ html #view-search > .ios-large-title {
 html #libMain > .ios-large-title {
   padding-right: 108px !important;
 }
-html #libSub > .lib-sub-large-title {
+html #libSub > .lib-sub-large-title,
+html #searchSub > .lib-sub-large-title {
   padding-top: 54px !important;
 }
 
 /* 4. Unified Press Scale (1.07) & Dark-Mode Glow Across All Toolbar Buttons */
-html :is(.circle-btn, .back-btn, #openSettingsBtn, #openAddFromSearch, #libBack, .ios-nav-toolbar-group) {
+html :is(.circle-btn, .back-btn, #openSettingsBtn, #openAddFromSearch, #libBack, #searchBack, .ios-nav-toolbar-group) {
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, box-shadow 0.22s ease !important;
 }
-html :is(#openSettingsBtn, #openAddFromSearch, #libBack, .circle-btn, .back-btn):active,
+html :is(#openSettingsBtn, #openAddFromSearch, #libBack, #searchBack, .circle-btn, .back-btn):active,
 html .ios-nav-toolbar-group:has(> button.circle-btn:active),
 html .ios-nav-toolbar-group:has(.lib-native-menu-select:active),
 html #libSub .lib-sub-more-standalone:has(.lib-native-menu-select:active) > button.circle-btn,
@@ -7216,7 +7235,7 @@ html #libSub .lib-sub-more-standalone:active > button.circle-btn {
   transform: scale(1.07) !important;
   opacity: 1 !important;
 }
-html[data-theme="dark"] :is(#openSettingsBtn, #openAddFromSearch, #libBack, .circle-btn, .back-btn):active,
+html[data-theme="dark"] :is(#openSettingsBtn, #openAddFromSearch, #libBack, #searchBack, .circle-btn, .back-btn):active,
 html[data-theme="dark"] .ios-nav-toolbar-group:has(> button.circle-btn:active),
 html[data-theme="dark"] .ios-nav-toolbar-group:has(.lib-native-menu-select:active),
 html[data-theme="dark"] #libSub .lib-sub-more-standalone:has(.lib-native-menu-select:active) > button.circle-btn,
@@ -7233,6 +7252,7 @@ html[data-theme="light"] .ios-nav-toolbar-group,
 html[data-theme="light"] #openSettingsBtn,
 html[data-theme="light"] #openAddFromSearch,
 html[data-theme="light"] #libBack,
+html[data-theme="light"] #searchBack,
 html[data-theme="light"] #libSub .lib-sub-more-standalone > button.circle-btn,
 html[data-theme="light"] .back-btn {
   background: rgba(255, 255, 255, 0.68) !important;
@@ -7251,6 +7271,7 @@ html[data-theme="light"] .ios-nav-toolbar-group::before,
 html[data-theme="light"] #openSettingsBtn::before,
 html[data-theme="light"] #openAddFromSearch::before,
 html[data-theme="light"] #libBack::before,
+html[data-theme="light"] #searchBack::before,
 html[data-theme="light"] #libSub .lib-sub-more-standalone > button.circle-btn::before,
 html[data-theme="light"] .back-btn::before {
   content: "" !important;
@@ -7283,6 +7304,7 @@ html[data-theme="light"] .ios-nav-toolbar-group:has(.lib-native-menu-select:acti
 html[data-theme="light"] #openSettingsBtn:active,
 html[data-theme="light"] #openAddFromSearch:active,
 html[data-theme="light"] #libBack:active,
+html[data-theme="light"] #searchBack:active,
 html[data-theme="light"] #libSub .lib-sub-more-standalone:has(.lib-native-menu-select:active) > button.circle-btn,
 html[data-theme="light"] #libSub .lib-sub-more-standalone:active > button.circle-btn,
 html[data-theme="light"] .back-btn:active {
@@ -7344,7 +7366,7 @@ html[data-theme="dark"] #libMain .lib-card .lib-ico {
 html[data-theme="light"] #libMain .lib-card .lib-ico {
   color: rgba(0, 0, 0, 0.88) !important;
 }
-html #libSubBody .empty-state {
+html :is(#libSubBody, #searchSubBody) .empty-state {
   min-height: 52vh !important;
   display: flex !important;
   flex-direction: column !important;
@@ -7357,7 +7379,7 @@ html #libSubBody .empty-state {
   line-height: 1.45 !important;
   color: var(--text-secondary) !important;
 }
-html #libSubBody .empty-state .empty-state-ico {
+html :is(#libSubBody, #searchSubBody) .empty-state .empty-state-ico {
   width: 54px !important;
   height: 54px !important;
   display: inline-flex !important;
@@ -7365,13 +7387,13 @@ html #libSubBody .empty-state .empty-state-ico {
   justify-content: center !important;
   flex-shrink: 0 !important;
 }
-html[data-theme="dark"] #libSubBody .empty-state .empty-state-ico {
+html[data-theme="dark"] :is(#libSubBody, #searchSubBody) .empty-state .empty-state-ico {
   color: rgba(255, 255, 255, 0.28) !important;
 }
-html[data-theme="light"] #libSubBody .empty-state .empty-state-ico {
+html[data-theme="light"] :is(#libSubBody, #searchSubBody) .empty-state .empty-state-ico {
   color: rgba(0, 0, 0, 0.24) !important;
 }
-html #libSubBody .empty-state .empty-state-ico svg {
+html :is(#libSubBody, #searchSubBody) .empty-state .empty-state-ico svg {
   width: 52px !important;
   height: 52px !important;
   display: block !important;
@@ -7428,4 +7450,462 @@ html[data-theme="dark"] .menu-ico:not(.danger-text) {
 }
 html[data-theme="light"] .menu-ico:not(.danger-text) {
   color: rgba(0, 0, 0, 0.86) !important;
+}
+
+/* ============================================================================
+   MUSICA v11.93 — Unified Search Sub-Screen Layout (matches #libSub 1-to-1)
+   ============================================================================ */
+html #searchSub #searchSubBody {
+  display: flex !important;
+  flex-direction: column !important;
+}
+html #searchSub.active,
+html #searchSub {
+  position: relative;
+}
+
+/* ============================================================================
+   MUSICA v11.94 — Fixed Sub-Screen Swipe-Back (no fixed-header trapping)
+   ============================================================================ */
+html #libSub,
+html #searchSub {
+  transform: none !important;
+  -webkit-transform: none !important;
+}
+html #libSub.is-dragging > .lib-sub-toolbar,
+html #libSub.is-dragging > .lib-sub-large-title,
+html #libSub.is-dragging > #libSubBody,
+html #searchSub.is-dragging > .lib-sub-toolbar,
+html #searchSub.is-dragging > .lib-sub-large-title,
+html #searchSub.is-dragging > #searchSubBody {
+  transform: translate3d(var(--sub-drag-x, 0px), 0, 0) !important;
+  -webkit-transform: translate3d(var(--sub-drag-x, 0px), 0, 0) !important;
+  transition: none !important;
+  animation: none !important;
+  will-change: transform !important;
+}
+html #libSub.is-dragging > .lib-sub-large-title,
+html #libSub.is-dragging > #libSubBody,
+html #searchSub.is-dragging > .lib-sub-large-title,
+html #searchSub.is-dragging > #searchSubBody {
+  opacity: var(--sub-drag-opacity, 1);
+  will-change: transform, opacity !important;
+}
+html #libSub.is-settling > .lib-sub-toolbar,
+html #libSub.is-settling > .lib-sub-large-title,
+html #libSub.is-settling > #libSubBody,
+html #searchSub.is-settling > .lib-sub-toolbar,
+html #searchSub.is-settling > .lib-sub-large-title,
+html #searchSub.is-settling > #searchSubBody {
+  transform: translate3d(var(--sub-drag-x, 0px), 0, 0) !important;
+  -webkit-transform: translate3d(var(--sub-drag-x, 0px), 0, 0) !important;
+  transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease !important;
+  animation: none !important;
+  will-change: transform, opacity !important;
+}
+html #libSub.is-settling > .lib-sub-large-title,
+html #libSub.is-settling > #libSubBody,
+html #searchSub.is-settling > .lib-sub-large-title,
+html #searchSub.is-settling > #searchSubBody {
+  opacity: var(--sub-drag-opacity, 1);
+}
+
+/* ============================================================================
+   MUSICA v11.96 — Cohesive Apple-Style Lyrics Sheet (#lyricsSheet)
+   Matches sheet palette, calm typography & subtle glass pill aesthetic
+   ============================================================================ */
+html #lyricsSheet .sheet-body {
+  padding-top: 2px !important;
+}
+html #lyricsSheet .modal-head {
+  margin-bottom: 10px !important;
+}
+html #lyricsSheet .lyrics-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 2px 0 18px !important;
+  padding: 0 4px !important;
+}
+html #lyricsSheet .lyrics-toolbar::before {
+  content: "Синхронизация" !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  color: var(--sheet-label) !important;
+  padding-left: 2px !important;
+}
+html #lyricsSheet .lyrics-stamp-pill {
+  min-height: 32px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.15px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  box-shadow: none !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease, background-color 0.16s ease !important;
+}
+html[data-theme="dark"] #lyricsSheet .lyrics-stamp-pill {
+  color: var(--accent) !important;
+  background: rgba(250, 36, 60, 0.14) !important;
+  border: 0.5px solid rgba(250, 36, 60, 0.28) !important;
+}
+html[data-theme="light"] #lyricsSheet .lyrics-stamp-pill {
+  color: var(--accent) !important;
+  background: rgba(250, 36, 60, 0.10) !important;
+  border: 0.5px solid rgba(250, 36, 60, 0.20) !important;
+}
+html #lyricsSheet .lyrics-stamp-pill:active {
+  transform: scale(0.95) !important;
+  opacity: 0.80 !important;
+}
+
+/* Open, breathable lyrics canvas instead of a heavy flat grey box */
+html #lyricsSheet .lyrics-container {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 6px 40px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+html #lyricsSheet .lyric-line,
+html #lyricsSheet .lyrics-line,
+html #lyricsSheet .demo-lyric-line {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  line-height: 1.30 !important;
+  letter-spacing: -0.4px !important;
+  text-align: left !important;
+  padding: 2px 0 !important;
+  border-radius: 10px !important;
+  transition: color 0.22s ease, opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html[data-theme="dark"] #lyricsSheet .lyric-line:not(.active),
+html[data-theme="dark"] #lyricsSheet .lyrics-line:not(.active),
+html[data-theme="dark"] #lyricsSheet .demo-lyric-line:not(.active) {
+  color: rgba(235, 235, 245, 0.50) !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] #lyricsSheet .lyric-line:not(.active),
+html[data-theme="light"] #lyricsSheet .lyrics-line:not(.active),
+html[data-theme="light"] #lyricsSheet .demo-lyric-line:not(.active) {
+  color: rgba(60, 60, 67, 0.42) !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] #lyricsSheet .lyric-line.active,
+html[data-theme="dark"] #lyricsSheet .lyrics-line.active,
+html[data-theme="dark"] #lyricsSheet .demo-lyric-line.active {
+  color: #ffffff !important;
+  transform: scale(1.02) !important;
+  transform-origin: left center !important;
+}
+html[data-theme="light"] #lyricsSheet .lyric-line.active,
+html[data-theme="light"] #lyricsSheet .lyrics-line.active,
+html[data-theme="light"] #lyricsSheet .demo-lyric-line.active {
+  color: #000000 !important;
+  transform: scale(1.02) !important;
+  transform-origin: left center !important;
+}
+
+/* Keep a refined grouped card specifically for the empty state */
+html #lyricsSheet .lyrics-empty-card {
+  border-radius: var(--sheet-radius, 26px) !important;
+  padding: 32px 22px !important;
+  margin-top: 4px !important;
+}
+html[data-theme="dark"] #lyricsSheet .lyrics-empty-card {
+  background: var(--sheet-card) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="light"] #lyricsSheet .lyrics-empty-card {
+  background: var(--sheet-card) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+/* ============================================================================
+   MUSICA v11.97 — Top Status-Bar Tap-to-Top Zone (clear of toolbar buttons)
+   ============================================================================ */
+html .top-status-anchor {
+  position: fixed !important;
+  top: 0 !important;
+  left: 72px !important;
+  right: 112px !important;
+  height: max(44px, calc(env(safe-area-inset-top, 0px) + 12px)) !important;
+  background: transparent !important;
+  pointer-events: auto !important;
+  z-index: 45 !important;
+  -webkit-tap-highlight-color: transparent !important;
+  cursor: pointer;
+}
+html body.sheet-open .top-status-anchor {
+  pointer-events: none !important;
+}
+
+/* ============================================================================
+   MUSICA v12.0 — Clean Apple Music iOS 26 Light Theme Overhaul
+   (Dark theme untouched; fixes crooked ::before glares, muddy shadows & colors)
+   ============================================================================ */
+html[data-theme="light"] {
+  --bg: #f6f6f8 !important;
+  --bg-grouped: #f6f6f8 !important;
+  --surface: #ffffff !important;
+  --surface-2: #ececf1 !important;
+  --sheet-bg: #f2f2f7 !important;
+  --sheet-card: #ffffff !important;
+  --sheet-card-active: #ebebef !important;
+  --art-bg: linear-gradient(145deg, #f0f0f5, #e5e5ec) !important;
+  --art-icon: #8e8e93 !important;
+  --text: #111113 !important;
+  --text-secondary: rgba(60, 60, 67, 0.62) !important;
+  --text-tertiary: rgba(60, 60, 67, 0.34) !important;
+  --line: rgba(60, 60, 67, 0.10) !important;
+  --separator: rgba(60, 60, 67, 0.10) !important;
+}
+html[data-theme="light"] body {
+  background: #f6f6f8 !important;
+  color: #111113 !important;
+}
+
+/* Remove crooked black/white ::before gradient rim glares on ALL light glass */
+html[data-theme="light"] .tabbar::before,
+html[data-theme="light"] .mini-player::before,
+html[data-theme="light"] .dock-orb-btn::before,
+html[data-theme="light"] .ios-nav-toolbar-group::before,
+html[data-theme="light"] #openSettingsBtn::before,
+html[data-theme="light"] #openAddFromSearch::before,
+html[data-theme="light"] #libBack::before,
+html[data-theme="light"] #searchBack::before,
+html[data-theme="light"] #libSub .lib-sub-more-standalone > button.circle-btn::before,
+html[data-theme="light"] .circle-btn::before,
+html[data-theme="light"] .back-btn::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  padding: 0 !important;
+}
+
+/* Crisp, authentic frosted white glass with whisper-soft elevation */
+html[data-theme="light"] .tabbar,
+html[data-theme="light"] .mini-player,
+html[data-theme="light"] .dock-orb-btn,
+html[data-theme="light"] .ios-nav-toolbar-group,
+html[data-theme="light"] #openSettingsBtn,
+html[data-theme="light"] #openAddFromSearch,
+html[data-theme="light"] #libBack,
+html[data-theme="light"] #searchBack,
+html[data-theme="light"] #libSub .lib-sub-more-standalone > button.circle-btn,
+html[data-theme="light"] .circle-btn,
+html[data-theme="light"] .back-btn {
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+  backdrop-filter: blur(26px) saturate(190%) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.07) !important;
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.95) !important;
+}
+html[data-theme="light"] .ios-nav-toolbar-group > button.circle-btn,
+html[data-theme="light"] .ios-nav-toolbar-group > .lib-native-menu-wrap > button.circle-btn,
+html[data-theme="light"] .ios-nav-toolbar-group > #shuffleAllBtn,
+html[data-theme="light"] .ios-nav-toolbar-group > #openAddFromLib,
+html[data-theme="light"] .ios-nav-toolbar-group > #libSubAction {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-theme="light"] .ios-nav-toolbar-group:has(> button.circle-btn:active),
+html[data-theme="light"] .ios-nav-toolbar-group:has(.lib-native-menu-select:active),
+html[data-theme="light"] #openSettingsBtn:active,
+html[data-theme="light"] #openAddFromSearch:active,
+html[data-theme="light"] #libBack:active,
+html[data-theme="light"] #searchBack:active,
+html[data-theme="light"] #libSub .lib-sub-more-standalone:has(.lib-native-menu-select:active) > button.circle-btn,
+html[data-theme="light"] #libSub .lib-sub-more-standalone:active > button.circle-btn,
+html[data-theme="light"] .back-btn:active {
+  background: rgba(242, 242, 247, 0.95) !important;
+  border-color: rgba(0, 0, 0, 0.10) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Soft, clean tab selection pill */
+html[data-theme="light"] .tab-thumb {
+  background: rgba(0, 0, 0, 0.055) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Airy frosted scroll-top bar matching light canvas */
+html[data-theme="light"] .scroll-top-blur {
+  background: rgba(246, 246, 248, 0.84) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Remove harsh grey borders around individual track rows — clean Apple list hairlines */
+html[data-theme="light"] .track-list > .track-row {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 -0.5px 0 rgba(60, 60, 67, 0.10) !important;
+}
+html[data-theme="light"] .track-list > .track-row:last-child {
+  box-shadow: none !important;
+}
+html[data-theme="light"] .track-list > .track-row:active,
+html[data-theme="light"] .track-list > .track-row:has(.track-info:active) {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Crisp pure white hero/group cards with soft shadow */
+html[data-theme="light"] .home-card,
+html[data-theme="light"] .hero-card,
+html[data-theme="light"] .hs-card,
+html[data-theme="light"] .group-card,
+html[data-theme="light"] .home-carousel-card {
+  background: #ffffff !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.045) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04) !important;
+}
+html[data-theme="light"] #view-library .lib-rows {
+  background: #ffffff !important;
+  border-radius: 22px !important;
+  padding: 2px 14px !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.045) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.035) !important;
+}
+html[data-theme="light"] #view-library .lib-card {
+  box-shadow: inset 0 -0.5px 0 rgba(60, 60, 67, 0.10) !important;
+}
+html[data-theme="light"] #view-library .lib-card:last-child {
+  box-shadow: none !important;
+}
+
+/* Clean light vinyl cover placeholders (no muddy grey border/shadow) */
+html[data-theme="light"] .min-art,
+html[data-theme="light"] .g-art:not(.round):not(:has(img)) {
+  background: linear-gradient(145deg, #f0f0f5, #e6e6ed) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.04) !important;
+  box-shadow: none !important;
+  color: #8e8e93 !important;
+}
+html[data-theme="light"] .g-art {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Active playing EQ overlay on light mode — crisp accent tint instead of muddy grey */
+html[data-theme="light"] .track-row.playing .eq-overlay {
+  background: rgba(250, 36, 60, 0.88) !important;
+  border-radius: inherit !important;
+}
+
+/* Balanced light chips & pills */
+html[data-theme="light"] .hs-chip:not(.active):not(.accent) {
+  background: #ebebf0 !important;
+  color: #1c1c1e !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .hs-chip.active {
+  background: #1c1c1e !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .search-pill {
+  background: #ebebf0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================================
+   MUSICA v12.3 — Crisp, optically centered Play icon on Home carousel card
+   ============================================================================ */
+html .hs-play {
+  flex: 0 0 42px !important;
+  flex-shrink: 0 !important;
+  width: 42px !important;
+  height: 42px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 0 !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+}
+html .hs-play svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  transform: translateX(0.5px) !important;
+  flex: none !important;
+}
+
+/* ============================================================================
+   MUSICA v12.4 — Apple Music Proportions for Collapsed Dock Orb Icons
+   ============================================================================ */
+html .dock-orb-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+}
+html .dock-orb-btn svg {
+  width: 25px !important;
+  height: 25px !important;
+  display: block !important;
+  flex: none !important;
+}
+html body.dock-collapsed .mini-player .mini-play svg,
+html body.dock-collapsed .mini-player #miniPlay svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block !important;
+}
+
+/* ============================================================================
+   MUSICA v12.5 — Apple Music Proportions for Expanded Tabbar & Mini-Player
+   ============================================================================ */
+html .tabbar .tab svg,
+html .tabbar .tab-btn svg,
+html #tabBar button svg {
+  width: 24px !important;
+  height: 24px !important;
+  display: block !important;
+  flex: none !important;
+}
+html .tabbar .tab,
+html .tabbar .tab-btn,
+html #tabBar button {
+  gap: 2px !important;
+}
+html .mini-player .mini-play svg,
+html .mini-player #miniPlay svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block !important;
+}
+html .mini-player .mini-prev svg,
+html .mini-player .mini-next svg,
+html .mini-player #miniPrev svg,
+html .mini-player #miniNext svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
 }

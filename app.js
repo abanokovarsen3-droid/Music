@@ -196,47 +196,22 @@ if (window.matchMedia) {
   });
 }
 
-/* MP3 Compression helper (v11.93: local lame.all.js/lame.min.js + reliable CDN fallback, resampling, buffer fix) */
-let _lameLoadPromise = null;
+/* MP3 Compression helper (loads local ./lame.min.js or CDN fallback when online) */
 function loadLameJs() {
   if (window.lamejs && window.lamejs.Mp3Encoder) return Promise.resolve(true);
-  if (_lameLoadPromise) return _lameLoadPromise;
   const tryLoad = (src) => new Promise((res) => {
     const s = document.createElement('script');
     s.src = src;
-    s.async = true;
-    if (/^https?:\/\//.test(src)) { s.referrerPolicy = 'no-referrer'; }
-    s.onload = () => {
-      const ok = !!(window.lamejs && window.lamejs.Mp3Encoder);
-      if (!ok && s.parentNode) s.parentNode.removeChild(s);
-      res(ok);
-    };
-    s.onerror = () => {
-      if (s.parentNode) s.parentNode.removeChild(s);
-      res(false);
-    };
+    if (/^https?:\/\//.test(src)) { s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer'; }
+    s.onload = () => res(!!(window.lamejs && window.lamejs.Mp3Encoder));
+    s.onerror = () => res(false);
     document.head.appendChild(s);
   });
-  const localSources = ['./lame.all.js', './lame.min.js'];
-  const cdnSources = navigator.onLine ? [
-    'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.all.js',
-    'https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js',
-    'https://unpkg.com/lamejs@1.2.0/lame.min.js'
-  ] : [];
-  _lameLoadPromise = (async () => {
-    for (const src of localSources.concat(cdnSources)) {
-      if (await tryLoad(src)) return true;
-    }
-    return false;
-  })().finally(() => {
-    if (!(window.lamejs && window.lamejs.Mp3Encoder)) _lameLoadPromise = null;
-  });
-  return _lameLoadPromise;
+  return tryLoad('./lame.min.js').then((ok) => ok ? true : (navigator.onLine ? tryLoad('https://cdn.jsdelivr.net/npm/lamejs/lame.min.js') : false));
 }
 
 function showCompressBanner(text) {
   const b = $('compressBanner');
-  if (!b) return;
   if (!text) { b.classList.remove('show'); return; }
   b.textContent = text;
   b.classList.add('show');
@@ -244,41 +219,21 @@ function showCompressBanner(text) {
 
 async function compressAudioBlob(blob, kbps = 128, label = '') {
   if (isCompressing) { toast('Дождитесь окончания текущего сжатия'); return null; }
-  if (!blob || !blob.size) { toast('Аудиофайл пустой или не найден'); return null; }
   isCompressing = true;
-  let ctx = null;
   try {
-    showCompressBanner('Подготовка кодера…');
+    showCompressBanner(`Подготовка кодера…`);
     const ok = await loadLameJs();
     if (!ok) {
       showCompressBanner('');
-      toast('Нет lame.all.js / lame.min.js и недоступен интернет');
+      toast('Для офлайн-сжатия нужен файл lame.min.js или интернет');
       return null;
     }
     showCompressBanner(`Декодирую ${label || 'трек'}…`);
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) throw new Error('AudioContext недоступен');
-    ctx = new AC();
+    const ctx = new AC();
     const ab = await blob.arrayBuffer();
-    let decoded = await ctx.decodeAudioData(ab.slice(0));
+    const decoded = await ctx.decodeAudioData(ab);
     try { await ctx.close(); } catch (e) {}
-    ctx = null;
-
-    const validRates = [16000, 22050, 24000, 32000, 44100, 48000];
-    if (!validRates.includes(decoded.sampleRate)) {
-      const targetSr = 44100;
-      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      if (OAC) {
-        const outCh = Math.min(2, decoded.numberOfChannels);
-        const frameCount = Math.ceil(decoded.duration * targetSr);
-        const oac = new OAC(outCh, frameCount, targetSr);
-        const srcNode = oac.createBufferSource();
-        srcNode.buffer = decoded;
-        srcNode.connect(oac.destination);
-        srcNode.start(0);
-        decoded = await oac.startRendering();
-      }
-    }
 
     const ch = Math.min(2, decoded.numberOfChannels);
     const sr = decoded.sampleRate;
@@ -294,13 +249,13 @@ async function compressAudioBlob(blob, kbps = 128, label = '') {
     };
     const left = toI16(leftF);
     const right = ch === 2 ? toI16(rightF) : left;
-    const enc = new lamejs.Mp3Encoder(ch, sr, Number(kbps) || 128);
+    const enc = new lamejs.Mp3Encoder(ch, sr, kbps);
     const block = 1152;
     const chunks = [];
     for (let i = 0; i < left.length; i += block) {
       const l = left.subarray(i, i + block);
       const buf = ch === 2 ? enc.encodeBuffer(l, right.subarray(i, i + block)) : enc.encodeBuffer(l);
-      if (buf && buf.length > 0) chunks.push(new Uint8Array(buf));
+      if (buf.length > 0) chunks.push(buf);
       if (i % (block * 60) === 0) {
         const pct = Math.min(99, Math.round((i / left.length) * 100));
         showCompressBanner(`Сжатие ${label || 'трека'}: ${pct}%`);
@@ -308,18 +263,14 @@ async function compressAudioBlob(blob, kbps = 128, label = '') {
       }
     }
     const end = enc.flush();
-    if (end && end.length > 0) chunks.push(new Uint8Array(end));
-    if (!chunks.length) throw new Error('Кодер вернул пустой MP3');
+    if (end.length > 0) chunks.push(end);
     showCompressBanner('');
     return new Blob(chunks, { type: 'audio/mpeg' });
   } catch (err) {
-    console.error('[MUSICA compress]', err);
     showCompressBanner('');
-    const reason = (err && err.message) ? String(err.message).slice(0, 60) : 'ошибка кодера';
-    toast(`Не удалось сжать: ${reason}`);
+    toast('Не удалось сжать этот файл в Safari');
     return null;
   } finally {
-    if (ctx) { try { await ctx.close(); } catch (e) {} }
     isCompressing = false;
   }
 }
@@ -515,27 +466,59 @@ function idbDel(name, id) {
   });
 }
 
+const _ruCollator = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('ru', { sensitivity: 'base', numeric: true }) : null;
+function _cmpRu(a, b) {
+  return _ruCollator ? _ruCollator.compare(a, b) : a.localeCompare(b, 'ru');
+}
 function sortTracksList(list) {
   const arr = [...list];
-  if (sortMode === 'title') arr.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ru'));
-  else if (sortMode === 'artist') arr.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', 'ru'));
+  if (sortMode === 'title') arr.sort((a, b) => _cmpRu(a.title || '', b.title || ''));
+  else if (sortMode === 'artist') arr.sort((a, b) => _cmpRu(a.artist || '', b.artist || ''));
   else if (sortMode === 'plays') arr.sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
   else if (sortMode === 'size') arr.sort((a, b) => (b.size || 0) - (a.size || 0));
   else arr.sort((a, b) => (b.added || 0) - (a.added || 0));
   return arr;
 }
 
-async function reloadData() {
-  const _rawTracks = await idbGetAll(STORE_TRACKS);
-  let _audioKeys = new Set();
-  try {
-    const allKeys = await new Promise((res, rej) => {
-      const r = store(STORE_AUDIO).getAllKeys();
-      r.onsuccess = () => res(r.result || []);
-      r.onerror = () => rej(r.error);
-    });
-    _audioKeys = new Set(allKeys);
-  } catch (_) {}
+/* MUSICA v11.95: O(1) track index + idle scheduler */
+const trackById = new Map();
+let _cachedStorageBytes = 0;
+function _buildSearchKey(t) {
+  return `${t.title || ''} ${t.artist || ''} ${t.album || ''} ${t.genre || ''} ${t.category || ''} ${t.notes || ''}`.toLowerCase();
+}
+function rebuildTrackIndex() {
+  trackById.clear();
+  let bytes = 0;
+  for (let i = 0; i < tracks.length; i++) {
+    const t = tracks[i];
+    if (!t) continue;
+    if (t.id !== undefined) trackById.set(t.id, t);
+    t._searchKey = _buildSearchKey(t);
+    bytes += getTrackByteSize(t);
+  }
+  _cachedStorageBytes = bytes;
+}
+function runWhenIdle(fn, fallbackMs = 120) {
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(fn, { timeout: 600 });
+  } else {
+    setTimeout(fn, fallbackMs);
+  }
+}
+
+async function reloadData(opts = {}) {
+  const [_rawTracks, allKeys, _rawPlaylists] = await Promise.all([
+    idbGetAll(STORE_TRACKS),
+    new Promise((res) => {
+      try {
+        const r = store(STORE_AUDIO).getAllKeys();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => res([]);
+      } catch (_) { res([]); }
+    }),
+    idbGetAll(STORE_PLAYLISTS).catch(() => [])
+  ]);
+  const _audioKeys = new Set(allKeys);
 
   tracks = [];
   for (const t of _rawTracks) {
@@ -571,17 +554,31 @@ async function reloadData() {
       tracks.push(t);
     }
   }
-  playlists = await idbGetAll(STORE_PLAYLISTS);
+  playlists = _rawPlaylists;
   tracks.sort((a, b) => (b.added || 0) - (a.added || 0));
+  rebuildTrackIndex();
   if (!queue.length && tracks.length) queue = tracks.map((t) => t.id);
-  const _idSet = new Set(tracks.map((t) => t.id)); queue = queue.filter((id) => _idSet.has(id));
+  queue = queue.filter((id) => trackById.has(id));
   updateCounts();
-  renderAll();
-  renderGenres();
-  updateStatsUI();
+  if (opts && opts.startup) {
+    renderHome();
+    renderLibRecent();
+    updatePlayerUI();
+    runWhenIdle(() => {
+      renderGenres();
+      renderSearch();
+      updateStatsUI();
+    }, 90);
+  } else {
+    renderAll();
+    updateStatsUI();
+  }
 }
 
-function getTrack(id) { return tracks.find((t) => t.id === id) || null; }
+function getTrack(id) {
+  if (trackById.size !== tracks.length) rebuildTrackIndex();
+  return trackById.get(id) || null;
+}
 function artHtml(track) { return track && track.cover ? `<img src="${track.cover}" alt="" decoding="async" loading="lazy">` : ICON_NOTE; }
 const MINIMAL_COVER_SVG = '<svg class="min-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="1.35" opacity="0.26"/><circle cx="32" cy="32" r="14.5" stroke="currentColor" stroke-width="1.15" opacity="0.18"/><circle cx="32" cy="32" r="7.5" stroke="currentColor" stroke-width="1.35" opacity="0.42"/><circle cx="32" cy="32" r="2.2" fill="currentColor" opacity="0.58"/></svg>';
 function monogramTileHtml(track, cls = 'min-art') {
@@ -591,6 +588,55 @@ function thumbArtHtml(track) {
   const src = track && (track.coverThumb || track.cover);
   return src ? `<img src="${src}" alt="" decoding="async" loading="lazy">` : monogramTileHtml(track, 'min-art min-art-sm');
 }
+
+/* MUSICA v11.95: Progressive chunked DOM rendering for large track lists */
+let _progObserver = null;
+function disconnectProgObserver() {
+  if (_progObserver) { _progObserver.disconnect(); _progObserver = null; }
+}
+function mountTrackListProgressive(container, list, opts = {}) {
+  if (!container) return;
+  if (_progObserver) { _progObserver.disconnect(); _progObserver = null; }
+  const INITIAL = 100;
+  const CHUNK = 80;
+  if (list.length <= 120) {
+    container.innerHTML = list.map((t) => trackRowHtml(t, opts)).join('');
+    return;
+  }
+  let idx = Math.min(INITIAL, list.length);
+  container.innerHTML = list.slice(0, idx).map((t) => trackRowHtml(t, opts)).join('');
+  const sentinel = document.createElement('div');
+  sentinel.className = 'list-load-sentinel';
+  sentinel.style.cssText = 'height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-secondary);opacity:0.7;';
+  container.appendChild(sentinel);
+
+  const appendMore = () => {
+    if (idx >= list.length || !container.isConnected) {
+      if (_progObserver) { _progObserver.disconnect(); _progObserver = null; }
+      sentinel.remove();
+      return;
+    }
+    const next = Math.min(idx + CHUNK, list.length);
+    sentinel.insertAdjacentHTML('beforebegin', list.slice(idx, next).map((t) => trackRowHtml(t, opts)).join(''));
+    idx = next;
+    sentinel.textContent = idx < list.length ? `Показано ${idx} из ${list.length}` : '';
+    if (idx >= list.length) {
+      if (_progObserver) { _progObserver.disconnect(); _progObserver = null; }
+      sentinel.remove();
+    }
+  };
+  sentinel.textContent = `Показано ${idx} из ${list.length}`;
+
+  if (typeof IntersectionObserver === 'function') {
+    _progObserver = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) appendMore();
+    }, { root: document.querySelector('main.app') || null, rootMargin: '600px 0px' });
+    _progObserver.observe(sentinel);
+  } else {
+    while (idx < list.length) appendMore();
+  }
+}
+
 function trackRowHtml(t, opts = {}) {
   const isPlaying = t.id === currentTrackId;
   const isPaused = isPlaying && audio.paused;
@@ -623,7 +669,7 @@ function trackRowHtml(t, opts = {}) {
     </div>`;
 }
 
-function totalStorageBytes() { return tracks.reduce((s, t) => s + getTrackByteSize(t), 0); }
+function totalStorageBytes() { return _cachedStorageBytes || tracks.reduce((s, t) => s + getTrackByteSize(t), 0); }
 
 const CATEGORIES_KEY = 'musica_categories';
 const DEFAULT_CATEGORIES = ['Фонк', 'Рэп', 'Вайб', 'Дорога', 'Спорт'];
@@ -701,12 +747,26 @@ function deleteCategory(name) {
 function updateCounts() {
   $('cntPlaylists').textContent = playlists.length;
   updateLibZeroCounts();
-  $('cntFavorites').textContent = tracks.filter((t) => t.favorite).length;
-  $('cntAlbums').textContent = new Set(tracks.map((t) => (t.album || '').trim()).filter(Boolean)).size;
-  $('cntArtists').textContent = new Set(tracks.map((t) => (t.artist || 'Неизвестный исполнитель').trim()).filter(Boolean)).size;
+  let favCount = 0;
+  let totalBytes = 0;
+  const albums = new Set();
+  const artists = new Set();
+  for (let i = 0; i < tracks.length; i++) {
+    const t = tracks[i];
+    if (t.favorite) favCount++;
+    const al = (t.album || '').trim();
+    if (al) albums.add(al);
+    const ar = (t.artist || 'Неизвестный исполнитель').trim();
+    if (ar) artists.add(ar);
+    totalBytes += getTrackByteSize(t);
+  }
+  _cachedStorageBytes = totalBytes;
+  $('cntFavorites').textContent = favCount;
+  $('cntAlbums').textContent = albums.size;
+  $('cntArtists').textContent = artists.size;
   if ($('cntCategories')) $('cntCategories').textContent = getAllCategories().length;
   $('cntAll').textContent = tracks.length;
-  $('storageVal').textContent = `${tracks.length} · ${fmtBytes(totalStorageBytes())} ›`;
+  $('storageVal').textContent = `${tracks.length} · ${fmtBytes(totalBytes)} ›`;
 }
 
 
@@ -752,13 +812,30 @@ function renderHome() {
   const homeStyle = localStorage.getItem('musica_home_style') || 'carousel';
   const isCarousel = homeStyle !== 'classic';
   const heroMode = localStorage.getItem('musica_hero_mode') || 'recent';
-  const forYou = [...tracks].sort((a, b) => ((b.playCount || 0) + (b.favorite ? 3 : 0)) - ((a.playCount || 0) + (a.favorite ? 3 : 0)) || (b.added || 0) - (a.added || 0)).slice(0, 8);
-  const recentPlayed = [...tracks].filter((t) => t.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed).slice(0, 10);
+  const topK = (arr, k, scoreFn) => {
+    if (arr.length <= k) return [...arr].sort((a, b) => scoreFn(b) - scoreFn(a));
+    const res = [];
+    for (let i = 0; i < arr.length; i++) {
+      const item = arr[i];
+      const sc = scoreFn(item);
+      if (res.length === k && sc <= res[k - 1].sc) continue;
+      let pos = res.length;
+      while (pos > 0 && sc > res[pos - 1].sc) pos--;
+      res.splice(pos, 0, { item, sc });
+      if (res.length > k) res.pop();
+    }
+    return res.map((x) => x.item);
+  };
+  const forYou = topK(tracks, 8, (t) => ((t.playCount || 0) + (t.favorite ? 3 : 0)) * 1e13 + (t.added || 0));
+  const recentPlayed = topK(tracks.filter((t) => t.lastPlayed), 10, (t) => t.lastPlayed);
   const recentList = recentPlayed.length ? recentPlayed : tracks.slice(0, 10);
   const newest = tracks.slice(0, 10);
-  const favList = tracks.filter((t) => t.favorite);
-  const topList = [...tracks].sort((a, b) => (b.playCount || 0) - (a.playCount || 0)).slice(0, 10);
-  const forgotList = [...tracks].sort((a, b) => (a.lastPlayed || 0) - (b.lastPlayed || 0)).slice(0, 10);
+  const favList = [];
+  for (let i = 0; i < tracks.length && favList.length < 10; i++) {
+    if (tracks[i].favorite) favList.push(tracks[i]);
+  }
+  const topList = topK(tracks, 10, (t) => t.playCount || 0);
+  const forgotList = topK(tracks, 10, (t) => -(t.lastPlayed || 0));
 
   const modeDefs = [
     { key: 'recent', label: 'Недавнее', list: recentList },
@@ -831,7 +908,7 @@ function renderHome() {
                   <div class="hs-artist">${esc(t.artist || 'Неизвестный исполнитель')}</div>
                 </div>
                 <span class="hs-play" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.8 4.8v14.4a1 1 0 0 0 1.53.85l11.4-7.2a1 1 0 0 0 0-1.7l-11.4-7.2A1 1 0 0 0 6.8 4.8z"/></svg>
                 </span>
               </div>
             </button>`;
@@ -1034,13 +1111,49 @@ function renderGenres() {
   $('genreGrid').innerHTML = smartListHtml + catsHtml + artistsHtml;
 }
 
+function closeSearchSub() {
+  disconnectProgObserver();
+  activeGenre = '';
+  const s = $('searchSub');
+  if (s) {
+    s.classList.remove('lib-push-in', 'is-dragging', 'is-settling');
+    s.style.removeProperty('--sub-drag-x');
+    s.style.removeProperty('--sub-drag-opacity');
+    s.style.transform = '';
+    s.style.transition = '';
+    s.style.display = 'none';
+  }
+  const m = $('searchMain');
+  if (m) m.style.display = 'block';
+  renderSearch();
+}
+
 function renderSearch() {
   const q = ($('searchInput').value || '').trim().toLowerCase();
   $('searchClear').classList.toggle('show', q.length > 0);
-  const showResults = q.length > 0 || !!activeGenre;
-  $('genreGrid').style.display = showResults ? 'none' : 'block';
-  $('searchResults').style.display = showResults ? 'flex' : 'none';
-  $('searchGenreHeader').style.display = activeGenre && !q ? 'flex' : 'none';
+  const genreKey = activeGenre || '';
+  const inSub = !!genreKey && !q;
+  const searchMain = $('searchMain');
+  const searchSub = $('searchSub');
+  const wasSubClosed = searchSub && searchSub.style.display === 'none';
+
+  if (searchMain) searchMain.style.display = inSub ? 'none' : 'block';
+  if (searchSub) {
+    searchSub.style.display = inSub ? 'block' : 'none';
+    if (!inSub) {
+      searchSub.classList.remove('lib-push-in');
+      searchSub.style.transform = '';
+      searchSub.style.transition = '';
+    } else if (wasSubClosed) {
+      searchSub.classList.remove('lib-push-in');
+      void searchSub.offsetWidth;
+      searchSub.classList.add('lib-push-in');
+    }
+  }
+
+  $('genreGrid').style.display = q.length > 0 ? 'none' : 'block';
+  $('searchResults').style.display = q.length > 0 ? 'flex' : 'none';
+
   const smartTitles = {
     'smart:played': 'Недавно слушали',
     'smart:fav': 'Любимые',
@@ -1050,30 +1163,48 @@ function renderSearch() {
     'smart:nocover': 'Без обложки',
     'smart:nolyrics': 'Без текста'
   };
-  const label = activeGenre.startsWith('cat:')
-    ? activeGenre.slice(4)
-    : (activeGenre.startsWith('artist:') ? activeGenre.slice(7) : (smartTitles[activeGenre] || activeGenre));
-  if (activeGenre) $('searchGenreTitle').textContent = label;
-  if (!showResults) return;
-  let filtered;
-  if (activeGenre && !q) {
-    if (activeGenre === 'smart:played') filtered = [...tracks].filter((t) => t.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
-    else if (activeGenre === 'smart:fav') filtered = tracks.filter((t) => t.favorite);
-    else if (activeGenre === 'smart:recent') filtered = [...tracks].sort((a, b) => (b.added || 0) - (a.added || 0));
-    else if (activeGenre === 'smart:top') filtered = tracks.filter((t) => (t.playCount || 0) > 0).sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
-    else if (activeGenre === 'smart:forgotten') filtered = [...tracks].sort((a, b) => (a.lastPlayed || 0) - (b.lastPlayed || 0));
-    else if (activeGenre === 'smart:nocover') filtered = tracks.filter((t) => !t.cover);
-    else if (activeGenre === 'smart:nolyrics') filtered = tracks.filter((t) => !t.lyrics || !t.lyrics.trim());
-    else if (activeGenre.startsWith('cat:')) filtered = tracks.filter((t) => (t.category || '').trim().toLowerCase() === activeGenre.slice(4).toLowerCase());
-    else if (activeGenre.startsWith('artist:')) filtered = tracks.filter((t) => (t.artist || '').trim() === activeGenre.slice(7));
-    else filtered = tracks.filter((t) => (t.genre || '').toLowerCase() === activeGenre.toLowerCase());
-  } else {
-    filtered = tracks.filter((t) => `${t.title || ''} ${t.artist || ''} ${t.album || ''} ${t.genre || ''} ${t.category || ''} ${t.notes || ''}`.toLowerCase().includes(q));
-  }
-  $('searchResults').innerHTML = filtered.length
-    ? filtered.map(trackRowHtml).join('')
-    : libEmptyHtml(activeGenre && !q ? 'music' : 'search', activeGenre && !q ? `В подборке «${esc(label)}» пока нет треков.` : 'Ничего не найдено.');
+  const label = genreKey.startsWith('cat:')
+    ? genreKey.slice(4)
+    : (genreKey.startsWith('artist:') ? genreKey.slice(7) : (smartTitles[genreKey] || genreKey));
 
+  if (inSub) {
+    $('searchSubTitle').textContent = label;
+    let filtered;
+    if (genreKey === 'smart:played') filtered = [...tracks].filter((t) => t.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
+    else if (genreKey === 'smart:fav') filtered = tracks.filter((t) => t.favorite);
+    else if (genreKey === 'smart:recent') filtered = [...tracks].sort((a, b) => (b.added || 0) - (a.added || 0));
+    else if (genreKey === 'smart:top') filtered = tracks.filter((t) => (t.playCount || 0) > 0).sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+    else if (genreKey === 'smart:forgotten') filtered = [...tracks].sort((a, b) => (a.lastPlayed || 0) - (b.lastPlayed || 0));
+    else if (genreKey === 'smart:nocover') filtered = tracks.filter((t) => !t.cover);
+    else if (genreKey === 'smart:nolyrics') filtered = tracks.filter((t) => !t.lyrics || !t.lyrics.trim());
+    else if (genreKey.startsWith('cat:')) filtered = tracks.filter((t) => (t.category || '').trim().toLowerCase() === genreKey.slice(4).toLowerCase());
+    else if (genreKey.startsWith('artist:')) filtered = tracks.filter((t) => (t.artist || '').trim() === genreKey.slice(7));
+    else filtered = tracks.filter((t) => (t.genre || '').toLowerCase() === genreKey.toLowerCase());
+
+    const subEl = $('searchSubBody');
+    if (filtered.length) {
+      mountTrackListProgressive(subEl, filtered);
+    } else {
+      disconnectProgObserver();
+      subEl.innerHTML = libEmptyHtml('music', `В подборке «${esc(label)}» пока нет треков.`);
+    }
+    return;
+  }
+
+  if (!q) return;
+  const filtered = [];
+  for (let i = 0; i < tracks.length; i++) {
+    const t = tracks[i];
+    const key = t._searchKey || (t._searchKey = _buildSearchKey(t));
+    if (key.includes(q)) filtered.push(t);
+  }
+  const resEl = $('searchResults');
+  if (filtered.length) {
+    mountTrackListProgressive(resEl, filtered);
+  } else {
+    disconnectProgObserver();
+    resEl.innerHTML = libEmptyHtml('search', 'Ничего не найдено.');
+  }
 }
 
 function sortBarHtml(count) {
@@ -1300,7 +1431,12 @@ function openLibSub(type) {
     if (libTrackFilter === 'fav') _src = _src.filter((t) => t.favorite);
     else if (libTrackFilter === 'cover') _src = _src.filter((t) => t.cover || t.coverThumb);
     const list = sortTracksList(_src);
-    body.innerHTML = list.length ? `<div class="track-list">${list.map((t) => trackRowHtml(t, { showSize: type === 'downloaded' })).join('')}</div>` : libEmptyHtml('music', 'Медиатека пуста.<br>Нажмите «+», чтобы добавить трек.');
+    if (!list.length) {
+      body.innerHTML = libEmptyHtml('music', 'Медиатека пуста.<br>Нажмите «+», чтобы добавить трек.');
+    } else {
+      body.innerHTML = '<div class="track-list" id="libSubTrackList"></div>';
+      mountTrackListProgressive($('libSubTrackList'), list, { showSize: type === 'downloaded' });
+    }
     bindSortSelect();
     return;
   }
@@ -1317,7 +1453,8 @@ function openLibSub(type) {
       <div class="group-row"><span>Треков на устройстве</span><span class="val">${tracks.length}</span></div>
       <div class="group-row"><span>Размер аудио</span><span class="val">${fmtBytes(totalStorageBytes())}</span></div>
       <div class="group-row"><span>Статус сети</span><span class="val">${navigator.onLine ? 'Онлайн' : 'Офлайн'}</span></div>
-    </div>${list.length ? `<div class="track-list">${list.map((t) => trackRowHtml(t, { showSize: type === 'downloaded' })).join('')}</div>` : libEmptyHtml('download', 'Нет сохранённых треков.')}`;
+    </div>${list.length ? '<div class="track-list" id="libSubTrackList"></div>' : libEmptyHtml('download', 'Нет сохранённых треков.')}`;
+    if (list.length) mountTrackListProgressive($('libSubTrackList'), list, { showSize: type === 'downloaded' });
     bindSortSelect();
     return;
   }
@@ -1327,7 +1464,8 @@ function openLibSub(type) {
     let _favSrc = tracks.filter((t) => t.favorite);
     if (libFavFilter === 'cover') _favSrc = _favSrc.filter((t) => t.cover || t.coverThumb);
     const favs = sortTracksList(_favSrc);
-    body.innerHTML = favs.length ? `<div class="track-list" id="libSubList">${favs.map(trackRowHtml).join('')}</div>` : libEmptyHtml('heart', 'Отметьте треки сердечком — они появятся здесь.');
+    body.innerHTML = favs.length ? '<div class="track-list" id="libSubList"></div>' : libEmptyHtml('heart', 'Отметьте треки сердечком — они появятся здесь.');
+    if (favs.length) mountTrackListProgressive($('libSubList'), favs);
     bindSortSelect();
     return;
   }
@@ -1353,8 +1491,9 @@ function openLibSub(type) {
     syncLibSubToolbar(type);
     const list = sortTracksList(tracks.filter((t) => (t.category || '').trim().toLowerCase() === name.toLowerCase()));
     body.innerHTML = list.length
-      ? `<div class="track-list">${list.map(trackRowHtml).join('')}</div>`
+      ? '<div class="track-list" id="libSubList"></div>'
       : libEmptyHtml('tag', `В категории «${esc(name)}» пока нет треков.<br>Назначьте категорию в редактировании трека.`);
+    if (list.length) mountTrackListProgressive($('libSubList'), list);
     bindSortSelect();
     return;
   }
@@ -1440,9 +1579,12 @@ function openLibSub(type) {
     const plTracks = (p.trackIds || []).map((id) => getTrack(id)).filter(Boolean);
     const cov = (plTracks.find((t) => t.cover) || {}).cover || null;
     body.innerHTML = plTracks.length
-      ? `${buildHero(p.name, `${pluralTracks(plTracks.length)}`, cov, false)}<div class="track-list">${plTracks.map((t) => trackRowHtml(t, { playlistId: p.id })).join('')}</div>`
+      ? `${buildHero(p.name, `${pluralTracks(plTracks.length)}`, cov, false)}<div class="track-list" id="libSubList"></div>`
       : libEmptyHtml('playlist', 'В плейлисте пока пусто.');
-    if (plTracks.length) bindHero(plTracks, cov);
+    if (plTracks.length) {
+      mountTrackListProgressive($('libSubList'), plTracks, { playlistId: p.id });
+      bindHero(plTracks, cov);
+    }
     return;
   }
   if (type === 'albums') {
@@ -1469,7 +1611,8 @@ function openLibSub(type) {
     titleEl.textContent = name;
     const list = tracks.filter((t) => (t.album || '').trim() === name);
     const cov = (list.find((t) => t.cover) || {}).cover || null;
-    body.innerHTML = `${buildHero(name, pluralTracks(list.length), cov, false)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>`;
+    body.innerHTML = `${buildHero(name, pluralTracks(list.length), cov, false)}<div class="track-list" id="libSubList"></div>`;
+    mountTrackListProgressive($('libSubList'), list);
     bindHero(list, cov);
     return;
   }
@@ -1478,10 +1621,11 @@ function openLibSub(type) {
     titleEl.textContent = 'Авторы';
     const map = {};
     tracks.forEach((t) => { const a = (t.artist || 'Неизвестный исполнитель').trim(); (map[a] ||= []).push(t); });
-    const keys = Object.keys(map).sort((a, b) => libArtistSort === 'count' ? map[b].length - map[a].length : a.localeCompare(b, 'ru'));
+    const keys = Object.keys(map).sort((a, b) => libArtistSort === 'count' ? map[b].length - map[a].length : _cmpRu(a, b));
     body.innerHTML = keys.length
       ? `<div class="grid-3">${keys.map((k) => {
-          const cov = (map[k].find((t) => t.cover) || {}).cover || null;
+          const _covObj = map[k].find((t) => t.coverThumb || t.cover);
+          const cov = _covObj ? (_covObj.coverThumb || _covObj.cover) : null;
           const mono = esc((k.trim()[0] || '?').toUpperCase());
           return `<button class="g-card center" data-open-artist="${esc(k)}">
             <div class="g-art round">${cov ? `<img src="${cov}" alt="" decoding="async" loading="lazy">` : `<span class="mono">${mono}</span>`}</div>
@@ -1498,7 +1642,8 @@ function openLibSub(type) {
     titleEl.textContent = name;
     const list = tracks.filter((t) => (t.artist || 'Неизвестный исполнитель').trim() === name);
     const cov = (list.find((t) => t.cover) || {}).cover || null;
-    body.innerHTML = `${buildHero(name, pluralTracks(list.length), cov, true)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>`;
+    body.innerHTML = `${buildHero(name, pluralTracks(list.length), cov, true)}<div class="track-list" id="libSubList"></div>`;
+    mountTrackListProgressive($('libSubList'), list);
     bindHero(list, cov);
   }
 }
@@ -1511,7 +1656,7 @@ function pluralTracks(n) {
   if (k === 1) return `${n} трек`;
   return `${n} треков`;
 }
-function closeLibSub() { libView = null; const s = $('libSub'); s.classList.remove('lib-push-in'); s.style.transform = ''; s.style.transition = ''; s.style.display = 'none'; $('libMain').style.display = 'block'; updateLibZeroCounts(); }
+function closeLibSub() { disconnectProgObserver(); libView = null; const s = $('libSub'); s.classList.remove('lib-push-in', 'is-dragging', 'is-settling'); s.style.removeProperty('--sub-drag-x'); s.style.removeProperty('--sub-drag-opacity'); s.style.transform = ''; s.style.transition = ''; s.style.display = 'none'; $('libMain').style.display = 'block'; updateLibZeroCounts(); }
 const colorCache = new Map();
 function getCoverTint(coverData, cb) {
   if (!coverData) { cb(null); return; }
@@ -1628,9 +1773,8 @@ function switchTab(tab) {
     if (nextTab === 'library' && libView) {
       closeLibSub();
     } else if (nextTab === 'search' && (activeGenre || ($('searchInput') && $('searchInput').value.trim()))) {
-      activeGenre = '';
       if ($('searchInput')) $('searchInput').value = '';
-      renderSearch();
+      closeSearchSub();
     }
     if (_appEl) _appEl.scrollTo({ top: 0, behavior: 'smooth' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2408,7 +2552,7 @@ async function backfillCoverThumbs() {
           t.coverThumb = thumb;
           try { await idbPut(STORE_TRACKS, t); } catch (_) {}
         }
-        await new Promise((r) => setTimeout(r, 30));
+        await new Promise((r) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(r, { timeout: 250 }) : setTimeout(r, 80)));
       }
     }
   } finally {
@@ -2465,7 +2609,6 @@ async function importFiles(fileList) {
         try {
           rawBuffer = await comp.arrayBuffer();
           finalSize = rawBuffer.byteLength;
-          mime = 'audio/mpeg';
         } catch (e) {}
       }
     }
@@ -2711,12 +2854,18 @@ async function importBackup(file) {
     const idMap = new Map();
 
     if (Array.isArray(data.tracks)) {
+      const _byTitle = new Map();
+      for (const _et of tracks) {
+        if (!_et.title) continue;
+        let bucket = _byTitle.get(_et.title);
+        if (!bucket) { bucket = []; _byTitle.set(_et.title, bucket); }
+        bucket.push(_et);
+      }
       for (let i = 0; i < data.tracks.length; i++) {
         const bt = data.tracks[i];
-        showCompressBanner(`Восстановление: ${i + 1} / ${data.tracks.length}…`);
-        const match = tracks.find((t) =>
-          (bt.title && t.title === bt.title && ((bt.artist && t.artist === bt.artist) || t.size === bt.size || !bt.size))
-        );
+        if (i % 10 === 0 || i === data.tracks.length - 1) showCompressBanner(`Восстановление: ${i + 1} / ${data.tracks.length}…`);
+        const _cand = bt.title ? (_byTitle.get(bt.title) || []) : [];
+        const match = _cand.find((t) => (bt.artist && t.artist === bt.artist) || t.size === bt.size || !bt.size);
         const restoredBuffer = bt.audioBase64 ? base64ToArrayBuffer(bt.audioBase64) : null;
 
         if (match) {
@@ -3071,9 +3220,16 @@ async function fetchDeezer(query) {
   return mapDeezerResults(data);
 }
 
+let _searchDebounceTimer = 0;
 $('searchInput').oninput = () => {
-  if ($('searchInput').value.trim()) activeGenre = '';
-  renderSearch();
+  const val = $('searchInput').value.trim();
+  if ($('searchClear')) $('searchClear').classList.toggle('show', val.length > 0);
+  if (val) activeGenre = '';
+  if (_searchDebounceTimer) clearTimeout(_searchDebounceTimer);
+  _searchDebounceTimer = setTimeout(() => {
+    _searchDebounceTimer = 0;
+    renderSearch();
+  }, val.length === 0 ? 0 : 90);
 };
 $('searchClear').onclick = () => {
   $('searchInput').value = '';
@@ -3081,7 +3237,7 @@ $('searchClear').onclick = () => {
   renderSearch();
 };
 
-$('clearGenreBtn').onclick = () => { activeGenre = ''; renderSearch(); };
+$('searchBack').onclick = closeSearchSub;
 
 /* Player controls */
 let miniSwipeSuppressClick = false;
@@ -3160,6 +3316,7 @@ $('seekRange').oninput = () => {
   document.addEventListener('touchstart', (e) => {
     const row = e.target.closest('.track-row');
     if (!row || e.target.closest('.track-more, button')) { rowEl = null; return; }
+    if (e.touches[0].clientX <= 44 && row.closest('#libSub, #searchSub')) { rowEl = null; return; }
     rowEl = row;
     rStartX = e.touches[0].clientX;
     rStartY = e.touches[0].clientY;
@@ -3359,32 +3516,123 @@ mPlayer.addEventListener('touchend', (e) => {
 }, { passive: true });
 mPlayer.addEventListener('touchcancel', resetMiniDrag, { passive: true });
 
-let lStartX = 0, lDragging = false;
-const _libSubEl = $('libSub');
-_libSubEl.addEventListener('touchstart', (e) => {
-  lStartX = e.touches[0].clientX;
-  lDragging = lStartX < 36;
-  if (lDragging) _libSubEl.style.transition = 'none';
-}, { passive: true });
-_libSubEl.addEventListener('touchmove', (e) => {
-  if (!lDragging) return;
-  const dx = Math.max(0, e.touches[0].clientX - lStartX);
-  _libSubEl.style.transform = `translate3d(${dx}px, 0, 0)`;
-}, { passive: true });
-function _finishLibDrag(endX) {
-  if (!lDragging) return;
-  lDragging = false;
-  const dx = Math.max(0, endX - lStartX);
-  _libSubEl.style.transition = 'transform 0.24s cubic-bezier(0.32, 0.72, 0, 1)';
-  if (dx > 85) {
-    _libSubEl.style.transform = 'translate3d(100%, 0, 0)';
-    setTimeout(closeLibSub, 200);
-  } else {
-    _libSubEl.style.transform = 'translate3d(0, 0, 0)';
-  }
+/* MUSICA v11.94: Smooth iOS-native swipe-back without trapping position:fixed toolbars */
+function attachSubSwipeBack(el, onClose) {
+  if (!el) return;
+  let tracking = false;
+  let axis = null; // 'x' | 'y' | null
+  let startX = 0, startY = 0, originX = 0;
+  let lastX = 0, lastTime = 0, velocityX = 0;
+  let settleTimer = 0;
+
+  const clearDragState = () => {
+    if (settleTimer) { clearTimeout(settleTimer); settleTimer = 0; }
+    el.classList.remove('is-dragging', 'is-settling');
+    el.style.removeProperty('--sub-drag-x');
+    el.style.removeProperty('--sub-drag-opacity');
+    el.style.transform = '';
+    el.style.transition = '';
+  };
+
+  el.addEventListener('touchstart', (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    if (el.style.display === 'none') return;
+    if (document.body.classList.contains('sheet-open')) return;
+    const pSheetEl = $('playerSheet');
+    if (pSheetEl && pSheetEl.classList.contains('open')) return;
+    const target = e.target;
+    if (target && target.closest && target.closest('button, select, input, textarea, .lib-native-menu-wrap')) return;
+    const t = e.touches[0];
+    if (t.clientX > 44) return;
+
+    clearDragState();
+    tracking = true;
+    axis = null;
+    startX = t.clientX;
+    startY = t.clientY;
+    originX = startX;
+    lastX = startX;
+    lastTime = performance.now();
+    velocityX = 0;
+  }, { passive: true });
+
+  el.addEventListener('touchmove', (e) => {
+    if (!tracking || !e.touches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const rawDx = t.clientX - startX;
+    const rawDy = t.clientY - startY;
+
+    if (!axis) {
+      if (Math.abs(rawDx) < 8 && Math.abs(rawDy) < 8) return;
+      if (rawDx > 0 && rawDx > Math.abs(rawDy) * 1.15) {
+        axis = 'x';
+        originX = t.clientX;
+        el.classList.remove('lib-push-in', 'is-settling');
+        el.classList.add('is-dragging');
+      } else {
+        axis = 'y';
+        tracking = false;
+        return;
+      }
+    }
+
+    if (axis !== 'x') return;
+    e.preventDefault();
+
+    const now = performance.now();
+    const dt = now - lastTime;
+    if (dt > 0) {
+      const instV = (t.clientX - lastX) / dt;
+      velocityX = velocityX * 0.4 + instV * 0.6;
+    }
+    lastX = t.clientX;
+    lastTime = now;
+
+    const w = Math.max(window.innerWidth || 390, 320);
+    const dx = Math.max(0, Math.min(w, t.clientX - originX));
+    const opacity = 1 - Math.min(0.24, (dx / w) * 0.24);
+    el.style.setProperty('--sub-drag-x', `${dx.toFixed(1)}px`);
+    el.style.setProperty('--sub-drag-opacity', opacity.toFixed(3));
+  }, { passive: false });
+
+  const finishDrag = (cancelled) => {
+    if (!tracking) return;
+    const wasDragging = axis === 'x';
+    const w = Math.max(window.innerWidth || 390, 320);
+    const dx = wasDragging ? Math.max(0, lastX - originX) : 0;
+    const v = velocityX;
+    tracking = false;
+    axis = null;
+
+    if (!wasDragging) return;
+
+    const shouldClose = !cancelled && (dx > Math.min(110, w * 0.28) || (dx > 45 && v > 0.35));
+    el.classList.remove('is-dragging');
+    void el.offsetWidth;
+    el.classList.add('is-settling');
+
+    if (shouldClose) {
+      el.style.setProperty('--sub-drag-x', `${w}px`);
+      el.style.setProperty('--sub-drag-opacity', '0');
+      settleTimer = setTimeout(() => {
+        clearDragState();
+        onClose();
+      }, 250);
+    } else {
+      el.style.setProperty('--sub-drag-x', '0px');
+      el.style.setProperty('--sub-drag-opacity', '1');
+      settleTimer = setTimeout(() => {
+        clearDragState();
+      }, 270);
+    }
+  };
+
+  el.addEventListener('touchend', () => finishDrag(false), { passive: true });
+  el.addEventListener('touchcancel', () => finishDrag(true), { passive: true });
 }
-_libSubEl.addEventListener('touchend', (e) => _finishLibDrag(e.changedTouches[0].clientX), { passive: true });
-_libSubEl.addEventListener('touchcancel', () => _finishLibDrag(0), { passive: true });
+
+attachSubSwipeBack($('libSub'), closeLibSub);
+attachSubSwipeBack($('searchSub'), closeSearchSub);
 
 /* Audio events */
 audio.onplay = () => {
@@ -3637,26 +3885,19 @@ $('menuCompressBtn').onclick = async () => {
   closeAllModals();
   const oldSize = getTrackByteSize(t);
   const srcBlob = await trackToFreshBlob(t);
-  if (!srcBlob) {
-    toast('Не удалось прочитать исходный файл трека');
-    return;
-  }
+  if (!srcBlob) return;
   const comp = await compressAudioBlob(srcBlob, compressBitrate, t.title);
   if (!comp) return;
   if (comp.size >= oldSize * 0.95) {
     toast('Файл уже компактный — замена не требуется');
     return;
   }
-  const newBuf = await comp.arrayBuffer();
-  t.buffer = newBuf;
-  t.blob = null;
-  t.data = null;
+  t.blob = comp;
   t.type = 'audio/mpeg';
-  t.size = newBuf.byteLength;
-  audioBlobCache.delete(t.id);
+  t.size = comp.size;
   await idbPut(STORE_TRACKS, t);
   await reloadData();
-  toast(`Сжато: ${fmtBytes(oldSize)} → ${fmtBytes(newBuf.byteLength)}`);
+  toast(`Сжато: ${fmtBytes(oldSize)} → ${fmtBytes(comp.size)}`);
 };
 $('menuOfflineBtn').onclick = async () => {
   const t = getTrack(menuTrackId);
@@ -3964,8 +4205,7 @@ audio.addEventListener('play', restoreVolumeClean);
   const _ts = $('themeSelect'); if (_ts) _ts.addEventListener('change', (e) => applyTheme(e.target.value));
   applyAccent(localStorage.getItem('musica_accent') || '#fa243c');
   updateNetworkUI();
-  renderGenres();
-  try { await openDB(); await reloadData(); setTimeout(() => { backfillCoverThumbs(); }, 1800); }
+  try { await openDB(); await reloadData({ startup: true }); runWhenIdle(() => { backfillCoverThumbs(); }, 1500); }
   catch (e) { toast('Хранилище недоступно в этом режиме Safari'); }
 
   setTimeout(async () => {
@@ -4634,7 +4874,7 @@ audio.addEventListener('play', resumeEqIfNeeded);
   document.addEventListener('scroll', onScroll, { passive: true, capture: true });
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('click', (e) => {
-    if (e.target.closest('.tab-btn, #libBack, [data-open-pl], [data-open-cat]')) {
+    if (e.target.closest('.tab-btn, #libBack, #searchBack, [data-open-pl], [data-open-cat], [data-genre]')) {
       lastTarget = null;
       setTimeout(update, 60);
     }
@@ -4649,4 +4889,21 @@ audio.addEventListener('play', resumeEqIfNeeded);
   const sel = $('extraTabSelect');
   if (sel) sel.addEventListener('change', (e) => applyExtraTab(e.target.value));
   applyExtraTab(localStorage.getItem('musica_extra_tab') || 'none');
+})();
+
+/* MUSICA v11.97: Tap top status-bar / Dynamic Island zone to scroll smoothly to top */
+(function initTopStatusTapScroll() {
+  const anchor = document.querySelector('.top-status-anchor');
+  if (!anchor) return;
+  const scrollToTop = () => {
+    if (document.body.classList.contains('sheet-open')) return;
+    const pSheet = $('playerSheet');
+    if (pSheet && pSheet.classList.contains('open')) return;
+    const appEl = document.querySelector('main.app');
+    const curY = Math.max(appEl ? appEl.scrollTop : 0, window.scrollY || 0, document.documentElement.scrollTop || 0);
+    if (curY <= 2) return;
+    if (appEl) appEl.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  anchor.addEventListener('click', scrollToTop, { passive: true });
 })();
