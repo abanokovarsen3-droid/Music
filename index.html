@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f6f8" id="metaThemeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="metaStatusBar">
 <meta name="apple-mobile-web-app-title" content="Музыка">
@@ -61,7 +60,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
   } catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=12.6">
+<link rel="stylesheet" href="styles.css?v=12.7">
 
 </head>
 <body>
@@ -509,7 +508,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
   <div class="hig-section-title">О приложении</div>
   <div class="group-card hig-group">
-    <div class="group-row"><span>Версия</span><span class="val">12.6</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">12.7</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <button class="group-row" id="checkUpdateBtn">
@@ -885,7 +884,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
-<script src="app.js?v=12.6" defer></script>
+<script src="app.js?v=12.7" defer></script>
 
 </body>
 </html>
