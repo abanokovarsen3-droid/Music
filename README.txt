@@ -1,4 +1,4 @@
-MUSICA v11.93 Clean — iPhone Offline PWA Player
+MUSICA v12.5 Clean — iPhone Offline PWA Player
 
 Что исправлено и улучшено:
 - Единый чистый CSS без слоёв заплаток v10.12: убраны ~270 лишних !important, починен сломанный селектор :is(, убраны конфликтующие тени, свечения и :active-анимации.
@@ -205,3 +205,14 @@ MUSICA v11.93 Clean — iPhone Offline PWA Player
 --- v11.92 ---
 - В SHELL_FILES (sw.js) заранее добавлен "./lame.min.js" (безопасно: если файла ещё нет, install не падает).
 - CACHE_VERSION обновлён до musica-shell-v225.
+
+--- v11.94–v12.5 ---
+- Исправлен свайп назад в #libSub и #searchSub (по слоям, без поломки position: fixed тулбара) и конфликт со свайпом строк.
+- Ускорен старт (Stale-While-Revalidate в sw.js, параллельное чтение IndexedDB, requestIdleCallback).
+- Оптимизировано под 2000+ треков: O(1) trackById Map, _searchKey, topK на Главной, порционный рендер, Intl.Collator, один проход updateCounts().
+- Обновлён стиль меню «Текст» (#lyricsSheet).
+- Добавлена зона скролла наверх в статус-баре (.top-status-anchor).
+- Пересобрана светлая тема (чистое матовое стекло, палитра #f6f6f8 / #ffffff, разделители 0.5px, без кривых ::before-бликов).
+- Выровнена кнопка Play в карточке карусели на Главной.
+- Увеличены иконки в свёрнутом доке (25px), раскрытом таббаре (24px) и мини-плеере (20px / 18px) под пропорции Apple Music.
+- Обновлена отображаемая версия в «Настройках → О приложении» на 12.5.
