@@ -1,3 +1,7 @@
+MUSICA v13.1
+- Убрано отрицательное смещение _syncDock() (которое обрезало нижнюю часть бара о границу WebView при black-translucent).
+- В standalone-режиме задан минимальный безопасный отступ --dock-bottom: 2px — бар полностью целый и стоит максимально низко внутри окна WebView.
+
 MUSICA v13.0
 - Исправлено положение нижнего бара на рабочем столе iPhone при black-translucent: убраны конфликтующие жёсткие bottom:21px и position:static, добавлена точная автокалибровка --dock-bottom по разнице screen.height и window.innerHeight.
 

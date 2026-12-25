@@ -57,31 +57,13 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ m.setAttribute('content', tc); });
     var ms = document.getElementById('metaStatusBar');
     if (ms) ms.setAttribute('content', 'black-translucent');
-    var _syncDock = function(){
-      try {
-        var isSA = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-        if (!isSA || window.innerHeight < window.innerWidth) {
-          document.documentElement.style.removeProperty('--dock-bottom');
-          return;
-        }
-        var sh = window.screen ? Math.max(window.screen.height, window.screen.width) : 0;
-        var ih = window.innerHeight || 0;
-        var missing = (sh > ih) ? Math.min(sh - ih, 90) : 0;
-        var target = 21 - missing;
-        document.documentElement.style.setProperty('--dock-bottom', target + 'px');
-      } catch(e){}
-    };
-    _syncDock();
-    window.addEventListener('resize', _syncDock, { passive: true });
-    window.addEventListener('orientationchange', function(){ setTimeout(_syncDock, 120); }, { passive: true });
-    window.addEventListener('pageshow', _syncDock, { passive: true });
 
   } catch(e){}
 })();
 </script>
-<link rel="preload" href="styles.css?v=13.0" as="style">
-<link rel="preload" href="app.js?v=13.0" as="script">
-<link rel="stylesheet" href="styles.css?v=13.0">
+<link rel="preload" href="styles.css?v=13.1" as="style">
+<link rel="preload" href="app.js?v=13.1" as="script">
+<link rel="stylesheet" href="styles.css?v=13.1">
 
 </head>
 <body>
@@ -529,7 +511,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
   <div class="hig-section-title">О приложении</div>
   <div class="group-card hig-group">
-    <div class="group-row"><span>Версия</span><span class="val">13.0</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">13.1</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <button class="group-row" id="checkUpdateBtn">
@@ -905,7 +887,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
-<script src="app.js?v=13.0" defer></script>
+<script src="app.js?v=13.1" defer></script>
 
 </body>
 </html>
