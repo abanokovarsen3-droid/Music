@@ -149,8 +149,22 @@ function applyTheme(pref) {
     document.documentElement.classList.remove('theme-switching');
   }, 90);
   const topColor = resolved === 'dark' ? '#000000' : '#f6f6f8';
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', topColor));
-  const ms = $('metaStatusBar'); if (ms) ms.setAttribute('content', resolved === 'dark' ? 'black' : 'default');
+  document.documentElement.style.colorScheme = resolved;
+  document.documentElement.style.backgroundColor = topColor;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+  const metaTc = document.createElement('meta');
+  metaTc.setAttribute('name', 'theme-color');
+  metaTc.setAttribute('id', 'metaThemeColor');
+  metaTc.setAttribute('content', topColor);
+  document.head.appendChild(metaTc);
+  const ms = $('metaStatusBar');
+  if (ms) {
+    const newMs = document.createElement('meta');
+    newMs.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
+    newMs.setAttribute('id', 'metaStatusBar');
+    newMs.setAttribute('content', resolved === 'dark' ? 'black' : 'default');
+    ms.replaceWith(newMs);
+  }
   document.querySelectorAll('[data-theme-choice]').forEach((b) => b.classList.toggle('active', b.dataset.themeChoice === pref));
   const tSel = $('themeSelect'), tVal = $('themeSelectVal');
   if (tSel && tSel.value !== pref) tSel.value = pref;

@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f6f8" id="metaThemeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" id="metaStatusBar">
 <meta name="apple-mobile-web-app-title" content="Музыка">
@@ -45,16 +44,24 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
       document.documentElement.classList.add('no-cover-tint');
     }
     var tc = resolved === 'dark' ? '#000000' : '#f6f6f8';
-    document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ m.setAttribute('content', tc); });
+    document.documentElement.style.colorScheme = resolved;
+    document.documentElement.style.backgroundColor = tc;
+    var oldTc = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < oldTc.length; i++) oldTc[i].remove();
+    var mTc = document.createElement('meta');
+    mTc.setAttribute('name', 'theme-color');
+    mTc.setAttribute('id', 'metaThemeColor');
+    mTc.setAttribute('content', tc);
+    document.head.appendChild(mTc);
     var ms = document.getElementById('metaStatusBar');
     if (ms) ms.setAttribute('content', resolved === 'dark' ? 'black' : 'default');
 
   } catch(e){}
 })();
 </script>
-<link rel="preload" href="styles.css?v=13.3" as="style">
-<link rel="preload" href="app.js?v=13.3" as="script">
-<link rel="stylesheet" href="styles.css?v=13.3">
+<link rel="preload" href="styles.css?v=13.6" as="style">
+<link rel="preload" href="app.js?v=13.6" as="script">
+<link rel="stylesheet" href="styles.css?v=13.6">
 
 </head>
 <body>
@@ -502,7 +509,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
   <div class="hig-section-title">О приложении</div>
   <div class="group-card hig-group">
-    <div class="group-row"><span>Версия</span><span class="val">13.3</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">13.6</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <button class="group-row" id="checkUpdateBtn">
@@ -878,7 +885,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
-<script src="app.js?v=13.3" defer></script>
+<script src="app.js?v=13.6" defer></script>
 
 </body>
 </html>

@@ -1,3 +1,10 @@
+MUSICA v13.6
+- Полностью удалены все 10 splash-файлов (`splash-*.png`, ~1.06 МБ) и все ссылки на них в `index.html` и `sw.js`.
+
+MUSICA v13.4
+- Исправлено мгновенное обновление цвета статус-бара при переключении темы: убраны конфликтующие двойные <meta name="theme-color" media="...">, при смене темы и старте пересоздаётся <meta name="theme-color"> и обновляются color-scheme / backgroundColor / metaStatusBar.
+- Положение нижнего бара из v13.3 сохранено без изменений.
+
 MUSICA v13.3
 - Из MUSICA v12.5 перенесено точное положение нижнего бара и статус-бара (2 standalone-блока в styles.css, динамический metaStatusBar dark=black/light=default и двойные theme-color в index.html/app.js). Все остальные фиксы и оптимизации (плавный плейлист, светлая тема, минификация, preload) сохранены.
 
