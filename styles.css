@@ -1,9 +1,19 @@
-/* MUSICA v11.29.0 — Consolidated Stylesheet (extracted from index.html)
- * Base v9.2 rules live in @layer base; v11.x overrides stay unlayered so they
- * naturally win the cascade without fighting specificity.
- */
+/* ============================================================================
+   MUSICA v11.91 — Stylesheet Index (Table of Contents)
+   ============================================================================
+   L14    — Base Layer & Reset / Tokens
+   L115   — Views & Search Pill
+   L1250  — Library Toolbar & Capsules
+   L6614  — Fullscreen Player (v11.71–v11.74)
+   L6878  — Native <select> Reset (v11.75)
+   L7087  — Consolidated Final Layer (v11.87)
+   L7338  — Monochrome Library & Empty States (v11.88)
+   L7380  — Monochrome Search & Categories (v11.89)
+   L7392  — Unified Empty States & Menu Icons (v11.90)
+   ============================================================================ */
+
 @layer base {
-/* MUSICA v9.2: consolidated CSS (single block per selector, minimal !important, GPU blur only on floating panels) */
+
 *:focus { outline: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; touch-action: manipulation; -webkit-touch-callout: none; }
 svg { display: block; flex-shrink: 0; }
@@ -160,7 +170,6 @@ html[data-theme="dark"] .player-circle-btn { background: rgba(255, 255, 255, 0.1
 .player-icon-btn.active { color: var(--text); }
 .player-icon-btn svg { width: 22px; height: 22px; }
 .backdrop { position: fixed; inset: 0; z-index: 60; background: var(--backdrop); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-.backdrop.open { opacity: 1; pointer-events: auto; }
 .done-btn:active { transform: scale(0.92); opacity: 0.72; }
 .modal-head h3 { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .done-btn { position: static; transform: none; flex-shrink: 0; transition: transform 0.085s cubic-bezier(0.25, 0.9, 0.3, 1), opacity 0.085s ease; background: var(--surface); color: var(--accent); font-size: 15px; font-weight: 600; line-height: 1; padding: 8px 15px; border-radius: 999px; border: 0.5px solid var(--glass-edge); box-shadow: var(--shadow-card); }
@@ -321,7 +330,6 @@ body.dock-collapsed .mini-prev, body.dock-collapsed .mini-next { width: 0; opaci
   .mini-player { bottom: calc(var(--dock-bottom) + 58px); width: min(calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 40px), 460px); height: 48px; }
   body.dock-collapsed .mini-player.visible { bottom: var(--dock-bottom); width: min(calc(100% - 210px), 340px); }
   .dock-mini-orbs { width: min(calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 40px), 460px); bottom: var(--dock-bottom); height: 48px; }
-  .dock-orb-btn { width: 48px; height: 48px; }
 .player-sheet { max-width: 100%; padding: calc(10px + env(safe-area-inset-top))
       max(68px, calc(env(safe-area-inset-right) + 24px))
       calc(18px + env(safe-area-inset-bottom))
@@ -337,7 +345,6 @@ body.dock-collapsed .mini-prev, body.dock-collapsed .mini-next { width: 0; opaci
   .player-sheet .controls-row { padding: 0 0 22px; }
   .player-sheet .ctrl-btn.play-main { width: 64px; height: 64px; }
   .player-sheet .ctrl-btn.play-main svg { width: 42px; height: 42px; }
-  .player-sheet .ctrl-btn.skip svg { width: 34px; height: 34px; }
   .player-sheet .player-footer-row { padding: 0; justify-content: space-between; }
 }
 @keyframes iosPushIn { from { opacity: 0; transform: translate3d(26px, 0, 0); }
@@ -357,7 +364,6 @@ body.dock-collapsed .mini-prev, body.dock-collapsed .mini-next { width: 0; opaci
   :root, html[data-theme="light"], html[data-theme="dark"] { --dock-bottom: 21px; }
   .nav-dock, .dock-mini-orbs { bottom: 21px; }
   .tabbar { bottom: 0; }
-  .mini-player { bottom: 91px; }
   body.dock-collapsed .mini-player.visible { bottom: 21px; }
 }
 .backup-reminder { margin-top: 22px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
@@ -368,7 +374,7 @@ body.dock-collapsed .mini-prev, body.dock-collapsed .mini-next { width: 0; opaci
 .backup-reminder-actions button:active { transform: scale(0.96); opacity: 0.85; }
 .backup-btn-save { background: var(--accent); color: #fff; }
 .backup-btn-later { background: var(--surface-2); color: var(--text); }
-main, .view, .lib-sub { overflow-x: clip; touch-action: pan-y; }
+main, .view, .lib-sub { touch-action: pan-y; }
 .modal-sheet, .modal-body, .player-sheet, .lib-sub { overscroll-behavior: contain; }
 .ios-range, .segmented, .tabbar { touch-action: none; }
 .time-row, .group-row .val, .t-meta, .mini-artist, #eqSummary, #backupLastVal { font-variant-numeric: tabular-nums; }
@@ -637,17 +643,15 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); f
 .circle-btn svg { width: 20px; height: 20px; transition: transform 0.28s cubic-bezier(0.25, 0.9, 0.3, 1); }
 
 .modal-sheet { overscroll-behavior-y: contain; border-top: 0.5px solid var(--line); position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 92dvh; overflow-y: auto; z-index: 70; background: var(--bg-grouped); border-radius: 32px 32px 0 0; padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.25, 0.9, 0.3, 1); overscroll-behavior: contain; height: 60dvh; -webkit-overflow-scrolling: touch; }
-/* removed conflicting height jump in v10.12 */
-/* Floating chrome light blur */
+
 .tabbar, .mini-player { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 body:not(.dock-collapsed) .dock-orb-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* Clean translucent glass without GPU blur on sheets & static buttons */
+
 body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 /* ============================================================================
    MUSICA v10.12 — Apple Music Player, Delicate Liquid Glass, Unified Sheets & HIG Settings
    ============================================================================ */
 
-/* 1. Full-bleed Apple Music-style player (IMG_2240) with seamless ambient fade & no-cover gradient */
 .player-sheet {
   padding: 0 24px calc(24px + env(safe-area-inset-bottom, 0px));
   display: flex;
@@ -829,7 +833,6 @@ body.dock-collapsed .dock-orb-btn { -webkit-backdrop-filter: blur(18px); backdro
 .player-sheet .player-icon-btn.active { color: #ffffff; }
 .player-sheet .player-icon-btn:active { transform: scale(0.90); }
 
-/* 2. Remove harsh white flash/glow on tap across track rows & cards (Video 2) */
 .track-row, .lib-row, .group-row, .sq-card, .hero-card, .search-card, .lib-card {
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
   -webkit-tap-highlight-color: transparent;
@@ -846,7 +849,6 @@ html[data-theme="light"] .group-row:active {
 }
 .track-info:active { opacity: 1; }
 
-/* 3. Remove harsh glare/rim highlight from Search pill (IMG_2284) */
 .search-box,
 .search-bar,
 .search-wrap,
@@ -863,7 +865,6 @@ html[data-theme="light"] .search-bar {
   background: rgba(118, 118, 128, 0.12);
 }
 
-/* Fix IMG_2276 header X / Back overlap when sheet opens over sub-page */
 body.sheet-open .topbar,
 body.sheet-open .lib-sub-head {
   pointer-events: none;
@@ -877,7 +878,6 @@ body.sheet-open .lib-sub-head {
   margin-left: 52px;
 }
 
-/* 5. Delicate, softened Liquid Glass across floating chrome */
 html[data-theme="dark"] .tabbar,
 html[data-theme="dark"] .mini-player,
 html[data-theme="dark"] .dock-orb-btn,
@@ -893,7 +893,6 @@ html[data-theme="light"] .circle-btn {
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.55), 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
-/* 7. Apple HIG Inset Grouped Settings */
 .hig-section-title {
   margin: 22px 14px 7px;
   font-size: 12px;
@@ -908,9 +907,7 @@ html[data-theme="light"] .circle-btn {
   border: none;
   box-shadow: none;
 }
-.hig-seg-wrap { padding: 10px 12px; }
 .hig-row-sep { border-top: 0.5px solid var(--line); }
-.hig-row-label { font-size: 15px; color: var(--text); margin-right: auto; }
 .hig-group .group-row {
   min-height: 50px;
   padding: 10px 14px;
@@ -943,7 +940,6 @@ html[data-theme="light"] .circle-btn {
    AUTHORITATIVE SHEET & iOS SETTINGS SYSTEM (v112 — zero conflicts)
    ============================================================================ */
 
-/* Backdrop: NO blur, sharp content visible above compact sheet */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -955,10 +951,8 @@ html[data-theme="light"] .circle-btn {
   pointer-events: none;
   transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.36s ease;
 }
-.backdrop.open { opacity: 1; pointer-events: auto; }
 body.sheet-expanded .backdrop.open { background: rgba(0, 0, 0, 0.50); }
 
-/* Closed sheets: ZERO shadow, ZERO blur, completely hidden (no smear behind tab bar) */
 .modal-sheet {
   position: fixed;
   left: 0;
@@ -990,7 +984,6 @@ body.sheet-expanded .backdrop.open { background: rgba(0, 0, 0, 0.50); }
     visibility 0s linear 0.46s;
 }
 
-/* Open compact sheet: Calculator-style frosted glass */
 .modal-sheet.open {
   opacity: 1;
   visibility: visible;
@@ -1016,7 +1009,6 @@ html[data-theme="light"] .modal-sheet.open {
   border-top: 0.5px solid rgba(0, 0, 0, 0.08);
 }
 
-/* Open expanded sheet: solid opaque, zero blur */
 .modal-sheet.open.expanded {
   transform: translate3d(0, 0, 0);
   border-radius: 26px 26px 0 0;
@@ -1033,7 +1025,6 @@ html[data-theme="light"] .modal-sheet.open.expanded {
   border-top: 0.5px solid rgba(0, 0, 0, 0.06);
 }
 
-/* Closed fullscreen player: zero shadow leak */
 .player-sheet:not(.open) {
   box-shadow: none;
   visibility: hidden;
@@ -1041,7 +1032,6 @@ html[data-theme="light"] .modal-sheet.open.expanded {
 }
 .player-sheet.open { visibility: visible; pointer-events: auto; }
 
-/* Settings groups: IDENTICAL crisp separation in BOTH compact & expanded, Dark AND Light */
 .hig-section-title {
   margin: 20px 16px 7px;
   font-size: 13px;
@@ -1133,17 +1123,13 @@ html[data-theme="light"] .hig-badge {
 html[data-theme="dark"] .hig-footer-note { color: rgba(235, 235, 245, 0.45); }
 html[data-theme="light"] .hig-footer-note { color: rgba(60, 60, 67, 0.52); }
 
-/* Segmented control: pure flat z-index stacking (NO backdrop-filter/3D bug!) */
-/* Color swatch active ring */
 .swatch { width: 28px; height: 28px; border-radius: 50%; border: none; }
 html[data-theme="dark"] .swatch.active { box-shadow: 0 0 0 2.5px #1c1c1e, 0 0 0 4.5px var(--accent); }
 html[data-theme="light"] .swatch.active { box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px var(--accent); }
 
-/* Clean iOS switch */
 .switch-slider { background: rgba(120, 120, 128, 0.36); }
 input:checked + .switch-slider { background: #30d158; }
 
-/* Clean floating tabbar without bottom smudge */
 .bottom-fade { display: none; }
 html[data-theme="light"] .tabbar {
   background: rgba(255, 255, 255, 0.80);
@@ -1181,7 +1167,6 @@ html[data-theme="dark"] .tabbar {
   --sep-light: rgba(0, 0, 0, 0.08);
 }
 
-/* Primary accent contrast */
 .primary-btn,
 .welcome-card button,
 .backup-btn-save,
@@ -1189,9 +1174,6 @@ html[data-theme="dark"] .tabbar {
   color: var(--accent-contrast);
 }
 
-/* ----------------------------------------------------------------------------
-   1. CONTENT CARDS & CONCENTRIC PRESS HIGHLIGHT (fixes Loser square highlight)
-   ---------------------------------------------------------------------------- */
 .home-card,
 .track-group,
 .ios-grouped-list,
@@ -1217,7 +1199,7 @@ html[data-theme="light"] .ios-grouped-list .track-row {
 .ios-grouped-list .track-row:last-child {
   border-bottom: 0;
 }
-/* List rows NEVER scale — soft concentric bg highlight only */
+
 .track-row,
 .lib-card,
 .group-row,
@@ -1244,7 +1226,7 @@ html[data-theme="light"] .group-row:active,
 html[data-theme="light"] .ios-list-row:active {
   background-color: rgba(0, 0, 0, 0.045);
 }
-/* Match inner highlight corners to rounded outer container */
+
 .home-card .track-row:first-child,
 .track-group .track-row:first-child { border-top-left-radius: 18px; border-top-right-radius: 18px; }
 .home-card .track-row:last-child,
@@ -1256,9 +1238,6 @@ html[data-theme="light"] .ios-list-row:active {
 }
 .track-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* ----------------------------------------------------------------------------
-   2. LIQUID GLASS BUTTONS & TOOLBARS (Apple HIG 44x44 circles + 999px pills)
-   ---------------------------------------------------------------------------- */
 .ios-nav-toolbar {
   display: flex;
   align-items: center;
@@ -1324,7 +1303,6 @@ html[data-theme="light"] .back-btn {
   color: #000000;
 }
 
-/* Unified Liquid Glass Floating Dock & Mini-Player */
 html[data-theme="dark"] .tabbar,
 html[data-theme="dark"] .mini-player,
 html[data-theme="dark"] .dock-orb-btn {
@@ -1359,7 +1337,6 @@ body.dock-collapsed .mini-player.visible {
 .mini-artist { font-size: 11.7px; line-height: 1.18; margin-top: 1px; }
 .mini-progress-track { left: 22px; right: 22px; height: 2px; bottom: 0; }
 
-/* Unified press feedback */
 .circle-btn:active,
 .player-circle-btn:active,
 .player-icon-btn:active,
@@ -1378,9 +1355,6 @@ body.dock-collapsed .mini-player.visible {
   opacity: 0.88;
 }
 
-/* ----------------------------------------------------------------------------
-   3. FULLSCREEN PLAYER (Apple Music clean layout + 5 balanced footer icons)
-   ---------------------------------------------------------------------------- */
 .player-sheet {
   background: #0d0d10;
   transition: transform 0.34s var(--ease-ios), opacity 0.22s ease;
@@ -1437,9 +1411,6 @@ html[data-theme="light"] .player-icon-btn { color: rgba(0, 0, 0, 0.56); }
   line-height: 1;
 }
 
-/* ----------------------------------------------------------------------------
-   4. MODAL SHEETS — HIG Liquid Glass Floating Compact + Opaque Full Sheets
-   ---------------------------------------------------------------------------- */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -1492,7 +1463,6 @@ body.sheet-open .lib-sub-head { pointer-events: none; }
     visibility 0s linear 0s;
 }
 
-/* Full sheets (~92dvh): solid opaque background per Apple HIG for focus & 120fps scroll */
 .modal-sheet.sheet-full {
   left: 0;
   right: 0;
@@ -1512,7 +1482,6 @@ html[data-theme="light"] .modal-sheet.sheet-full {
   border-top: 0.5px solid rgba(0, 0, 0, 0.08);
 }
 
-/* Compact sheets: floating Liquid Glass card inset from screen edges */
 .modal-sheet.sheet-compact {
   left: 10px;
   right: 10px;
@@ -1536,9 +1505,6 @@ html[data-theme="light"] .modal-sheet.sheet-compact {
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.90);
 }
 
-/* ----------------------------------------------------------------------------
-   5. SHEET HEADERS & CAPSULE PILL BUTTONS (HIG Leading Cancel / Trailing Prominent)
-   ---------------------------------------------------------------------------- */
 .modal-sheet .modal-head {
   display: flex;
   align-items: center;
@@ -1569,7 +1535,6 @@ html[data-theme="light"] .modal-sheet.sheet-compact {
 .modal-sheet .modal-head-centered .cancel-btn { justify-self: start; }
 .modal-sheet .modal-head-centered .done-btn { justify-self: end; }
 
-/* Trailing Prominent Capsule ("Готово", "Создать", "Сохранить") */
 .modal-sheet .done-btn {
   position: static;
   display: inline-flex;
@@ -1589,7 +1554,6 @@ html[data-theme="light"] .modal-sheet.sheet-compact {
   transition: transform 0.14s var(--ease-ios), opacity 0.14s ease;
 }
 
-/* Leading Neutral Glass Capsule ("Отмена") */
 .modal-sheet .cancel-btn {
   position: static;
   display: inline-flex;
@@ -1615,7 +1579,6 @@ html[data-theme="light"] .modal-sheet .cancel-btn {
   color: #000000;
 }
 
-/* Destructive confirm button (non-Primary per Apple HIG) */
 #confirmSheet .danger-btn {
   width: 100%;
   height: 48px;
@@ -1638,9 +1601,6 @@ html[data-theme="light"] .modal-sheet .cancel-btn {
   margin-top: 8px;
 }
 
-/* ----------------------------------------------------------------------------
-   6. UNIFIED INSET GROUPED CARDS, ROWS & INPUTS (generous padding)
-   ---------------------------------------------------------------------------- */
 .modal-sheet .group-title,
 .modal-sheet .hig-section-title {
   font-size: 12px;
@@ -1713,7 +1673,6 @@ html[data-theme="light"] .modal-sheet .menu-ico { background: rgba(0, 0, 0, 0.05
 .modal-sheet .menu-ico svg,
 .modal-sheet .hig-badge svg { width: 16px; height: 16px; }
 
-/* Inputs inside sheets — generous padding so text NEVER hugs borders */
 .sheet-field-card { padding: 0; }
 .sheet-field-card .field {
   width: 100%;
@@ -1738,7 +1697,6 @@ html[data-theme="light"] .modal-sheet .menu-ico { background: rgba(0, 0, 0, 0.05
   color: var(--text-secondary);
 }
 
-/* Custom Accent Swatch + Picker + Reset */
 .accent-controls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .swatch {
   width: 26px;
@@ -1779,8 +1737,6 @@ html[data-theme="light"] .swatch.active { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4
   padding: 0;
 }
 
-/* Segmented control stacking */
-/* Edit & Add sheets */
 .edit-cover-stage { display: flex; flex-direction: column; align-items: center; padding: 4px 0 16px; }
 .edit-cover-stage .cover-preview {
   width: 124px;
@@ -1857,7 +1813,6 @@ html[data-theme="light"] .edit-lyrics-wrap {
   color: var(--text-secondary);
 }
 
-/* Lyrics toolbar */
 .lyrics-toolbar { display: flex; justify-content: flex-end; margin: -6px 0 10px; }
 .lyrics-stamp-pill {
   padding: 7px 14px;
@@ -1868,12 +1823,10 @@ html[data-theme="light"] .edit-lyrics-wrap {
   background: rgba(128, 128, 128, 0.16);
 }
 
-/* EQ checkmark rows */
 .eq-check { margin-left: auto; color: var(--accent); font-size: 17px; font-weight: 700; opacity: 0; }
 .group-row.active .eq-check { opacity: 1; }
 .group-row.active .eq-label { color: var(--accent); font-weight: 600; }
 
-/* Confirm sheet */
 .confirm-msg {
   margin: 4px 8px 18px;
   font-size: 15px;
@@ -1882,7 +1835,6 @@ html[data-theme="light"] .edit-lyrics-wrap {
   line-height: 1.45;
 }
 
-/* Utilities */
 .inline-hidden { display: none; }
 .modal-title-trunc { max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .queue-list-pad { padding: 4px 12px; }
@@ -1892,14 +1844,12 @@ html[data-theme="light"] .edit-lyrics-wrap {
 
 /* === MUSICA v11.21 Polish: IMG_2302 Player + Fixed Sheet Header + Zero Theme Lag + Liquid Glass Stretch === */
 
-/* Disable expensive transitions while flipping light/dark theme */
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;
 }
 
-/* Lighter blur radius across floating chrome for silky theme switching on iPhone */
 html[data-theme="dark"] .circle-btn,
 html[data-theme="light"] .circle-btn,
 html[data-theme="dark"] .back-btn,
@@ -1914,7 +1864,6 @@ html[data-theme="light"] .dock-orb-btn {
   backdrop-filter: blur(16px);
 }
 
-/* Fixed non-scrolling sheet chrome (grabber + header) + inner scrolling .sheet-body */
 .modal-sheet.sheet-full {
   display: flex;
   flex-direction: column;
@@ -1951,7 +1900,6 @@ html[data-theme="light"] .dock-orb-btn {
   padding: 6px 16px calc(36px + env(safe-area-inset-bottom, 0px));
 }
 
-/* RESTORE gorgeous IMG_2302.png fullscreen player look (clean gradient, white title, clean unboxed heart & •••) */
 .player-sheet:not(.has-cover) {
   background: linear-gradient(180deg, #2b2c36 0%, #1c1c23 56%, #111115 100%);
 }
@@ -1976,7 +1924,7 @@ html[data-theme="light"] .dock-orb-btn {
   z-index: 1;
   pointer-events: none;
 }
-/* Respect dynamic tint toggle even on no-cover state by fading only radial tint */
+
 html.no-cover-tint .player-sheet:not(.has-cover) .player-bg-blur {
   display: block;
   background: #141417;
@@ -1998,7 +1946,7 @@ html.no-cover-tint .player-sheet:not(.has-cover) .player-bg-blur {
   position: relative;
   z-index: 3;
 }
-/* Unboxed crisp heart & ••• buttons — zero clipping, zero dark border circles */
+
 .player-sheet .player-circle-btn,
 html[data-theme="dark"] .player-sheet .player-circle-btn,
 html[data-theme="light"] .player-sheet .player-circle-btn {
@@ -2095,7 +2043,6 @@ html[data-theme="light"] .modal-sheet.sheet-compact .group-card {
   border: 0.5px solid rgba(0, 0, 0, 0.05);
 }
 
-/* Fix "Новый плейлист" header truncation in centered compact sheets */
 .modal-sheet .modal-head-centered {
   gap: 8px;
 }
@@ -2118,7 +2065,6 @@ html[data-theme="light"] .modal-sheet.sheet-compact .group-card {
   font-size: 14.5px;
 }
 
-/* 2) Fullscreen player: fix z-index clipping of "Loser" & heart icon (IMG_2337) */
 html .player-sheet .player-art-col {
   z-index: 0;
   height: 58%;
@@ -2206,7 +2152,6 @@ html .player-sheet .player-circle-btn svg {
   overflow: visible;
 }
 
-/* 3) Clean flat search bar (no glossy rim border) */
 html[data-theme="dark"] .search-pill,
 html[data-theme="dark"] .search-bar {
   background: rgba(118, 118, 128, 0.24);
@@ -2220,7 +2165,6 @@ html[data-theme="light"] .search-bar {
   box-shadow: none;
 }
 
-/* 4) Pure GPU-only Liquid Glass button feedback (smooth, zero JS lag) */
 .circle-btn,
 .back-btn,
 .dock-orb-btn,
@@ -2251,7 +2195,6 @@ html[data-theme="light"] .modal-sheet .cancel-btn:active {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
-/* 5) Instant 1-frame theme switch (no transition storms on bulk cards/rows) */
 .group-card,
 .group-row,
 .hig-group,
@@ -2266,7 +2209,6 @@ html[data-theme="light"] .modal-sheet .cancel-btn:active {
 }
 /* === MUSICA v11.21 Polish === */
 
-/* 1) Native iOS dropdown row for Theme (zero lag, zero sliding thumb) */
 .hig-select-row {
   position: relative;
   display: flex;
@@ -2306,7 +2248,6 @@ html[data-theme="light"] .modal-sheet .cancel-btn:active {
   background: transparent;
 }
 
-/* 2) Unified cool-graphite Liquid Glass corners & rim across ALL sheets (full & compact) */
 html[data-theme="dark"] .modal-sheet.sheet-full,
 html[data-theme="dark"] .modal-sheet.sheet-full.open,
 html[data-theme="dark"] .modal-sheet.sheet-full.open.expanded {
@@ -2344,7 +2285,6 @@ html[data-theme="light"] .modal-sheet.sheet-compact {
   backdrop-filter: blur(18px);
 }
 
-/* Force "Новый плейлист" header to fit cleanly with zero ellipsis */
 #createPlSheet .modal-head-centered,
 #plActionSheet .modal-head-centered {
   display: grid;
@@ -2373,7 +2313,6 @@ html[data-theme="light"] .modal-sheet.sheet-compact {
   font-size: 14px;
 }
 
-/* 3) Unified smooth GPU scale-up on ALL circular, capsule & control buttons (NO shrink, NO spin!) */
 html .circle-btn,
 html .back-btn,
 html .dock-orb-btn,
@@ -2443,7 +2382,6 @@ html[data-theme="light"] #shuffleAllBtn:active {
 
 /* === MUSICA v11.21 Polish === */
 
-/* 1) Uniform padding on ALL full-height sheets (matches #settingsSheet cleanly) */
 html .modal-sheet.sheet-full {
   padding: 0;
   border-radius: 32px 32px 0 0;
@@ -2455,7 +2393,6 @@ html .modal-sheet.sheet-full > .sheet-body {
   padding: 6px 16px calc(36px + env(safe-area-inset-bottom, 0px));
 }
 
-/* 2) Give top header buttons generous right margin & zero clipping on scale-up */
 .ios-nav-toolbar,
 .topbar,
 .topbar-center {
@@ -2475,7 +2412,6 @@ html #libSubAction:active {
   transform: scale(1.06);
 }
 
-/* 3) Compact Liquid Glass popover menu (native iOS UIMenu aesthetic) */
 .glass-popover-backdrop {
   position: fixed;
   inset: 0;
@@ -2559,7 +2495,6 @@ html[data-theme="light"] .gp-sep { background: rgba(0, 0, 0, 0.10); }
 
 /* === MUSICA v11.21 Clean: Stock iOS 26/27 Liquid Glass (Photos 2, 6, 8, 9) === */
 
-/* 1) Modal sheets (Photo 2): soft top-edge arc highlight fading cleanly down the sides */
 html[data-theme="dark"] .modal-sheet,
 html[data-theme="dark"] :is(#settingsSheet, #addSheet, #trackMenuSheet, #editSheet, #addToPlSheet, #queueSheet, #lyricsSheet, #createPlSheet, #plActionSheet, #confirmSheet, #eqSheet, #sleepSheet) {
   background: #1c1c1e;
@@ -2599,7 +2534,6 @@ html[data-theme="light"] .modal-sheet::after {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.32) 10%, rgba(255, 255, 255, 0) 24%);
 }
 
-/* 2) Matte glare-free rounded square cards & tiles (Photo 6) */
 .group-card,
 #settingsSheet .hig-group,
 .welcome-card,
@@ -2620,7 +2554,6 @@ html[data-theme="light"] .modal-sheet::after {
   display: none;
 }
 
-/* 3) Tactile micro-interactions */
 .text-btn {
   transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.25, 0.9, 0.3, 1);
 }
@@ -2639,7 +2572,6 @@ html[data-theme="light"] .modal-sheet::after {
   transform: translateX(16px);
 }
 
-/* 4) Stock iOS 26/27 buttons & pills (Photo 8: 44px circles/pills, top & bottom arc specular, dark sides) */
 :is(.circle-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-btn) {
   width: 44px;
   height: 44px;
@@ -2693,7 +2625,6 @@ html[data-theme="light"] :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-sea
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(0, 0, 0, 0.05) 30%, rgba(0, 0, 0, 0.05) 70%, rgba(255, 255, 255, 0.65) 100%);
 }
 
-/* 5) Stock iOS 26/27 Tab Bar & Mini-Player (Photo 9: top & bottom arc specular, dark sides, darker recessed active pill) */
 html[data-theme="dark"] :is(.tabbar, .mini-player) {
   background: rgba(28, 28, 30, 0.78);
   backdrop-filter: blur(22px);
@@ -2745,7 +2676,6 @@ html[data-theme="light"] .tab-thumb {
 
 /* === MUSICA v11.21 Clean: Exact Photo 3 grey cards across ALL modal sheets + real bottom-of-cascade fixes === */
 
-/* A) Exact Photo 3 (#addSheet) grey card surface on ALL modal sheets — explicit ID specificity, ZERO !important */
 html[data-theme="dark"] :is(#settingsSheet, #addSheet, #trackMenuSheet, #editSheet, #addToPlSheet, #queueSheet, #lyricsSheet, #createPlSheet, #plActionSheet, #confirmSheet, #eqSheet, #sleepSheet) :is(.hig-group, .group-card, .menu-group) {
   background: rgba(255, 255, 255, 0.07);
   border: 0.5px solid rgba(255, 255, 255, 0.08);
@@ -2782,7 +2712,6 @@ html[data-theme="light"] #trackMenuSheet .group-card .group-row:not(:last-child)
   background: rgba(0, 0, 0, 0.08);
 }
 
-/* B) Right-align all select/value rows inside track menu & settings */
 #trackMenuSheet .hig-select-row {
   width: 100%;
   justify-content: space-between;
@@ -2806,7 +2735,6 @@ html[data-theme="light"] #trackMenuSheet .group-card .group-row:not(:last-child)
   white-space: nowrap;
 }
 
-/* C) Subpage header (.topbar-center): restore absolute Left/Right buttons so title stays dead-center */
 .topbar-center .back-btn {
   position: absolute;
   left: 0;
@@ -2829,13 +2757,11 @@ html[data-theme="light"] #trackMenuSheet .group-card .group-row:not(:last-child)
   text-overflow: ellipsis;
 }
 
-/* D) Hide underlying player grabber when a modal sheet is open on top */
 body.modal-open .player-sheet::before,
 body.modal-open .player-grabber {
   opacity: 0;
 }
 
-/* E) Tab bar active thumb on drag/tap: keep it dark & subtle (zero bright grey flash) */
 html[data-theme="dark"] .tabbar.dragging .tab-thumb {
   background: rgba(20, 20, 22, 0.62);
   border: none;
@@ -2852,12 +2778,10 @@ html[data-theme="dark"] .tab-btn:active {
 
 /* === MUSICA v11.21 Clean: Lyrics Card, Queue Buttons, Hide Behind-Sheet Grabber, Dark Glass Tab-Thumb Specular === */
 
-/* 1) Hide player grabber when any modal sheet sits on top */
 body.has-modal-open .player-grabber-bar {
   opacity: 0;
 }
 
-/* 2) Queue sheet: 2 clean grey rounded buttons with icons (matches Photo 2 + v11.21 cards) */
 #queueSheet .queue-toggles {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2894,7 +2818,6 @@ html[data-theme="light"] #queueSheet .q-pill.active {
   color: var(--accent);
 }
 
-/* 3) Lyrics sheet empty state: clean grey rounded card + crisp pill button */
 #lyricsSheet .lyrics-empty-card {
   margin-top: 8px;
   padding: 28px 20px;
@@ -2938,7 +2861,6 @@ html[data-theme="light"] #lyricsSheet .lyrics-empty-btn {
   opacity: 0.80;
 }
 
-/* 4) Tab bar active thumb on press/drag (Photo 4): keep EXACT dark color, reveal subtle top+bottom Liquid Glass arc specular */
 .tab-thumb::before {
   content: "";
   position: absolute;
@@ -2999,7 +2921,6 @@ html[data-theme="light"] .tabbar:active .tab-thumb::before {
 
 /* === MUSICA v11.21 Clean: Seamless full-bleed player artwork (ZERO seam) + dead-center grabber === */
 
-/* 1) Dead-center grabber bar (fix left:0/right:0 vs translateX(-50%) collision) */
 html .player-sheet .player-grabber-btn {
   position: absolute;
   top: max(8px, env(safe-area-inset-top, 8px));
@@ -3022,13 +2943,11 @@ html .player-sheet .player-grabber-bar {
   box-shadow: 0 1px 8px rgba(0, 0, 0, 0.36);
 }
 
-/* 2) Remove hard-edged bottom bar inside .player-art-col that caused the razor seam */
 html .player-sheet .player-art-col::after {
   display: none;
   content: none;
 }
 
-/* 3) Full-bleed cover melts seamlessly into the blurred background with zero horizontal line */
 @media (orientation: portrait) {
   html .player-sheet.has-cover .player-art-col {
     position: absolute;
@@ -3187,7 +3106,6 @@ html :is(.circle-btn, .back-btn, .dock-expand-btn, .dock-search-btn, .dock-orb-b
   transition: opacity 0.32s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* v11.23 Категории */
 .cat-del-btn {
   width: 36px;
   height: 36px;
@@ -3247,7 +3165,6 @@ html .player-sheet .ios-range.seek-range:active + .time-row {
   transform: none;
 }
 
-/* Native iOS list row press: NO scale shrink, instant subtle grey highlight only */
 html .group-row,
 html .lib-row,
 html .track-row,
@@ -3648,7 +3565,6 @@ html :is(
   transform: none !important;
 }
 
-/* Uniform iOS highlight for ALL list/menu/sheet rows & items */
 html[data-theme="dark"] :is(
   .group-row, .lib-row, .track-row, .q-row, .lib-card, .ios-list-row, .gp-item,
   .cat-row, .eq-btn, .q-pill, .search-card, .hero-card, .sq-card, .g-card,
@@ -3669,7 +3585,6 @@ html[data-theme="light"] :is(
   background-color: rgba(0, 0, 0, 0.065) !important;
 }
 
-/* Subtle highlight for accent/primary buttons & tabbar without shrinking */
 html :is(.primary-btn, .btn-primary, .done-btn, .add-url-go, .danger-btn):active {
   filter: brightness(0.90) !important;
 }
@@ -3682,7 +3597,6 @@ html .mini-player.visible:active {
 
 /* === MUSICA v11.26.9: Stock iOS Glass Zoom (toolbar buttons only) + Matte Unified Icon Badges & Cards === */
 
-/* 2) Stock iOS Liquid Glass swell ONLY on floating circular/pill header buttons (menu rows stay pure highlight!) */
 html :is(
   .circle-btn, .back-btn, .dock-orb-btn,
   #openSettingsBtn, #openAddFromLib, #openAddFromSearch, #shuffleAllBtn, #libSubAction,
@@ -3719,7 +3633,6 @@ html[data-theme="light"] :is(
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.10), 0 8px 22px rgba(0, 0, 0, 0.14) !important;
 }
 
-/* 3) Remove ALL glare rims & unify icon badges (.hig-badge, .menu-ico, .cat-row-ico) */
 html :is(.hig-badge, .menu-ico, .cat-row-ico) {
   border: none !important;
   box-shadow: none !important;
@@ -3737,7 +3650,6 @@ html :is(.hig-badge, .menu-ico, .cat-row-ico)::after {
   content: none !important;
 }
 
-/* Matte glare-free cards & modal groups everywhere */
 html :is(.modal-sheet .hig-group, .modal-sheet .group-card, .modal-sheet .menu-group, .cat-row, .playlist-card, .search-card) {
   border: none !important;
   box-shadow: none !important;
@@ -3753,7 +3665,7 @@ html[data-theme="dark"] :is(.modal-sheet .hig-group, .modal-sheet .group-card, .
 html[data-theme="light"] :is(.modal-sheet .hig-group, .modal-sheet .group-card, .modal-sheet .menu-group, .cat-row, .playlist-card, .search-card) {
   background-color: #ffffff !important;
 }
-/* Pure highlight without jiggle on .playlist-card & .playlist-info */
+
 html :is(.playlist-card, .playlist-info) {
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.08s ease !important;
@@ -3771,7 +3683,6 @@ html[data-theme="light"] .playlist-card:active {
 
 /* === MUSICA v11.27.2: Full-Row Track Highlight + Stock iOS Popover + Apple Music Collapsed Dock === */
 
-/* 1) Full-area clean highlight on track rows (no partial/crooked inner button highlight) */
 html .track-row {
   position: relative;
   border-radius: 16px;
@@ -3796,7 +3707,6 @@ html .track-more:active {
   border-radius: 50%;
 }
 
-/* 2) Stock iOS 26/27 Liquid Glass Popover (••• menu, zero double border/glare) */
 html .glass-popover {
   border-radius: 28px !important;
   padding: 8px !important;
@@ -3823,7 +3733,6 @@ html .gp-sep {
   margin: 6px 16px !important;
 }
 
-/* 3) Apple Music iOS 26/27 Collapsed Mini-Player & Orbs + Smooth Spring Animation */
 html .mini-player {
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
               width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
@@ -3922,7 +3831,6 @@ html #genreGrid {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Native iOS <select> overlay on ••• */
 .track-more-wrap {
   position: relative;
   display: inline-flex;
@@ -3957,7 +3865,6 @@ html[data-theme="light"] .track-more-wrap:active {
   background: rgba(0, 0, 0, 0.065);
 }
 
-/* Clean highlight on Artist chip & initial avatar */
 html .ios-artist-chip {
   border-radius: 14px !important;
   padding: 6px !important;
@@ -4043,7 +3950,6 @@ html :is(#openSettingsBtn, #openAddFromSearch, #shuffleAllBtn, #openAddFromLib) 
   flex-shrink: 0;
 }
 
-/* Unified Library Pill: exact 44px slots (so + aligns pixel-for-pixel with Search +), no overflow clipping on glow */
 html .ios-nav-toolbar-group {
   position: relative !important;
   display: inline-flex !important;
@@ -4076,7 +3982,6 @@ html[data-theme="light"] .ios-nav-toolbar-group {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
 }
 
-/* Exact v11.27.2 .circle-btn::before directional top/bottom glare fading smoothly on the sides */
 html .ios-nav-toolbar-group::before {
   content: "" !important;
   display: block !important;
@@ -4099,7 +4004,6 @@ html .ios-nav-toolbar-group::after {
   content: none !important;
 }
 
-/* Whole-pill active glow + right-anchored zoom so it never overflows the right edge */
 html .ios-nav-toolbar-group:has(> button.circle-btn:active) {
   transform: scale(1.07) !important;
   opacity: 1 !important;
@@ -4113,7 +4017,6 @@ html[data-theme="light"] .ios-nav-toolbar-group:has(> button.circle-btn:active) 
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.10), 0 8px 22px rgba(0, 0, 0, 0.14) !important;
 }
 
-/* Inner buttons inside the pill: 44x44px exact match with standalone circles, zero inner box/glow/scale */
 html[data-theme="dark"] .ios-nav-toolbar-group > button.circle-btn,
 html[data-theme="dark"] .ios-nav-toolbar-group > button.circle-btn:active,
 html[data-theme="light"] .ios-nav-toolbar-group > button.circle-btn,
@@ -4150,4 +4053,3379 @@ html :is(#shuffleAllBtn, #openAddFromLib)::before,
 html :is(#shuffleAllBtn, #openAddFromLib)::after {
   display: none !important;
   content: none !important;
+}
+
+/* ============================================================================
+   MUSICA v11.32: Clean final consolidated fixes
+   - Compact sheets flush to bottom (zero standalone gap)
+   - iOS 26 pill-thumb capsule switches (64x28 track, 39x24 pill thumb)
+   - Left-aligned icon+text rows with trailing controls pinned flush right
+   - Even Accent swatch spacing
+   - Matte glare-free squircle icon tiles (zero bright rims/shadows)
+   - Original matte menu card colors restored across all sheets
+   ============================================================================ */
+
+html .modal-sheet.sheet-compact,
+html[data-theme="dark"] .modal-sheet.sheet-compact,
+html[data-theme="light"] .modal-sheet.sheet-compact {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  border-radius: 34px 34px 0 0 !important;
+  border-bottom: none !important;
+  padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html[data-theme="dark"] .modal-sheet.sheet-compact {
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.50) !important;
+}
+html[data-theme="light"] .modal-sheet.sheet-compact {
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.12) !important;
+}
+
+html .switch {
+  position: relative !important;
+  display: inline-block !important;
+  width: 64px !important;
+  height: 28px !important;
+  flex: none !important;
+  vertical-align: middle !important;
+  -webkit-tap-highlight-color: transparent;
+}
+html .switch input {
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  position: absolute !important;
+  pointer-events: none !important;
+}
+html .switch-slider {
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 999px !important;
+  cursor: pointer !important;
+  transition: background-color 0.24s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+html[data-theme="light"] .switch-slider {
+  background: rgba(60, 60, 67, 0.22) !important;
+}
+html[data-theme="dark"] .switch-slider {
+  background: rgba(120, 120, 128, 0.36) !important;
+}
+html .switch input:checked + .switch-slider {
+  background: #34c759 !important;
+}
+html[data-theme="dark"] .switch input:checked + .switch-slider {
+  background: #30d158 !important;
+}
+html .switch-slider::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 2px !important;
+  top: 2px !important;
+  width: 39px !important;
+  height: 24px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 3px 8px rgba(0, 0, 0, 0.08) !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition:
+    transform 0.26s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.18s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+html .switch input:checked + .switch-slider::before {
+  transform: translate3d(21px, 0, 0) !important;
+}
+html .switch:active .switch-slider::before,
+html .switch input:active + .switch-slider::before {
+  width: 44px !important;
+}
+html .switch:active input:checked + .switch-slider::before,
+html .switch input:checked:active + .switch-slider::before {
+  width: 44px !important;
+  transform: translate3d(16px, 0, 0) !important;
+}
+
+html .modal-sheet .group-row,
+html #trackMenuSheet .group-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  min-height: 52px !important;
+  padding: 10px 16px !important;
+  text-align: left !important;
+}
+html .modal-sheet .group-row > .left,
+html .modal-sheet .group-row > .hig-row-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+html .modal-sheet .group-row > .val,
+html .modal-sheet .group-row > .hig-select-right,
+html .modal-sheet .group-row > .switch,
+html .modal-sheet .group-row > .chev {
+  margin-left: auto !important;
+  flex: none !important;
+}
+html .modal-sheet .group-row > .hig-select-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+}
+
+html .modal-sheet .swatch-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 12px 16px !important;
+}
+html .modal-sheet .accent-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  margin-left: auto !important;
+  flex: none !important;
+}
+html .modal-sheet .swatch.active {
+  transform: none !important;
+}
+html[data-theme="dark"] .modal-sheet .swatch.active {
+  box-shadow: 0 0 0 2px #1c1c1e, 0 0 0 3.5px var(--accent) !important;
+}
+html[data-theme="light"] .modal-sheet .swatch.active {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--accent) !important;
+}
+
+html :is(.hig-badge, .menu-ico, .cat-row-ico, .modal-sheet .hig-badge, .modal-sheet .menu-ico) {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  border-radius: 9px !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="dark"] :is(.hig-badge, .menu-ico, .cat-row-ico, .modal-sheet .hig-badge, .modal-sheet .menu-ico) {
+  background-color: rgba(0, 0, 0, 0.34) !important;
+}
+html[data-theme="light"] :is(.hig-badge, .menu-ico, .cat-row-ico, .modal-sheet .hig-badge, .modal-sheet .menu-ico) {
+  background-color: rgba(118, 118, 128, 0.12) !important;
+}
+html :is(.hig-badge, .menu-ico, .cat-row-ico, .modal-sheet .hig-badge, .modal-sheet .menu-ico) svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
+}
+html[data-theme="dark"] .modal-sheet .menu-ico:not(.danger-text):not([style*="color"]) {
+  color: rgba(235, 235, 245, 0.86) !important;
+}
+html[data-theme="light"] .modal-sheet .menu-ico:not(.danger-text):not([style*="color"]) {
+  color: rgba(60, 60, 67, 0.86) !important;
+}
+html .modal-sheet .menu-ico.danger-text {
+  color: #ff453a !important;
+}
+
+#openAddFileBtn .menu-ico,
+#menuPlaylistBtn .menu-ico { color: #0a84ff !important; }
+#menuPlayNextBtn .menu-ico { color: #64d2ff !important; }
+#menuFavBtn .menu-ico { color: #ff453a !important; }
+#menuSimilarBtn .menu-ico { color: #bf5af2 !important; }
+#menuEditBtn .menu-ico { color: #ff9f0a !important; }
+#menuCompressBtn .menu-ico { color: #7d7aff !important; }
+#menuOfflineBtn .menu-ico { color: #30d158 !important; }
+#menuOpenSafariBtn .menu-ico { color: #0a84ff !important; }
+
+html .modal-sheet :is(.group-card, .hig-group, .menu-group) {
+  border-radius: 22px !important;
+  overflow: hidden !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .modal-sheet :is(.group-card, .hig-group, .menu-group) {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+}
+html[data-theme="light"] .modal-sheet :is(.group-card, .hig-group, .menu-group) {
+  background-color: #ffffff !important;
+}
+
+html .modal-sheet .theme-picker-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  padding: 16px 14px 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+html .modal-sheet .theme-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+}
+html .modal-sheet .theme-card-preview {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  aspect-ratio: 3 / 4 !important;
+  border-radius: 16px !important;
+  padding: 10px 8px 9px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.2s ease !important;
+}
+html .modal-sheet .theme-card:active .theme-card-preview {
+  transform: scale(0.96) !important;
+}
+html[data-theme="light"] .modal-sheet .theme-card.active .theme-card-preview {
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #111113 !important;
+}
+html[data-theme="dark"] .modal-sheet .theme-card.active .theme-card-preview {
+  box-shadow: 0 0 0 2.5px #1c1c1e, 0 0 0 4.5px #ffffff !important;
+}
+html .modal-sheet .theme-card-label {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: var(--text-secondary) !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+html .modal-sheet .theme-card.active .theme-card-label {
+  font-weight: 700 !important;
+  color: var(--text) !important;
+}
+
+html .modal-sheet .tp-light {
+  background: linear-gradient(180deg, #b8d3e6 0%, #e4eff6 100%) !important;
+}
+html .modal-sheet .tp-dark {
+  background: linear-gradient(180deg, #274a63 0%, #101f2c 100%) !important;
+}
+
+html .modal-sheet .tp-auto {
+  padding: 0 !important;
+  display: block !important;
+}
+html .modal-sheet .tp-half {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  padding: 10px 8px 9px !important;
+  box-sizing: border-box !important;
+}
+html .modal-sheet .tp-half-light {
+  background: linear-gradient(180deg, #b8d3e6 0%, #e4eff6 100%) !important;
+  clip-path: inset(0 50% 0 0) !important;
+}
+html .modal-sheet .tp-half-dark {
+  background: linear-gradient(180deg, #274a63 0%, #101f2c 100%) !important;
+  clip-path: inset(0 0 0 50%) !important;
+}
+
+html .modal-sheet .tp-art {
+  width: 78% !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 9px !important;
+  background: linear-gradient(135deg, var(--accent, #fa243c) 0%, rgba(28, 34, 48, 0.85) 100%) !important;
+  margin-bottom: auto !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18) !important;
+  flex: none !important;
+}
+html .modal-sheet .tp-line {
+  display: block !important;
+  border-radius: 999px !important;
+  align-self: flex-start !important;
+  margin-left: 11% !important;
+  flex: none !important;
+}
+html .modal-sheet .tp-line-1 {
+  width: 48% !important;
+  height: 4.5px !important;
+  margin-top: 6px !important;
+}
+html .modal-sheet .tp-line-2 {
+  width: 32% !important;
+  height: 3.5px !important;
+  margin-top: 3.5px !important;
+  opacity: 0.48 !important;
+}
+html .modal-sheet .tp-bar {
+  position: relative !important;
+  display: block !important;
+  width: 78% !important;
+  height: 3px !important;
+  border-radius: 999px !important;
+  margin-top: 7px !important;
+  flex: none !important;
+}
+html .modal-sheet .tp-bar i {
+  display: block !important;
+  width: 48% !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+}
+html .modal-sheet .tp-play {
+  display: block !important;
+  width: 17px !important;
+  height: 17px !important;
+  border-radius: 50% !important;
+  margin-top: 7px !important;
+  flex: none !important;
+  position: relative !important;
+}
+html .modal-sheet .tp-play::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 6.5px !important;
+  top: 4.5px !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-top: 4px solid transparent !important;
+  border-bottom: 4px solid transparent !important;
+  border-left: 6px solid currentColor !important;
+}
+
+html .modal-sheet :is(.tp-light, .tp-half-light) .tp-line { background: #141416 !important; }
+html .modal-sheet :is(.tp-light, .tp-half-light) .tp-bar { background: rgba(20, 20, 22, 0.16) !important; }
+html .modal-sheet :is(.tp-light, .tp-half-light) .tp-bar i { background: #141416 !important; }
+html .modal-sheet :is(.tp-light, .tp-half-light) .tp-play { background: #141416 !important; color: #f2f5f8 !important; }
+
+html .modal-sheet :is(.tp-dark, .tp-half-dark) .tp-line { background: #ffffff !important; }
+html .modal-sheet :is(.tp-dark, .tp-half-dark) .tp-bar { background: rgba(255, 255, 255, 0.20) !important; }
+html .modal-sheet :is(.tp-dark, .tp-half-dark) .tp-bar i { background: #ffffff !important; }
+html .modal-sheet :is(.tp-dark, .tp-half-dark) .tp-play { background: #ffffff !important; color: #101f2c !important; }
+
+.pl-folder-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 20px 16px !important;
+  padding: 6px 0 24px !important;
+}
+.pl-folder-card {
+  position: relative !important;
+  min-width: 0 !important;
+}
+.pl-folder-open {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+.pl-folder-open:active {
+  transform: scale(0.96) !important;
+}
+.pl-folder-stage {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 1.24 / 1 !important;
+  overflow: visible !important;
+}
+
+.pl-folder-back {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  background: transparent !important;
+  clip-path: none !important;
+}
+.pl-folder-svg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+html[data-theme="light"] .pl-folder-back {
+  color: #e1e4ea !important;
+}
+html[data-theme="dark"] .pl-folder-back {
+  color: #2f2f35 !important;
+}
+
+.pl-folder-peeks {
+  position: absolute !important;
+  left: 6% !important;
+  right: 6% !important;
+  top: 7% !important;
+  height: 56% !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+}
+.pl-peek {
+  position: absolute !important;
+  top: 0 !important;
+  width: 58% !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  border-radius: 13px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+}
+
+.peeks-1 .pl-peek-0 {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  top: 0 !important;
+}
+
+.peeks-2 .pl-peek-0 {
+  left: 4% !important;
+  top: 6% !important;
+  transform: rotate(-3deg) !important;
+}
+.peeks-2 .pl-peek-1 {
+  right: 4% !important;
+  top: 2% !important;
+  transform: rotate(3deg) !important;
+  z-index: 3 !important;
+}
+
+.peeks-3 .pl-peek-0 {
+  left: 0% !important;
+  top: 10% !important;
+  transform: rotate(-5deg) !important;
+  z-index: 1 !important;
+}
+.peeks-3 .pl-peek-1 {
+  left: 50% !important;
+  top: -2% !important;
+  transform: translateX(-50%) !important;
+  z-index: 3 !important;
+}
+.peeks-3 .pl-peek-2 {
+  right: 0% !important;
+  top: 12% !important;
+  transform: rotate(5deg) !important;
+  z-index: 2 !important;
+}
+
+.pl-folder-front {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 76% !important;
+  z-index: 4 !important;
+  background: transparent !important;
+  clip-path: none !important;
+}
+html[data-theme="light"] .pl-folder-front {
+  color: #ffffff !important;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.06)) !important;
+}
+html[data-theme="dark"] .pl-folder-front {
+  color: #1f1f23 !important;
+  filter: none !important;
+}
+.pl-folder-front-new > svg:not(.pl-folder-svg) {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+.pl-folder-front-new {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding-top: 10% !important;
+  box-sizing: border-box !important;
+}
+.pl-folder-front-new > svg:not(.pl-folder-svg) {
+  width: 28px !important;
+  height: 28px !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+html[data-theme="light"] .pl-folder-front-new > svg:not(.pl-folder-svg) {
+  color: rgba(60, 60, 67, 0.55) !important;
+}
+html[data-theme="dark"] .pl-folder-front-new > svg:not(.pl-folder-svg) {
+  color: rgba(235, 235, 245, 0.52) !important;
+}
+
+.pl-folder-meta {
+  padding: 9px 26px 0 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.pl-folder-card-new .pl-folder-meta {
+  padding: 9px 0 0 !important;
+  text-align: center !important;
+}
+.pl-folder-title {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.pl-folder-sub {
+  margin-top: 2px !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  color: var(--text-secondary) !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.pl-folder-more {
+  position: absolute !important;
+  right: -4px !important;
+  bottom: 2px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  cursor: pointer !important;
+  z-index: 5 !important;
+}
+.pl-folder-more svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* 9) Bulletproof position: fixed top buttons + scroll-revealed frosted blur (v11.45) */
+html .ios-nav-toolbar,
+html #libSub .lib-sub-toolbar {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  max-width: 560px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  padding: 6px max(20px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)) !important;
+  box-sizing: border-box !important;
+  z-index: 40 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  -webkit-transform: translateZ(0) !important;
+  transform: translateZ(0) !important;
+}
+html .ios-nav-toolbar > *,
+html #libSub .lib-sub-toolbar > * {
+  pointer-events: auto !important;
+}
+
+html #view-home > .ios-large-title,
+html #libMain > .ios-large-title,
+html #view-search > .ios-large-title,
+html #libSub > .lib-sub-large-title {
+  padding-top: 54px !important;
+}
+
+html .scroll-top-blur {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: calc(env(safe-area-inset-top, 0px) + 66px) !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+  transition: opacity 0.18s ease !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-transform: translateZ(0) !important;
+  transform: translateZ(0) !important;
+}
+html .scroll-top-blur.visible {
+  opacity: 1 !important;
+}
+html[data-theme="dark"] .scroll-top-blur {
+  background: rgba(10, 10, 12, 0.72) !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="light"] .scroll-top-blur {
+  background: rgba(242, 242, 247, 0.78) !important;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+}
+html .top-status-anchor {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+html #libSub.active {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* 10) Clean Editorial Spotlight Carousel + Proportional Monograms (v11.53) */
+.home-style-seg {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 3px !important;
+  border-radius: 999px !important;
+  background: rgba(118, 118, 128, 0.16) !important;
+  margin-left: auto !important;
+  flex: none !important;
+}
+html[data-theme="light"] .home-style-seg {
+  background: rgba(118, 118, 128, 0.12) !important;
+}
+.home-style-seg button {
+  appearance: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  padding: 5px 11px !important;
+  border-radius: 999px !important;
+  cursor: pointer !important;
+  line-height: 1 !important;
+  transition: background 0.16s ease, color 0.16s ease !important;
+}
+.home-style-seg button.is-active {
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .home-style-seg button.is-active {
+  background: #ffffff !important;
+  color: #111113 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+.mono-art {
+  width: 100% !important;
+  height: 100% !important;
+  display: grid !important;
+  place-items: center !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: inherit !important;
+  background:
+    radial-gradient(circle at 22% 18%, color-mix(in srgb, var(--mfg, #cfd6de) 16%, transparent) 0%, transparent 58%),
+    linear-gradient(145deg, var(--m1, #232629) 0%, var(--m2, #141618) 100%) !important;
+  color: var(--mfg, #cfd6de) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.04em !important;
+  user-select: none !important;
+}
+.mono-art span {
+  position: relative !important;
+  z-index: 1 !important;
+  line-height: 1 !important;
+}
+
+.mono-art.hs-mono span {
+  font-size: 28px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.8px !important;
+}
+.mono-art.mono-art-sm span {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.35px !important;
+}
+.sq-art .mono-art.mono-art-sm span {
+  font-size: 34px !important;
+  font-weight: 750 !important;
+  letter-spacing: -1px !important;
+}
+.mono-art.mono-art-lg span {
+  font-size: 52px !important;
+  font-weight: 800 !important;
+  letter-spacing: -1.8px !important;
+}
+
+.hs-wrap {
+  position: relative !important;
+  margin: 6px -16px 0 -16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+.hs-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 0 16px !important;
+}
+.hs-modes {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  padding-right: 18px !important;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+}
+.hs-modes::-webkit-scrollbar {
+  display: none !important;
+}
+.hs-chip {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.1px !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease !important;
+}
+.hs-chip:active {
+  transform: scale(0.95) !important;
+}
+html[data-theme="dark"] .hs-chip {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+html[data-theme="dark"] .hs-chip.is-active {
+  background: #ffffff !important;
+  color: #111113 !important;
+}
+html[data-theme="light"] .hs-chip {
+  background: rgba(118, 118, 128, 0.11) !important;
+  color: rgba(17, 17, 19, 0.68) !important;
+}
+html[data-theme="light"] .hs-chip.is-active {
+  background: #111113 !important;
+  color: #ffffff !important;
+}
+
+.hs-mix-btn {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.1px !important;
+  cursor: pointer !important;
+  background: var(--accent, #fa243c) !important;
+  color: #ffffff !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, opacity 0.12s ease !important;
+}
+.hs-mix-btn:active {
+  transform: scale(0.94) !important;
+  opacity: 0.9 !important;
+}
+.hs-mix-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.hs-track-rail {
+  display: flex !important;
+  gap: 10px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x mandatory !important;
+  scroll-padding-inline: 16px !important;
+  padding: 0 16px 2px !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+.hs-track-rail::-webkit-scrollbar {
+  display: none !important;
+}
+
+.hs-card {
+  position: relative !important;
+  flex: 0 0 calc(100% - 24px) !important;
+  scroll-snap-align: start !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 24px !important;
+  overflow: hidden !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  min-height: 112px !important;
+  background: linear-gradient(135deg, var(--c1, #232629) 0%, var(--c2, #141618) 100%) !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease !important;
+}
+.hs-card:active {
+  transform: scale(0.985) !important;
+}
+html[data-theme="dark"] .hs-card {
+  border: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="light"] .hs-card {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.10) !important;
+}
+.hs-bg {
+  position: absolute !important;
+  inset: -16px !important;
+  width: calc(100% + 32px) !important;
+  height: calc(100% + 32px) !important;
+  object-fit: cover !important;
+  filter: blur(26px) saturate(1.25) !important;
+  opacity: 0.52 !important;
+  pointer-events: none !important;
+}
+.hs-scrim {
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(105deg, rgba(12, 12, 15, 0.58) 0%, rgba(12, 12, 15, 0.38) 100%) !important;
+  pointer-events: none !important;
+}
+.hs-card:not(.has-cover) .hs-scrim {
+  background: radial-gradient(circle at 86% 20%, color-mix(in srgb, var(--cfg, #cfd6de) 12%, transparent) 0%, transparent 56%) !important;
+}
+
+.hs-card-inner {
+  position: relative !important;
+  z-index: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 13px 15px 13px 13px !important;
+  min-height: 112px !important;
+  box-sizing: border-box !important;
+}
+.hs-art {
+  flex: 0 0 82px !important;
+  width: 82px !important;
+  height: 82px !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.30) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.10) !important;
+}
+.hs-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+.hs-info {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+.hs-eyebrow {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  color: rgba(255, 255, 255, 0.62) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.hs-title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.3px !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+.hs-artist {
+  font-size: 13.5px !important;
+  font-weight: 450 !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.hs-play {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #111113 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26) !important;
+}
+.hs-play svg {
+  width: 17px !important;
+  height: 17px !important;
+  margin-left: 2px !important;
+}
+
+.hs-dots {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin-top: -4px !important;
+}
+.hs-dot {
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  transition: width 0.2s ease, background 0.2s ease !important;
+}
+html[data-theme="dark"] .hs-dot {
+  background: rgba(255, 255, 255, 0.20) !important;
+}
+html[data-theme="dark"] .hs-dot.is-active {
+  width: 15px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+html[data-theme="light"] .hs-dot {
+  background: rgba(0, 0, 0, 0.16) !important;
+}
+html[data-theme="light"] .hs-dot.is-active {
+  width: 15px !important;
+  background: #111113 !important;
+}
+
+/* === 11) Global Design System Unification & 120fps Optimization (v11.54) === */
+:root {
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  --danger-dark: #ff453a;
+  --danger-light: #ff3b30;
+}
+html[data-theme="dark"] {
+  --bg: #000000;
+  --bg-grouped: #000000;
+  --surface: rgba(255, 255, 255, 0.07);
+  --surface-2: rgba(255, 255, 255, 0.11);
+  --sheet-bg: #1c1c1e;
+  --text: #ffffff;
+  --text-secondary: rgba(235, 235, 245, 0.62);
+  --text-tertiary: rgba(235, 235, 245, 0.34);
+  --line: rgba(255, 255, 255, 0.09);
+  --danger: #ff453a;
+}
+html[data-theme="light"] {
+  --bg: #f2f2f7;
+  --bg-grouped: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #e9e9ee;
+  --sheet-bg: #f2f2f7;
+  --text: #000000;
+  --text-secondary: rgba(60, 60, 67, 0.62);
+  --text-tertiary: rgba(60, 60, 67, 0.32);
+  --line: rgba(60, 60, 67, 0.14);
+  --danger: #ff3b30;
+}
+
+button, a, .group-row, .menu-row, .track-row, .hs-chip, .hs-card, .pl-folder-card, .switch, .theme-choice {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.track-list > .track-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 60px;
+}
+
+.modal-sheet {
+  background: var(--sheet-bg) !important;
+  color: var(--text) !important;
+  transition: transform 0.34s var(--ease-apple), opacity 0.24s ease !important;
+  will-change: transform;
+}
+html[data-theme="dark"] .modal-sheet {
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.08), 0 -18px 48px rgba(0, 0, 0, 0.48) !important;
+}
+html[data-theme="light"] .modal-sheet {
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.06), 0 -18px 44px rgba(0, 0, 0, 0.14) !important;
+}
+.modal-backdrop {
+  transition: opacity 0.24s ease !important;
+  will-change: opacity;
+}
+
+.modal-sheet .sheet-head,
+.modal-sheet .sheet-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 48px !important;
+  gap: 12px !important;
+}
+.modal-sheet .sheet-head h2,
+.modal-sheet .sheet-head h3,
+.modal-sheet .sheet-header h2,
+.modal-sheet .sheet-header h3,
+.modal-sheet > h2,
+.modal-sheet > h3 {
+  font-size: 17px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.25px !important;
+  line-height: 1.25 !important;
+  color: var(--text) !important;
+}
+
+.modal-sheet .group-label,
+.modal-sheet .sheet-label,
+.modal-sheet .settings-sec-title,
+.modal-sheet .group-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  color: var(--text-secondary) !important;
+  text-transform: uppercase !important;
+  padding: 0 14px 6px !important;
+  margin-top: 14px !important;
+  text-align: left !important;
+}
+
+.modal-sheet .group-card,
+.modal-sheet .group-row,
+.modal-sheet .sheet-card,
+.modal-sheet .menu-card,
+.modal-sheet .add-card,
+.modal-sheet .eq-card,
+.modal-sheet .pl-sheet-card,
+.modal-sheet .track-menu-group,
+.modal-sheet .confirm-card,
+.modal-sheet .sleep-card,
+.modal-sheet .hig-badge,
+.modal-sheet .menu-ico {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.modal-sheet .group-card,
+.modal-sheet .sheet-card,
+.modal-sheet .menu-card,
+.modal-sheet .add-card,
+.modal-sheet .eq-card,
+.modal-sheet .pl-sheet-card,
+.modal-sheet .track-menu-group,
+.modal-sheet .confirm-card,
+.modal-sheet .sleep-card {
+  background: var(--surface) !important;
+  border-radius: 18px !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+.modal-sheet .group-row,
+.modal-sheet .menu-row,
+#trackMenuSheet .group-row,
+#addSheet .group-row,
+#settingsSheet .group-row,
+#plActionSheet .group-row,
+#sleepSheet .group-row,
+#addToPlSheet .group-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  min-height: 52px !important;
+  padding: 10px 16px !important;
+  text-align: left !important;
+  font-size: 15.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  color: var(--text) !important;
+  border-bottom: 0.5px solid var(--line) !important;
+  box-sizing: border-box !important;
+  transition: background-color 0.12s ease !important;
+}
+.modal-sheet .group-row:last-child,
+.modal-sheet .menu-row:last-child,
+#trackMenuSheet .group-row:last-child {
+  border-bottom: none !important;
+}
+html[data-theme="dark"] .modal-sheet .group-row:active,
+html[data-theme="dark"] .modal-sheet .menu-row:active {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="light"] .modal-sheet .group-row:active,
+html[data-theme="light"] .modal-sheet .menu-row:active {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.modal-sheet .group-row > .val,
+.modal-sheet .group-row > .hig-select-right,
+.modal-sheet .group-row > .switch,
+.modal-sheet .group-row > .chev,
+.modal-sheet .group-row > .ios-chev,
+.modal-sheet .group-row > .home-style-seg,
+.modal-sheet .group-row > .accent-controls,
+.modal-sheet .group-row > .check {
+  margin-left: auto !important;
+  flex: 0 0 auto !important;
+}
+
+.modal-sheet .group-row > .lbl,
+.modal-sheet .group-row > .label,
+.modal-sheet .group-row > .row-title,
+.modal-sheet .group-row > span:not(.val):not(.hig-badge):not(.menu-ico):not(.check) {
+  text-align: left !important;
+  min-width: 0 !important;
+}
+
+.modal-sheet .group-row.danger,
+.modal-sheet .group-row.destructive,
+.modal-sheet .btn-danger {
+  color: var(--danger) !important;
+}
+
+.modal-sheet input[type="text"],
+.modal-sheet input[type="url"],
+.modal-sheet input[type="search"],
+.modal-sheet textarea {
+  font-size: 16px !important;
+  line-height: 1.35 !important;
+  border-radius: 14px !important;
+  border: 0.5px solid var(--line) !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .modal-sheet input[type="text"],
+html[data-theme="light"] .modal-sheet input[type="url"],
+html[data-theme="light"] .modal-sheet input[type="search"],
+html[data-theme="light"] .modal-sheet textarea {
+  background: #ffffff !important;
+}
+
+.view {
+  animation-duration: 0.2s !important;
+  animation-timing-function: var(--ease-apple) !important;
+}
+.player-sheet {
+  transition: transform 0.36s var(--ease-apple), opacity 0.24s ease;
+  will-change: transform, border-radius, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 11) Smooth 60/120fps Modal Sheet & Carousel Swipes (v11.54) */
+.modal-sheet.is-dragging,
+.player-sheet.is-dragging,
+#backdrop.is-dragging,
+.backdrop.is-dragging {
+  transition: none !important;
+  will-change: transform, opacity !important;
+}
+.modal-sheet {
+  touch-action: pan-y;
+}
+.modal-sheet .sheet-body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+.hs-modes,
+.hs-track-rail,
+.h-scroll,
+.lib-pills {
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-x: contain !important;
+  touch-action: pan-x pan-y !important;
+}
+
+/* === MUSICA v11.54: Fix duplicate search orb, minimalist matte covers, buttery player collapse === */
+
+/* 1) Keep both dock orbs visible and mini-player centered when collapsed on all tabs */
+
+/* 2) Ultra-minimal matte vinyl placeholder covers (replaces cheap MA/LO letters) */
+.min-art {
+  width: 100% !important;
+  height: 100% !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: inherit !important;
+  overflow: hidden !important;
+  background: linear-gradient(155deg, #232327 0%, #17171a 100%) !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06) !important;
+}
+html[data-theme="light"] .min-art {
+  background: linear-gradient(155deg, #f0f1f4 0%, #e4e6ec 100%) !important;
+  color: rgba(28, 28, 30, 0.58) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.05) !important;
+}
+.min-art-svg {
+  width: 56% !important;
+  height: 56% !important;
+  display: block !important;
+}
+.min-art.min-art-sm .min-art-svg {
+  width: 66% !important;
+  height: 66% !important;
+}
+.min-art.min-art-hs .min-art-svg {
+  width: 64% !important;
+  height: 64% !important;
+}
+.min-art.min-art-lg .min-art-svg {
+  width: 50% !important;
+  height: 50% !important;
+}
+
+/* Quiet matte Spotlight card without cover (matches MUSICA surface cleanly) */
+.hs-card:not(.has-cover) {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="light"] .hs-card:not(.has-cover) {
+  background: #ffffff !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+}
+html[data-theme="light"] .hs-card:not(.has-cover) .hs-title {
+  color: #111113 !important;
+}
+html[data-theme="light"] .hs-card:not(.has-cover) .hs-artist {
+  color: rgba(17, 17, 19, 0.62) !important;
+}
+html[data-theme="light"] .hs-card:not(.has-cover) .hs-eyebrow {
+  color: rgba(17, 17, 19, 0.52) !important;
+}
+html[data-theme="light"] .hs-card:not(.has-cover) .hs-play {
+  background: #111113 !important;
+  color: #ffffff !important;
+}
+.hs-card:not(.has-cover) .hs-scrim {
+  background: none !important;
+}
+.hs-card:not(.has-cover) .hs-art {
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="light"] .hs-card:not(.has-cover) .hs-art {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+/* 3) Fix player sheet collapse lag / flicker / ghosting on iOS Safari */
+.player-sheet {
+  background: #0c0c0e;
+  opacity: 1;
+  transform: translate3d(0, 102%, 0);
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, border-radius, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s ease, visibility 0s linear 0.34s;
+}
+html[data-theme="light"] .player-sheet {
+  background: #f2f2f7;
+}
+.player-sheet.open {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.36s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s ease, visibility 0s linear 0s;
+}
+.player-sheet:not(.open) {
+  box-shadow: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.player-sheet .player-bg-blur {
+  will-change: auto !important;
+  transition: none !important;
+}
+.player-sheet > *:not(.player-bg-blur):not(.player-tint) {
+  transform: translate3d(0, 0, 0);
+}
+
+/* 11) Smooth Scroll-Driven Dock + Mini-Player Collapse (v11.58) */
+html .nav-dock {
+  width: min(calc(100% - 92px), 292px) !important;
+  bottom: var(--dock-bottom) !important;
+}
+html .dock-mini-orbs {
+  width: min(calc(100% - 32px), 396px) !important;
+  bottom: var(--dock-bottom) !important;
+}
+html .tabbar {
+  will-change: transform, opacity !important;
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease !important;
+}
+html body.dock-collapsed .tabbar {
+  opacity: 0 !important;
+  transform: translate3d(0, 18px, 0) scale(0.88) !important;
+  pointer-events: none !important;
+}
+html .dock-mini-orbs {
+  height: 52px !important;
+  pointer-events: none !important;
+}
+html .dock-orb-btn {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 50% !important;
+  opacity: 0 !important;
+  transform: scale(0.72) !important;
+  pointer-events: none !important;
+  will-change: transform, opacity !important;
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease !important;
+}
+html .dock-orb-btn svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+html body.dock-collapsed .dock-orb-btn {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  pointer-events: auto !important;
+}
+
+/* Smooth GPU-accelerated morph of mini-player between photo 2 (standard) and photo 3 (collapsed) */
+html .mini-player {
+  will-change: bottom, width, height, padding, border-radius, transform !important;
+  transition:
+    bottom 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    height 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    padding 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    background 0.24s ease,
+    box-shadow 0.24s ease,
+    opacity 0.22s ease !important;
+}
+html .mini-art {
+  transition: width 0.30s cubic-bezier(0.32, 0.72, 0, 1), height 0.30s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.30s cubic-bezier(0.32, 0.72, 0, 1), flex-basis 0.30s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+html .mini-art .mono-art span {
+  font-size: 13.5px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.3px !important;
+}
+html .mini-title,
+html .mini-artist {
+  transition: font-size 0.28s cubic-bezier(0.32, 0.72, 0, 1), line-height 0.28s ease !important;
+}
+html .mini-progress-track {
+  transition: opacity 0.20s ease !important;
+}
+html .mini-prev,
+html .mini-next {
+  transition:
+    width 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.32, 0.72, 0, 1),
+    margin 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    padding 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
+/* Collapsed single-row appearance (matching reference photo 3) */
+html[data-theme="dark"] body.dock-collapsed .dock-orb-btn,
+html[data-theme="dark"] body.dock-collapsed .mini-player.visible {
+  background: rgba(24, 24, 28, 0.86) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.3) !important;
+  backdrop-filter: blur(28px) saturate(1.3) !important;
+}
+html[data-theme="light"] body.dock-collapsed .dock-orb-btn,
+html[data-theme="light"] body.dock-collapsed .mini-player.visible {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.3) !important;
+  backdrop-filter: blur(28px) saturate(1.3) !important;
+}
+html body.dock-collapsed .mini-player.visible {
+  bottom: var(--dock-bottom) !important;
+  height: 52px !important;
+  width: min(calc(100% - 32px - 52px - 52px - 16px), 276px) !important;
+  border-radius: 999px !important;
+  padding: 0 14px 0 8px !important;
+  gap: 10px !important;
+  transform: translate3d(-50%, 0, 0) !important;
+}
+html body.dock-collapsed .mini-art {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  flex: 0 0 34px !important;
+}
+html body.dock-collapsed .mini-title {
+  font-size: 14.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.2px !important;
+  line-height: 1.15 !important;
+}
+html body.dock-collapsed .mini-artist {
+  font-size: 12.5px !important;
+  font-weight: 450 !important;
+  line-height: 1.15 !important;
+  margin-top: 1px !important;
+}
+html body.dock-collapsed .mini-controls {
+  gap: 0 !important;
+}
+html body.dock-collapsed .mini-prev,
+html body.dock-collapsed .mini-next {
+  display: grid !important;
+  width: 0 !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: scale(0.55) !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+html body.dock-collapsed .mini-play {
+  width: 34px !important;
+  height: 34px !important;
+}
+html body.dock-collapsed .mini-play svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+html body.dock-collapsed .mini-progress-track {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 12) Apple Music-Style Search: Grouped Smart List + Gradient Category Grid (v11.57) */
+.search-smart-list {
+  display: flex !important;
+  flex-direction: column !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  margin-bottom: 20px !important;
+}
+html[data-theme="dark"] .search-smart-list {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+html[data-theme="light"] .search-smart-list {
+  background: #ffffff !important;
+}
+.search-smart-row {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 13px !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 0 14px 0 15px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.14s ease !important;
+}
+.search-smart-row:active {
+  background: rgba(128, 128, 136, 0.14) !important;
+}
+.search-smart-row + .search-smart-row::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 50px !important;
+  right: 0 !important;
+  height: 0.5px !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme="light"] .search-smart-row + .search-smart-row::before {
+  background: rgba(0, 0, 0, 0.08) !important;
+}
+.search-smart-ico {
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+  display: grid !important;
+  place-items: center !important;
+  color: var(--accent, #fa243c) !important;
+}
+.search-smart-ico svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+.search-smart-title {
+  flex: 1 1 auto !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.2px !important;
+  color: var(--text) !important;
+}
+.search-smart-count {
+  font-size: 14.5px !important;
+  font-weight: 450 !important;
+  color: var(--text-secondary) !important;
+  margin-right: 2px !important;
+}
+.search-smart-chev {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: var(--text-secondary) !important;
+  opacity: 0.55 !important;
+}
+.search-smart-chev svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+/* 2xN Vibrant Gradient Category Grid (last odd card spans full width) */
+.am-cat-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 11px !important;
+  margin-bottom: 18px !important;
+}
+.am-cat-card {
+  position: relative !important;
+  height: 98px !important;
+  border-radius: 16px !important;
+  border: 0 !important;
+  padding: 13px 14px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  color: #ffffff !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease !important;
+}
+.am-cat-card:active {
+  transform: scale(0.97) !important;
+}
+.am-cat-card.is-wide {
+  grid-column: 1 / -1 !important;
+  height: 88px !important;
+}
+.am-cat-card::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(0, 0, 0, 0.08) 100%) !important;
+  pointer-events: none !important;
+}
+.am-cat-title {
+  position: relative !important;
+  z-index: 2 !important;
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.25px !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.22) !important;
+}
+.am-cat-watermark {
+  position: absolute !important;
+  right: -6px !important;
+  bottom: -8px !important;
+  width: 66px !important;
+  height: 66px !important;
+  color: rgba(255, 255, 255, 0.26) !important;
+  transform: rotate(-10deg) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+.am-cat-watermark svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+.am-cat-art {
+  position: absolute !important;
+  right: -6px !important;
+  bottom: -8px !important;
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  transform: rotate(14deg) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+/* ============================================================================
+   MUSICA v11.62 — Authentic iOS 26 Dark/Light Modal Sheet Design System
+   True OLED #000000 sheet backdrop + #1c1c1e 26px borderless cards +
+   tinted rounded-square icon tiles + icon-inset hairline separators
+   ============================================================================ */
+html[data-theme="dark"] .modal-sheet {
+  --sheet-bg: #000000;
+  --sheet-card: #1c1c1e;
+  --sheet-card-active: #2c2c2e;
+  --sheet-sep: rgba(255, 255, 255, 0.11);
+  --sheet-label: rgba(235, 235, 245, 0.56);
+  --sheet-note: rgba(235, 235, 245, 0.46);
+  --sheet-val: rgba(235, 235, 245, 0.55);
+  --sheet-chevron: rgba(235, 235, 245, 0.30);
+  --sheet-tile-bg: rgba(255, 255, 255, 0.08);
+  --sheet-tile-ring: rgba(255, 255, 255, 0.08);
+  --sheet-radius: 26px;
+  --sheet-pad-x: 16px;
+  --sheet-row-h: 52px;
+  background: var(--sheet-bg) !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 38px 38px 0 0 !important;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.72) !important;
+}
+
+html[data-theme="light"] .modal-sheet {
+  --sheet-bg: #f2f2f7;
+  --sheet-card: #ffffff;
+  --sheet-card-active: #e5e5ea;
+  --sheet-sep: rgba(60, 60, 67, 0.14);
+  --sheet-label: rgba(60, 60, 67, 0.62);
+  --sheet-note: rgba(60, 60, 67, 0.56);
+  --sheet-val: rgba(60, 60, 67, 0.58);
+  --sheet-chevron: rgba(60, 60, 67, 0.32);
+  --sheet-tile-bg: rgba(0, 0, 0, 0.05);
+  --sheet-tile-ring: rgba(0, 0, 0, 0.04);
+  --sheet-radius: 26px;
+  --sheet-pad-x: 16px;
+  --sheet-row-h: 52px;
+  background: var(--sheet-bg) !important;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 38px 38px 0 0 !important;
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.14) !important;
+}
+
+.modal-sheet.sheet-compact {
+  padding: 0 !important;
+  height: auto !important;
+  max-height: 88dvh !important;
+}
+.modal-sheet.sheet-full {
+  padding: 0 !important;
+}
+
+/* Top sticky chrome seamlessly matched to sheet canvas */
+html[data-theme="dark"] .modal-sheet .sheet-chrome {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 6 !important;
+  background: rgba(0, 0, 0, 0.86) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  padding: 0 var(--sheet-pad-x) 4px !important;
+  margin: 0 !important;
+}
+html[data-theme="light"] .modal-sheet .sheet-chrome {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 6 !important;
+  background: rgba(242, 242, 247, 0.86) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  padding: 0 var(--sheet-pad-x) 4px !important;
+  margin: 0 !important;
+}
+
+html .modal-sheet .sheet-grabber {
+  width: 36px !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  margin: 8px auto 4px !important;
+}
+html[data-theme="dark"] .modal-sheet .sheet-grabber {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+html[data-theme="light"] .modal-sheet .sheet-grabber {
+  background: rgba(60, 60, 67, 0.26) !important;
+}
+
+html .modal-sheet .modal-head.modal-head-centered {
+  padding: 6px 0 10px !important;
+  margin: 0 !important;
+  min-height: 44px !important;
+  border-bottom: 0 !important;
+}
+html .modal-sheet .modal-head h3 {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.3px !important;
+  color: var(--text) !important;
+}
+
+/* Body padding */
+html .modal-sheet .sheet-body {
+  padding: 6px var(--sheet-pad-x) calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+  display: block !important;
+}
+
+/* Section titles */
+html .modal-sheet .hig-section-title,
+html .modal-sheet .group-title {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: uppercase !important;
+  line-height: 1.25 !important;
+  margin: 22px 0 7px !important;
+  padding: 0 16px !important;
+  color: var(--sheet-label) !important;
+  text-align: left !important;
+}
+html .modal-sheet .sheet-body > .hig-section-title:first-child,
+html .modal-sheet .sheet-body > .group-title:first-child {
+  margin-top: 8px !important;
+}
+
+/* Footer captions */
+html .modal-sheet .hig-footer-note,
+html .modal-sheet .add-note {
+  font-size: 12.5px !important;
+  line-height: 1.42 !important;
+  padding: 7px 16px 0 !important;
+  margin: 0 !important;
+  color: var(--sheet-note) !important;
+  text-align: left !important;
+}
+
+/* iOS 26 borderless 26px grouped cards */
+html .modal-sheet .group-card,
+html .modal-sheet .sheet-pl-list {
+  background: var(--sheet-card) !important;
+  border: none !important;
+  border-radius: var(--sheet-radius) !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+html .modal-sheet .group-card + .group-card {
+  margin-top: 14px !important;
+}
+
+/* Rows */
+html .modal-sheet .group-row {
+  position: relative !important;
+  min-height: var(--sheet-row-h) !important;
+  padding: 10px 16px !important;
+  gap: 12px !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.2px !important;
+  line-height: 1.25 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  transition: background 0.14s ease !important;
+}
+html .modal-sheet .group-row:active {
+  background: var(--sheet-card-active) !important;
+}
+html .modal-sheet .group-row .left,
+html .modal-sheet .group-row .hig-row-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+html .modal-sheet .group-row .val,
+html .modal-sheet .group-row .hig-select-right {
+  flex: 0 0 auto !important;
+  font-size: 15.5px !important;
+  color: var(--sheet-val) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+/* Authentic iOS 26 dark-tinted rounded-square icon tiles */
+html .modal-sheet .group-row .hig-badge,
+html .modal-sheet .group-row .menu-ico {
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  border-radius: 8px !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  background: color-mix(in srgb, currentColor 16%, transparent) !important;
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, currentColor 22%, transparent) !important;
+}
+html[data-theme="dark"] .modal-sheet .group-row .menu-ico:not(.danger-text) {
+  color: #f5f5f7 !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="light"] .modal-sheet .group-row .menu-ico:not(.danger-text) {
+  color: #1c1c1e !important;
+  background: rgba(0, 0, 0, 0.06) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06) !important;
+}
+html .modal-sheet .group-row .hig-badge svg,
+html .modal-sheet .group-row .menu-ico svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+
+/* iOS 26 hairline separators — inset cleanly past icon tile when present */
+html .modal-sheet .group-card > .group-row + .group-row,
+html .modal-sheet .group-card > .add-url-row + .group-row,
+html .modal-sheet .group-card > .edit-form-row + .edit-form-row,
+html .modal-sheet .group-card > .edit-lyrics-wrap,
+html .modal-sheet .group-card > .edit-lyrics-wrap + .edit-form-row,
+html .modal-sheet .group-card > .swatch-row.hig-row-sep {
+  border-top: 0 !important;
+}
+html .modal-sheet .group-card > .group-row + .group-row::before,
+html .modal-sheet .group-card > .add-url-row + .group-row::before,
+html .modal-sheet .group-card > .edit-form-row + .edit-form-row::before,
+html .modal-sheet .group-card > .edit-lyrics-wrap::before,
+html .modal-sheet .group-card > .edit-lyrics-wrap + .edit-form-row::before,
+html .modal-sheet .group-card > .swatch-row.hig-row-sep::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 16px !important;
+  right: 16px !important;
+  height: 0.5px !important;
+  background: var(--sheet-sep) !important;
+  pointer-events: none !important;
+}
+/* Inset separator past 30px icon tile + 12px gap + 16px left pad = 58px */
+html .modal-sheet .group-card > .group-row:has(.hig-badge) + .group-row:has(.hig-badge)::before,
+html .modal-sheet .group-card > .group-row:has(.menu-ico) + .group-row:has(.menu-ico)::before {
+  left: 58px !important;
+}
+
+/* Settings theme picker card spacing */
+html .modal-sheet .theme-picker-row {
+  padding: 16px 14px 14px !important;
+}
+html .modal-sheet .swatch-row.hig-row-sep {
+  position: relative !important;
+  min-height: var(--sheet-row-h) !important;
+  padding: 10px 16px !important;
+  margin: 0 !important;
+}
+
+/* addSheet URL row: clean borderless input + 32px accent circle */
+html .modal-sheet .add-url-row {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 54px !important;
+  padding: 8px 12px 8px 16px !important;
+  box-sizing: border-box !important;
+}
+html .modal-sheet .add-url-row .field {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 8px 4px 8px 0 !important;
+  margin: 0 !important;
+  font-size: 16px !important;
+  color: var(--text) !important;
+}
+html .modal-sheet .add-url-go {
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  font-size: 19px !important;
+  line-height: 1 !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+/* Single-field cards (createPlSheet, plActionSheet) */
+html .modal-sheet .sheet-field-card .field {
+  width: 100% !important;
+  min-height: var(--sheet-row-h) !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-size: 16px !important;
+  color: var(--text) !important;
+  box-sizing: border-box !important;
+}
+
+/* editSheet rows */
+html .modal-sheet .edit-form-row {
+  position: relative !important;
+  min-height: var(--sheet-row-h) !important;
+  padding: 0 16px !important;
+  gap: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+html .modal-sheet .edit-form-label {
+  flex: 0 0 106px !important;
+  font-size: 15.5px !important;
+  font-weight: 400 !important;
+  color: var(--text) !important;
+}
+html .modal-sheet .edit-form-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 12px 0 !important;
+  font-size: 15.5px !important;
+  color: var(--sheet-val) !important;
+  text-align: right !important;
+}
+html .modal-sheet .edit-form-input:focus {
+  color: var(--text) !important;
+}
+html .modal-sheet .edit-lyrics-wrap {
+  position: relative !important;
+  padding: 12px 16px !important;
+}
+html .modal-sheet .edit-lyrics-wrap .field {
+  width: 100% !important;
+  min-height: 112px !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  border: 0 !important;
+  background: rgba(120, 120, 128, 0.16) !important;
+  font-size: 14.5px !important;
+  line-height: 1.45 !important;
+  box-sizing: border-box !important;
+}
+
+/* confirmSheet & action buttons */
+html .modal-sheet .confirm-card-box {
+  padding: 18px 16px !important;
+}
+html .modal-sheet .confirm-msg {
+  margin: 0 !important;
+  font-size: 15.5px !important;
+  line-height: 1.45 !important;
+  color: var(--sheet-val) !important;
+  text-align: center !important;
+}
+html .modal-sheet .sheet-action-spacer {
+  margin-top: 14px !important;
+}
+html .modal-sheet .danger-btn {
+  width: 100% !important;
+  min-height: var(--sheet-row-h) !important;
+  border-radius: var(--sheet-radius) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  background: var(--sheet-card) !important;
+  color: #ff453a !important;
+  border: 0 !important;
+}
+html[data-theme="light"] .modal-sheet .danger-btn {
+  color: #ff3b30 !important;
+}
+html .modal-sheet .create-pl-inline-btn {
+  width: 100% !important;
+  min-height: var(--sheet-row-h) !important;
+  border-radius: var(--sheet-radius) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  margin-top: 14px !important;
+}
+
+/* Queue & lyrics toolbars */
+html .modal-sheet .queue-toggles {
+  margin: 6px 0 8px !important;
+  gap: 10px !important;
+}
+html .modal-sheet .lyrics-toolbar {
+  margin: 4px 0 12px !important;
+}
+
+/* Authentic iOS pill toggle switch inside sheets */
+html[data-theme="dark"] .modal-sheet .switch-slider {
+  background: #39393d !important;
+}
+html .modal-sheet .switch input:checked + .switch-slider {
+  background: #30d158 !important;
+}
+
+/* ============================================================================
+   MUSICA v11.63 — 100% Identical Sheet Chrome, Radius, Top Highlight & Margins
+   Overrides legacy sheet-compact (34px / double 16px pad) vs sheet-full diffs
+   ============================================================================ */
+html .modal-sheet,
+html .modal-sheet.sheet-full,
+html .modal-sheet.sheet-compact,
+html[data-theme="dark"] .modal-sheet.sheet-full,
+html[data-theme="dark"] .modal-sheet.sheet-compact,
+html[data-theme="light"] .modal-sheet.sheet-full,
+html[data-theme="light"] .modal-sheet.sheet-compact,
+html[data-theme="dark"] .modal-sheet.sheet-full.open,
+html[data-theme="dark"] .modal-sheet.sheet-compact.open,
+html[data-theme="light"] .modal-sheet.sheet-full.open,
+html[data-theme="light"] .modal-sheet.sheet-compact.open {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  padding: 0 !important;
+  border-radius: 38px 38px 0 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme="dark"] .modal-sheet.sheet-full,
+html[data-theme="dark"] .modal-sheet.sheet-compact,
+html[data-theme="dark"] .modal-sheet.sheet-full.open,
+html[data-theme="dark"] .modal-sheet.sheet-compact.open {
+  background: #000000 !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.72) !important;
+}
+
+html[data-theme="light"] .modal-sheet.sheet-full,
+html[data-theme="light"] .modal-sheet.sheet-compact,
+html[data-theme="light"] .modal-sheet.sheet-full.open,
+html[data-theme="light"] .modal-sheet.sheet-compact.open {
+  background: #f2f2f7 !important;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* Remove duplicate pseudo-grabber on compact sheets */
+html .modal-sheet::before,
+html .modal-sheet.sheet-compact::before,
+html .modal-sheet.sheet-full::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* 100% identical top rim highlight across full & compact sheets */
+html .modal-sheet::after,
+html .modal-sheet.sheet-compact::after,
+html .modal-sheet.sheet-full::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 38px 38px 0 0 !important;
+  padding: 1px !important;
+  pointer-events: none !important;
+  z-index: 8 !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+}
+html[data-theme="dark"] .modal-sheet::after,
+html[data-theme="dark"] .modal-sheet.sheet-compact::after,
+html[data-theme="dark"] .modal-sheet.sheet-full::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 8%, rgba(255, 255, 255, 0) 18%) !important;
+}
+html[data-theme="light"] .modal-sheet::after,
+html[data-theme="light"] .modal-sheet.sheet-compact::after,
+html[data-theme="light"] .modal-sheet.sheet-full::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.20) 8%, rgba(255, 255, 255, 0) 18%) !important;
+}
+
+/* Exact same 16px horizontal padding for ALL sheets' chrome and body */
+html .modal-sheet .sheet-chrome,
+html .modal-sheet.sheet-full > .sheet-chrome,
+html .modal-sheet.sheet-compact > .sheet-chrome {
+  padding: 0 16px 4px !important;
+  margin: 0 !important;
+}
+html .modal-sheet .sheet-body,
+html .modal-sheet.sheet-full > .sheet-body,
+html .modal-sheet.sheet-compact > .sheet-body {
+  padding: 6px 16px calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+  margin: 0 !important;
+}
+
+/* ============================================================================
+   MUSICA v11.64 — Polished iOS 26 Lyrics Sheet (#lyricsSheet)
+   ============================================================================ */
+html #lyricsSheet .lyrics-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 8px 0 14px !important;
+  padding: 0 2px !important;
+}
+html #lyricsSheet .lyrics-toolbar::before {
+  content: "СИНХРОНИЗАЦИЯ" !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--sheet-label) !important;
+  padding-left: 14px !important;
+}
+html #lyricsSheet .lyrics-stamp-pill {
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.15px !important;
+  color: var(--accent) !important;
+  background: var(--sheet-card) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.14s ease, opacity 0.14s ease !important;
+}
+html #lyricsSheet .lyrics-stamp-pill:active {
+  transform: scale(0.95) !important;
+  opacity: 0.78 !important;
+}
+
+html #lyricsSheet .lyrics-container {
+  background: var(--sheet-card) !important;
+  border-radius: var(--sheet-radius, 26px) !important;
+  border: 0 !important;
+  padding: 22px 20px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+html #lyricsSheet .lyric-line,
+html #lyricsSheet .lyrics-line,
+html #lyricsSheet .demo-lyric-line {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.35px !important;
+  text-align: left !important;
+  padding: 2px 0 !important;
+  transition: color 0.22s ease, opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html[data-theme="dark"] #lyricsSheet .lyric-line:not(.active),
+html[data-theme="dark"] #lyricsSheet .lyrics-line:not(.active),
+html[data-theme="dark"] #lyricsSheet .demo-lyric-line:not(.active) {
+  color: rgba(235, 235, 245, 0.34) !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] #lyricsSheet .lyric-line:not(.active),
+html[data-theme="light"] #lyricsSheet .lyrics-line:not(.active),
+html[data-theme="light"] #lyricsSheet .demo-lyric-line:not(.active) {
+  color: rgba(60, 60, 67, 0.30) !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] #lyricsSheet .lyric-line.active,
+html[data-theme="dark"] #lyricsSheet .lyrics-line.active,
+html[data-theme="dark"] #lyricsSheet .demo-lyric-line.active {
+  color: #ffffff !important;
+  transform: scale(1.015) !important;
+  transform-origin: left center !important;
+}
+html[data-theme="light"] #lyricsSheet .lyric-line.active,
+html[data-theme="light"] #lyricsSheet .lyrics-line.active,
+html[data-theme="light"] #lyricsSheet .demo-lyric-line.active {
+  color: #000000 !important;
+  transform: scale(1.015) !important;
+  transform-origin: left center !important;
+}
+
+/* Clean empty state card inside #lyricsSheet */
+html #lyricsSheet .lyrics-empty-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  padding: 28px 16px !important;
+  text-align: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html #lyricsSheet .lyrics-empty-text {
+  font-size: 15.5px !important;
+  line-height: 1.4 !important;
+  color: var(--sheet-val) !important;
+}
+html #lyricsSheet .lyrics-empty-btn {
+  min-height: 46px !important;
+  padding: 0 22px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+/* ============================================================================
+   MUSICA v11.65 — Unified Square Rounded Art & Balanced Mini-Player Layout
+   + Smooth Swipe-Down Collapse State for Fullscreen Player
+   ============================================================================ */
+/* Always rounded-square cover art in BOTH expanded & collapsed mini-player */
+html .mini-player .mini-art,
+html body.dock-collapsed .mini-player .mini-art {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+}
+html body.dock-collapsed .mini-player .mini-art {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  border-radius: 10px !important;
+}
+html .mini-player .mini-art .min-art,
+html .mini-player .mini-art img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 10px !important;
+  object-fit: cover !important;
+}
+
+/* Balanced padding, alignment & spacing in expanded mini-player */
+html .mini-player {
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 10px 0 8px !important;
+  gap: 10px !important;
+}
+html .mini-player .mini-info {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  text-align: left !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html .mini-player .mini-title {
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html .mini-player .mini-artist {
+  font-size: 12px !important;
+  font-weight: 450 !important;
+  line-height: 1.18 !important;
+  margin-top: 1px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html .mini-player .mini-controls {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  margin: 0 !important;
+}
+html .mini-player .mini-prev,
+html .mini-player .mini-play,
+html .mini-player .mini-next {
+  width: 32px !important;
+  height: 32px !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html .mini-player .mini-play svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+html .mini-player .mini-prev svg,
+html .mini-player .mini-next svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Balanced padding in collapsed mini-player (matching expanded) */
+html body.dock-collapsed .mini-player.visible {
+  padding: 0 10px 0 8px !important;
+  gap: 9px !important;
+}
+html body.dock-collapsed .mini-player .mini-controls {
+  gap: 0 !important;
+}
+html body.dock-collapsed .mini-player .mini-prev,
+html body.dock-collapsed .mini-player .mini-next {
+  width: 0 !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+html body.dock-collapsed .mini-player .mini-play {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+/* Keep blur backdrop intact while player sheet animates closed */
+.player-sheet.closing-to-mini .player-bg-blur {
+  display: block !important;
+}
+.player-sheet {
+  will-change: transform, border-radius, opacity;
+}
+
+/* v11.66: Ensure smooth 1:1 finger tracking during swipe-down */
+.player-sheet.is-dragging {
+  transition: none !important;
+}
+
+/* ============================================================================
+   MUSICA v11.67 — Apple Music Shape & Layout ONLY (existing bliks untouched)
+   Matched width/proportions between expanded mini-player & tab bar,
+   equal-height single-row collapsed dock, Prev+Play+Next in expanded,
+   Play in collapsed, rounded-square artwork in both states.
+   ============================================================================ */
+:root {
+  --dock-shared-w: min(calc(100% - 36px), 388px);
+  --dock-tabbar-h: 62px;
+  --dock-mini-h: 54px;
+  --dock-orb-size: 54px;
+  --dock-row-gap: 9px;
+}
+
+/* Tab bar: compact 3-tab floating capsule (keeps exact shape, height, radius & bliks) */
+html .nav-dock {
+  width: min(calc(100% - 76px), 296px) !important;
+  bottom: var(--dock-bottom) !important;
+}
+html .tabbar {
+  height: var(--dock-tabbar-h) !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+}
+html .tab-thumb {
+  top: 4px !important;
+  left: 4px !important;
+  height: calc(100% - 8px) !important;
+  width: calc((100% - 8px) / 3) !important;
+  border-radius: 999px !important;
+}
+
+/* Expanded mini-player: exact same width, crisp 10px gap above tab bar */
+html .mini-player {
+  width: var(--dock-shared-w) !important;
+  height: var(--dock-mini-h) !important;
+  bottom: calc(var(--dock-bottom) + var(--dock-tabbar-h) + 10px) !important;
+  padding: 0 10px 0 9px !important;
+  gap: 11px !important;
+  border-radius: 999px !important;
+}
+html .mini-player .mini-art {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  border-radius: 9px !important;
+}
+html .mini-player .mini-art .min-art,
+html .mini-player .mini-art img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 9px !important;
+  object-fit: cover !important;
+}
+html .mini-player .mini-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  flex: 0 0 auto !important;
+}
+html .mini-player .mini-prev,
+html .mini-player .mini-play,
+html .mini-player .mini-next {
+  width: 34px !important;
+  height: 34px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+html .mini-player .mini-play svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+html .mini-player .mini-prev svg,
+html .mini-player .mini-next svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+
+/* Collapsed single row: left orb + centered mini-player + right orb (equal height 54px) */
+html .dock-mini-orbs {
+  width: var(--dock-shared-w) !important;
+  height: var(--dock-orb-size) !important;
+  bottom: var(--dock-bottom) !important;
+}
+html .dock-orb-btn {
+  width: var(--dock-orb-size) !important;
+  height: var(--dock-orb-size) !important;
+  border-radius: 50% !important;
+}
+html body.dock-collapsed .mini-player.visible {
+  bottom: var(--dock-bottom) !important;
+  height: var(--dock-orb-size) !important;
+  width: min(calc(100% - 36px - var(--dock-orb-size) - var(--dock-orb-size) - 18px), 262px) !important;
+  padding: 0 10px 0 9px !important;
+  gap: 10px !important;
+  border-radius: 999px !important;
+  transform: translate3d(-50%, 0, 0) !important;
+}
+html body.dock-collapsed .mini-player .mini-art {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  border-radius: 9px !important;
+}
+html body.dock-collapsed .mini-player .mini-controls {
+  gap: 0 !important;
+}
+html body.dock-collapsed .mini-player .mini-prev,
+html body.dock-collapsed .mini-player .mini-next {
+  width: 0 !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+html body.dock-collapsed .mini-player .mini-play {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+/* Existing ::before glass rim inherits the updated pill/circle shapes cleanly */
+html :is(.tabbar, .mini-player, .dock-orb-btn)::before {
+  border-radius: inherit !important;
+}
+
+/* ============================================================================
+   MUSICA v11.69 — Optional 4th Tab (Favorites / Playlists)
+   Compact 3-tab capsule by default; smoothly widens when 4th tab is enabled
+   ============================================================================ */
+html body:not(.has-extra-tab) #extraTabBtn {
+  display: none !important;
+}
+html body.has-extra-tab #extraTabBtn {
+  display: flex !important;
+}
+html .nav-dock {
+  transition: width 0.30s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+html body.has-extra-tab .nav-dock {
+  width: var(--dock-shared-w) !important;
+}
+html body.has-extra-tab .tab-thumb {
+  width: calc((100% - 8px) / 4) !important;
+}
+
+/* v11.70: Fix 4th tab wrapping to row 2 */
+html body:not(.has-extra-tab) .tabbar {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html body.has-extra-tab .tabbar {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+html .tabbar .tabbtn {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+html .tabbar .tabbtn span {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html body.has-extra-tab .tabbar .tabbtn {
+  font-size: 10.5px !important;
+}
+
+/* ============================================================================
+   MUSICA v11.71 — Apple Music Fullscreen Player Layout & Spacing ONLY
+   (cover style, colors & all 5 footer buttons preserved)
+   ============================================================================ */
+html .player-sheet {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 28px calc(env(safe-area-inset-bottom, 0px) + 22px) !important;
+  box-sizing: border-box !important;
+}
+html .player-sheet .player-grabber-btn {
+  flex: 0 0 auto !important;
+  margin: 0 auto 4px !important;
+  padding: 6px 24px 10px !important;
+}
+html .player-sheet .player-art-col {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px 0 18px !important;
+}
+html .player-sheet .player-ctrl-col {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 390px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+html .player-sheet .player-meta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  margin: 0 0 16px !important;
+}
+html .player-sheet .player-meta-text {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+html .player-sheet .player-meta-text h2 {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.35px !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+}
+html .player-sheet .player-meta-text p {
+  font-size: 18px !important;
+  font-weight: 450 !important;
+  letter-spacing: -0.2px !important;
+  line-height: 1.24 !important;
+  margin: 2px 0 0 !important;
+}
+html .player-sheet .player-meta-actions {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+html .player-sheet .player-progress-wrap {
+  margin: 0 0 6px !important;
+}
+html .player-sheet .seek-range {
+  height: 6px !important;
+}
+html .player-sheet .time-row {
+  margin-top: 6px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html .player-sheet .controls-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 22px !important;
+  margin: 28px 0 30px !important;
+}
+html .player-sheet .ctrl-btn.skip {
+  width: 52px !important;
+  height: 52px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+html .player-sheet .ctrl-btn.skip svg {
+  width: 34px !important;
+  height: 34px !important;
+}
+html .player-sheet .ctrl-btn.play-main {
+  width: 68px !important;
+  height: 68px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+html .player-sheet .ctrl-btn.play-main svg {
+  width: 44px !important;
+  height: 44px !important;
+}
+html .player-sheet .player-footer-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 4px 6px 0 !important;
+  margin: 0 !important;
+}
+html .player-sheet .player-icon-btn {
+  width: 42px !important;
+  height: 42px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+html .player-sheet .player-icon-btn svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+
+/* v11.72: Pixel-exact icon & label vertical alignment across ALL tabbar items */
+html .tabbar .tabbtn,
+html body.has-extra-tab #extraTabBtn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 0 2px !important;
+  margin: 0 !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+html .tabbar .tabbtn svg,
+html body.has-extra-tab #extraTabBtn svg {
+  width: 22px !important;
+  height: 22px !important;
+  flex: 0 0 22px !important;
+  display: block !important;
+  margin: 0 !important;
+}
+html .tabbar .tabbtn span,
+html body.has-extra-tab #extraTabBtn span {
+  display: block !important;
+  font-size: 10.5px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.01em !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+
+/* ============================================================================
+   MUSICA v11.73 — Higher Apple Music Player Position + Pixel-Locked Tabbar Grid
+   ============================================================================ */
+/* 1) Lift all fullscreen player controls higher up to match Apple Music */
+html .player-sheet {
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 28px calc(env(safe-area-inset-bottom, 0px) + 52px) !important;
+}
+html .player-sheet .player-art-col {
+  padding: 2px 0 12px !important;
+}
+html .player-sheet .player-meta {
+  margin: 0 0 14px !important;
+}
+html .player-sheet .controls-row {
+  margin: 22px 0 34px !important;
+}
+html .player-sheet .player-footer-row {
+  padding: 0 6px 0 !important;
+}
+
+/* 2) Mathematical 2-row grid lock on ALL tabbar items (zero vertical drift) */
+html .tabbar .tabbtn,
+html body.has-extra-tab #extraTabBtn {
+  display: grid !important;
+  grid-template-rows: 22px 12px !important;
+  align-content: center !important;
+  justify-items: center !important;
+  align-items: center !important;
+  row-gap: 3px !important;
+  padding: 0 2px !important;
+  margin: 0 !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+html .tabbar .tabbtn svg,
+html body.has-extra-tab #extraTabBtn svg {
+  width: 22px !important;
+  height: 22px !important;
+  display: block !important;
+  margin: 0 !important;
+  place-self: center !important;
+}
+html .tabbar .tabbtn span,
+html body.has-extra-tab #extraTabBtn span {
+  display: block !important;
+  height: 12px !important;
+  line-height: 12px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  align-self: center !important;
+}
+html .tabbar:not(.dragging) .tabbtn.active span,
+html body.has-extra-tab .tabbar:not(.dragging) #extraTabBtn.active span {
+  font-weight: 600 !important;
+}
+
+/* ============================================================================
+   MUSICA v11.74 — Raise Player Bottom Buttons Higher + Tab-Pop Animations
+   for Favorites & Playlists
+   ============================================================================ */
+html .player-sheet {
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 28px calc(env(safe-area-inset-bottom, 0px) + 74px) !important;
+}
+html .player-sheet .player-footer-row {
+  margin: 0 0 8px !important;
+  padding: 0 6px !important;
+}
+html .player-sheet .controls-row {
+  margin: 22px 0 36px !important;
+}
+
+@keyframes tabPopFav {
+  0% { transform: scale(1) translateY(0); }
+  28% { transform: scale(1.22) translateY(-2.5px); }
+  52% { transform: scale(0.92) translateY(0); }
+  74% { transform: scale(1.12) translateY(-1px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes tabPopPl {
+  0% { transform: scale(1) translateY(0) rotate(0deg); }
+  32% { transform: scale(1.16) translateY(-2.5px) rotate(-6deg); }
+  62% { transform: scale(0.96) translateY(0) rotate(3deg); }
+  100% { transform: scale(1) translateY(0) rotate(0deg); }
+}
+#tabBar [data-tab="favorites"].tab-pop svg {
+  animation: tabPopFav 0.50s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+#tabBar [data-tab="playlists"].tab-pop svg {
+  animation: tabPopPl 0.48s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+/* v11.74: Hide promoted 4th-tab section from Library list (no duplicates) */
+html[data-extra-tab="playlists"] .lib-rows .lib-card[data-lib="playlists"],
+html[data-extra-tab="favorites"] .lib-rows .lib-card[data-lib="favorites"] {
+  display: none !important;
+}
+
+/* ============================================================================
+   MUSICA v11.75 — Remove Native <select> Glass Bubble & Browser UI Remnants
+   ============================================================================ */
+.track-more-wrap {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  border-radius: 50% !important;
+}
+.track-more-wrap .track-more {
+  pointer-events: none !important;
+}
+.track-more-select {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 2 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+}
+html .track-more {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  transition: background-color 0.12s ease !important;
+}
+html[data-theme="dark"] .track-more:active {
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+html[data-theme="light"] .track-more:active {
+  background: rgba(0, 0, 0, 0.065) !important;
+}
+html .section-row .text-btn,
+html #homeSeeAllBtn {
+  position: relative !important;
+  z-index: 2 !important;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* Global cleanup of browser artifacts (highlights, outlines, scrollbars, callouts, drag) */
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+:focus, :focus-visible {
+  outline: none !important;
+  box-shadow: none;
+}
+html, body {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  overscroll-behavior: none !important;
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+}
+select {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  display: none !important;
+  -webkit-appearance: none !important;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+img, a, button, svg {
+  -webkit-user-drag: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* === MUSICA v11.74: Strict Dark/Light Geometry & Optical Parity === */
+
+/* 1) Eliminate dark-only border on .tab-thumb (matches light box-model 1:1) */
+html[data-theme="dark"] .tab-thumb,
+html[data-theme="light"] .tab-thumb {
+  border: none !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="dark"] .tabbar.dragging .tab-thumb,
+html[data-theme="light"] .tabbar.dragging .tab-thumb {
+  border: none !important;
+  box-sizing: border-box !important;
+}
+
+/* 2) Unify card & icon tile surfaces so dark mode doesn't vanish into #000000 */
+html[data-theme="dark"] :is(.cat-row, .playlist-card, .search-card) {
+  background-color: #1c1c1e !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] :is(.cat-row, .playlist-card, .search-card) {
+  background-color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+/* Fix invisible black-on-dark .cat-row-ico tile (was rgba(0,0,0,0.34)) */
+html[data-theme="dark"] .cat-row-ico {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .cat-row-ico {
+  background-color: rgba(118, 118, 128, 0.12) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 3) Match playlist folder depth & contrast between dark and light themes */
+html[data-theme="dark"] .pl-folder-back {
+  color: #3a3a40 !important;
+}
+html[data-theme="light"] .pl-folder-back {
+  color: #e1e4ea !important;
+}
+html[data-theme="dark"] .pl-folder-front {
+  color: #1c1c1e !important;
+  filter: drop-shadow(0 -0.5px 0 rgba(255, 255, 255, 0.10)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45)) !important;
+}
+html[data-theme="light"] .pl-folder-front {
+  color: #ffffff !important;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.06)) !important;
+}
+
+/* 4) Identical border-width & box-sizing on dock pills, orbs & topbar buttons */
+html[data-theme="dark"] :is(.tabbar, .mini-player, .dock-orb-btn, .circle-btn, .back-btn),
+html[data-theme="light"] :is(.tabbar, .mini-player, .dock-orb-btn, .circle-btn, .back-btn) {
+  box-sizing: border-box !important;
+  border-width: 0.5px !important;
+  border-style: solid !important;
+}
+html[data-theme="dark"] :is(.tabbar, .mini-player, .dock-orb-btn) {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.34) !important;
+}
+html[data-theme="light"] :is(.tabbar, .mini-player, .dock-orb-btn) {
+  border-color: rgba(0, 0, 0, 0.07) !important;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.55),
+    0 6px 20px rgba(0, 0, 0, 0.08) !important;
+}
+html[data-theme="dark"] :is(.circle-btn, .back-btn) {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 4px 14px rgba(0, 0, 0, 0.32) !important;
+}
+html[data-theme="light"] :is(.circle-btn, .back-btn) {
+  border-color: rgba(0, 0, 0, 0.07) !important;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.65),
+    0 4px 14px rgba(0, 0, 0, 0.07) !important;
+}
+/* Collapsed mini-player border parity */
+html[data-theme="dark"] body.dock-collapsed .mini-player.visible {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="light"] body.dock-collapsed .mini-player.visible {
+  border-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+/* ============================================================================
+   MUSICA v11.87 — Consolidated Final Layer (Library, Alignment, Glass & Press)
+   Combines v11.76–v11.86 into one conflict-free block; dark mode untouched.
+   ============================================================================ */
+
+/* 1. Library Toolbar & Native Stock iOS <select> Menus */
+html #libSub [hidden],
+html #libSub #libSubAction[hidden],
+html #libSub #libSubPill[hidden],
+html #libSub #libSubFilterWrap[hidden],
+html #libSub #libSubMoreWrap[hidden] {
+  display: none !important;
+}
+html #libSub .lib-sub-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+  pointer-events: auto !important;
+}
+html #libSub #libSubPill {
+  min-width: 44px !important;
+}
+html #libSub .lib-native-menu-wrap {
+  position: relative !important;
+  display: inline-flex;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px !important;
+  border-radius: 50% !important;
+}
+html #libSub .lib-native-menu-wrap > button.circle-btn {
+  pointer-events: none !important;
+}
+html #libSub .lib-native-menu-select {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 5 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+}
+html[data-theme="dark"] #libSub .lib-native-menu-select { color-scheme: dark; }
+html[data-theme="light"] #libSub .lib-native-menu-select { color-scheme: light; }
+html #libSub .lib-native-menu-wrap.has-filter::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 9px !important;
+  right: 9px !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: var(--accent, #0A84FF) !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+html #libSub .sort-bar,
+html .lib-card .lib-count.is-zero {
+  display: none !important;
+}
+html #libSubBody .empty-state {
+  padding: 64px 32px !important;
+  text-align: center !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  color: var(--text-secondary) !important;
+}
+
+/* 2. Pinned Toolbars & Content-Only Push Animation (never traps position:fixed) */
+html .ios-nav-toolbar,
+html #libSub .lib-sub-toolbar {
+  top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  padding: 6px max(20px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)) !important;
+}
+@keyframes libSubContentPushIn {
+  from { opacity: 0.65; transform: translate3d(24px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+html #libSub.lib-push-in > .lib-sub-large-title,
+html #libSub.lib-push-in > #libSubBody {
+  animation: libSubContentPushIn 0.26s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* 3. Inline Root Tab Titles (optical vertical center lock with 44px buttons) */
+html #view-home > .ios-large-title,
+html #libMain > .ios-large-title,
+html #view-search > .ios-large-title {
+  box-sizing: content-box !important;
+  padding-top: 6px !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 16px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  padding-right: 60px !important;
+  transform: translateY(1.5px) !important;
+}
+html #libMain > .ios-large-title {
+  padding-right: 108px !important;
+}
+html #libSub > .lib-sub-large-title {
+  padding-top: 54px !important;
+}
+
+/* 4. Unified Press Scale (1.07) & Dark-Mode Glow Across All Toolbar Buttons */
+html :is(.circle-btn, .back-btn, #openSettingsBtn, #openAddFromSearch, #libBack, .ios-nav-toolbar-group) {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, box-shadow 0.22s ease !important;
+}
+html :is(#openSettingsBtn, #openAddFromSearch, #libBack, .circle-btn, .back-btn):active,
+html .ios-nav-toolbar-group:has(> button.circle-btn:active),
+html .ios-nav-toolbar-group:has(.lib-native-menu-select:active),
+html #libSub .lib-sub-more-standalone:has(.lib-native-menu-select:active) > button.circle-btn,
+html #libSub .lib-sub-more-standalone:active > button.circle-btn {
+  transform: scale(1.07) !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] :is(#openSettingsBtn, #openAddFromSearch, #libBack, .circle-btn, .back-btn):active,
+html[data-theme="dark"] .ios-nav-toolbar-group:has(> button.circle-btn:active),
+html[data-theme="dark"] .ios-nav-toolbar-group:has(.lib-native-menu-select:active),
+html[data-theme="dark"] #libSub .lib-sub-more-standalone:has(.lib-native-menu-select:active) > button.circle-btn,
+html[data-theme="dark"] #libSub .lib-sub-more-standalone:active > button.circle-btn {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.28), 0 8px 24px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* 5. Light Mode ONLY — Dual Black/White Rim Highlights (NO DROP SHADOW) */
+html[data-theme="light"] .tabbar,
+html[data-theme="light"] .mini-player,
+html[data-theme="light"] .dock-orb-btn,
+html[data-theme="light"] .ios-nav-toolbar-group,
+html[data-theme="light"] #openSettingsBtn,
+html[data-theme="light"] #openAddFromSearch,
+html[data-theme="light"] #libBack,
+html[data-theme="light"] #libSub .lib-sub-more-standalone > button.circle-btn,
+html[data-theme="light"] .back-btn {
+  background: rgba(255, 255, 255, 0.68) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.09) !important;
+  box-shadow:
+    inset 0 1.25px 0 rgba(255, 255, 255, 1),
+    inset 0 -1.25px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75) !important;
+}
+html[data-theme="light"] .tabbar::before,
+html[data-theme="light"] .mini-player::before,
+html[data-theme="light"] .dock-orb-btn::before,
+html[data-theme="light"] .ios-nav-toolbar-group::before,
+html[data-theme="light"] #openSettingsBtn::before,
+html[data-theme="light"] #openAddFromSearch::before,
+html[data-theme="light"] #libBack::before,
+html[data-theme="light"] #libSub .lib-sub-more-standalone > button.circle-btn::before,
+html[data-theme="light"] .back-btn::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  padding: 1.5px !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.10) 0%,
+    rgba(255, 255, 255, 1) 14%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 1) 86%,
+    rgba(0, 0, 0, 0.10) 100%
+  ) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+}
+html[data-theme="light"] .tab-thumb {
+  background: rgba(0, 0, 0, 0.065) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .ios-nav-toolbar-group:has(> button.circle-btn:active),
+html[data-theme="light"] .ios-nav-toolbar-group:has(.lib-native-menu-select:active),
+html[data-theme="light"] #openSettingsBtn:active,
+html[data-theme="light"] #openAddFromSearch:active,
+html[data-theme="light"] #libBack:active,
+html[data-theme="light"] #libSub .lib-sub-more-standalone:has(.lib-native-menu-select:active) > button.circle-btn,
+html[data-theme="light"] #libSub .lib-sub-more-standalone:active > button.circle-btn,
+html[data-theme="light"] .back-btn:active {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(0, 0, 0, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.90),
+    inset 1px 0 0 rgba(0, 0, 0, 0.12),
+    inset -1px 0 0 rgba(0, 0, 0, 0.12) !important;
+}
+
+/* 6. Hard Reset — Inner Capsule Buttons 100% Transparent (Both Themes) */
+html[data-theme="dark"] .ios-nav-toolbar-group > button.circle-btn,
+html[data-theme="dark"] .ios-nav-toolbar-group > button.circle-btn:active,
+html[data-theme="light"] .ios-nav-toolbar-group > button.circle-btn,
+html[data-theme="light"] .ios-nav-toolbar-group > button.circle-btn:active,
+html[data-theme="dark"] .ios-nav-toolbar-group > .lib-native-menu-wrap > button.circle-btn,
+html[data-theme="dark"] .ios-nav-toolbar-group > .lib-native-menu-wrap > button.circle-btn:active,
+html[data-theme="light"] .ios-nav-toolbar-group > .lib-native-menu-wrap > button.circle-btn,
+html[data-theme="light"] .ios-nav-toolbar-group > .lib-native-menu-wrap > button.circle-btn:active,
+html[data-theme="dark"] #shuffleAllBtn,
+html[data-theme="dark"] #shuffleAllBtn:active,
+html[data-theme="dark"] #openAddFromLib,
+html[data-theme="dark"] #openAddFromLib:active,
+html[data-theme="light"] #shuffleAllBtn,
+html[data-theme="light"] #shuffleAllBtn:active,
+html[data-theme="light"] #openAddFromLib,
+html[data-theme="light"] #openAddFromLib:active,
+html[data-theme="dark"] #libSub .ios-nav-toolbar-group > #libSubAction,
+html[data-theme="dark"] #libSub .ios-nav-toolbar-group > #libSubAction:active,
+html[data-theme="light"] #libSub .ios-nav-toolbar-group > #libSubAction,
+html[data-theme="light"] #libSub .ios-nav-toolbar-group > #libSubAction:active {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+}
+html .ios-nav-toolbar-group > button.circle-btn::before,
+html .ios-nav-toolbar-group > button.circle-btn::after,
+html .ios-nav-toolbar-group > .lib-native-menu-wrap > button.circle-btn::before,
+html .ios-nav-toolbar-group > .lib-native-menu-wrap > button.circle-btn::after,
+html #shuffleAllBtn::before,
+html #openAddFromLib::before,
+html #libSub #libSubAction::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* ============================================================================
+   MUSICA v11.88 — Monochrome Library Icons & Centered Empty-State Icons
+   ============================================================================ */
+html[data-theme="dark"] #libMain .lib-card .lib-ico {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+html[data-theme="light"] #libMain .lib-card .lib-ico {
+  color: rgba(0, 0, 0, 0.88) !important;
+}
+html #libSubBody .empty-state {
+  min-height: 52vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  padding: 40px 32px !important;
+  text-align: center !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  color: var(--text-secondary) !important;
+}
+html #libSubBody .empty-state .empty-state-ico {
+  width: 54px !important;
+  height: 54px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+html[data-theme="dark"] #libSubBody .empty-state .empty-state-ico {
+  color: rgba(255, 255, 255, 0.28) !important;
+}
+html[data-theme="light"] #libSubBody .empty-state .empty-state-ico {
+  color: rgba(0, 0, 0, 0.24) !important;
+}
+html #libSubBody .empty-state .empty-state-ico svg {
+  width: 52px !important;
+  height: 52px !important;
+  display: block !important;
+}
+
+/* ============================================================================
+   MUSICA v11.89 — Monochrome Icons in Search Smart Rows & Categories
+   ============================================================================ */
+html[data-theme="dark"] .search-smart-ico,
+html[data-theme="dark"] .cat-row-ico {
+  color: rgba(255, 255, 255, 0.90) !important;
+}
+html[data-theme="light"] .search-smart-ico,
+html[data-theme="light"] .cat-row-ico {
+  color: rgba(0, 0, 0, 0.86) !important;
+}
+
+/* ============================================================================
+   MUSICA v11.90 — Unified Empty States & Monochrome Menu Icons
+   (Destructive .danger-text actions stay red.)
+   ============================================================================ */
+html :is(#searchResults, #queueList, #plPickerList) .empty-state {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  padding: 40px 24px !important;
+  text-align: center !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  color: var(--text-secondary) !important;
+}
+html :is(#searchResults, #queueList, #plPickerList) .empty-state .empty-state-ico {
+  width: 46px !important;
+  height: 46px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-theme="dark"] :is(#searchResults, #queueList, #plPickerList) .empty-state .empty-state-ico {
+  color: rgba(255, 255, 255, 0.28) !important;
+}
+html[data-theme="light"] :is(#searchResults, #queueList, #plPickerList) .empty-state .empty-state-ico {
+  color: rgba(0, 0, 0, 0.24) !important;
+}
+html :is(#searchResults, #queueList, #plPickerList) .empty-state .empty-state-ico svg {
+  width: 44px !important;
+  height: 44px !important;
+  display: block !important;
+}
+html[data-theme="dark"] .menu-ico:not(.danger-text) {
+  color: rgba(255, 255, 255, 0.90) !important;
+}
+html[data-theme="light"] .menu-ico:not(.danger-text) {
+  color: rgba(0, 0, 0, 0.86) !important;
 }

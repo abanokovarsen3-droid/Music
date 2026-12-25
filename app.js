@@ -534,9 +534,13 @@ async function reloadData() {
 
 function getTrack(id) { return tracks.find((t) => t.id === id) || null; }
 function artHtml(track) { return track && track.cover ? `<img src="${track.cover}" alt="" decoding="async" loading="lazy">` : ICON_NOTE; }
+const MINIMAL_COVER_SVG = '<svg class="min-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="1.35" opacity="0.26"/><circle cx="32" cy="32" r="14.5" stroke="currentColor" stroke-width="1.15" opacity="0.18"/><circle cx="32" cy="32" r="7.5" stroke="currentColor" stroke-width="1.35" opacity="0.42"/><circle cx="32" cy="32" r="2.2" fill="currentColor" opacity="0.58"/></svg>';
+function monogramTileHtml(track, cls = 'min-art') {
+  return `<div class="${cls}" aria-hidden="true">${MINIMAL_COVER_SVG}</div>`;
+}
 function thumbArtHtml(track) {
   const src = track && (track.coverThumb || track.cover);
-  return src ? `<img src="${src}" alt="" decoding="async" loading="lazy">` : ICON_NOTE;
+  return src ? `<img src="${src}" alt="" decoding="async" loading="lazy">` : monogramTileHtml(track, 'min-art min-art-sm');
 }
 function trackRowHtml(t, opts = {}) {
   const isPlaying = t.id === currentTrackId;
@@ -647,6 +651,7 @@ function deleteCategory(name) {
 
 function updateCounts() {
   $('cntPlaylists').textContent = playlists.length;
+  updateLibZeroCounts();
   $('cntFavorites').textContent = tracks.filter((t) => t.favorite).length;
   $('cntAlbums').textContent = new Set(tracks.map((t) => (t.album || '').trim()).filter(Boolean)).size;
   $('cntArtists').textContent = new Set(tracks.map((t) => (t.artist || 'Неизвестный исполнитель').trim()).filter(Boolean)).size;
@@ -663,18 +668,16 @@ function updateNetworkUI() {
 
 function renderHome() {
   const c = $('homeContent');
+  const homeView = $('view-home');
+  if (homeView) homeView.classList.remove('home-carousel-active');
   syncBackupReminderUI();
+
   if (!tracks.length) {
     c.innerHTML = `
       <div class="welcome-card">
         <h3>Добро пожаловать в Музыку</h3>
         <p>Импортируйте MP3 или M4A из «Файлов» или добавьте ссылку — музыка сохранится на устройстве и работает без интернета.</p>
         <button class="wbtn" id="welcomeAddBtn">＋ Добавить первую песню</button>
-      </div>
-      <h2 class="section-title">Недавно слушали</h2>
-      <p class="section-sub">Здесь появятся ваши треки</p>
-      <div class="h-scroll">
-        <div class="sq-card"><div class="sq-art">${ICON_NOTE}</div><div class="sq-title" style="color:var(--text-secondary)">Пусто</div></div>
       </div>`;
     const wb = $('welcomeAddBtn');
     if (wb) wb.onclick = () => openModal('addSheet');
@@ -683,14 +686,13 @@ function renderHome() {
 
   if (tracks.length < 3) {
     c.innerHTML = `
-      <h2 class="section-title" style="margin-top:6px">Недавно добавлено</h2>
-      <p class="section-sub" style="margin-bottom:14px">Ваша коллекция</p>
+      <h2 class="section-title" style="margin-top:6px">Новинки</h2>
       <div class="track-list" style="background:var(--surface);border-radius:18px;padding:4px 14px;border:none;box-shadow:none;margin-bottom:18px">
         ${tracks.map((t) => trackRowHtml(t)).join('')}
       </div>
       <div class="welcome-card" style="background:var(--surface);border:none;color:var(--text);box-shadow:none">
         <h3 style="font-size:18px">Добавь больше музыки</h3>
-        <p style="color:var(--text-secondary)">Когда в медиатеке будет 3+ трека, здесь появятся подборки «Для вас» и «Недавно слушали».</p>
+        <p style="color:var(--text-secondary)">Когда в медиатеке будет 3+ трека, здесь появится карусель подборок.</p>
         <button class="wbtn" id="homeMoreAddBtn" style="background:var(--accent);color:#fff">＋ Добавить треки</button>
       </div>`;
     const mb = $('homeMoreAddBtn');
@@ -698,42 +700,152 @@ function renderHome() {
     return;
   }
 
+  const homeStyle = localStorage.getItem('musica_home_style') || 'carousel';
+  const isCarousel = homeStyle !== 'classic';
+  const heroMode = localStorage.getItem('musica_hero_mode') || 'recent';
   const forYou = [...tracks].sort((a, b) => ((b.playCount || 0) + (b.favorite ? 3 : 0)) - ((a.playCount || 0) + (a.favorite ? 3 : 0)) || (b.added || 0) - (a.added || 0)).slice(0, 8);
   const recentPlayed = [...tracks].filter((t) => t.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed).slice(0, 10);
   const recentList = recentPlayed.length ? recentPlayed : tracks.slice(0, 10);
   const newest = tracks.slice(0, 10);
+  const favList = tracks.filter((t) => t.favorite);
+  const topList = [...tracks].sort((a, b) => (b.playCount || 0) - (a.playCount || 0)).slice(0, 10);
+  const forgotList = [...tracks].sort((a, b) => (a.lastPlayed || 0) - (b.lastPlayed || 0)).slice(0, 10);
+
+  const modeDefs = [
+    { key: 'recent', label: 'Недавнее', list: recentList },
+    { key: 'fav', label: 'Любимое', list: favList },
+    { key: 'top', label: 'Топ', list: topList },
+    { key: 'forgot', label: 'Давно не слушал', list: forgotList }
+  ].filter((m) => m.list.length > 0);
+  const activeModeObj = modeDefs.find((m) => m.key === heroMode) || modeDefs[0];
+  const heroList = activeModeObj.list.slice(0, 8);
+
+  const fmtMeta = (t) => {
+    const parts = [];
+    if (t.playCount > 0) parts.push(`${t.playCount} просл.`);
+    if (t.duration && isFinite(t.duration) && t.duration > 0) parts.push(fmtTime(t.duration));
+    if (t.favorite) parts.push('Любимое');
+    return parts.join(' · ');
+  };
+
+  if (!isCarousel) {
+    c.innerHTML = `
+      <h2 class="section-title" style="margin-top:8px">Для вас</h2>
+      <p class="section-sub">На основе ваших предпочтений</p>
+      <div class="h-scroll">
+        ${forYou.map((t) => `
+          <button class="hero-card" data-play-id="${t.id}">
+            ${t.cover ? `<img src="${t.cover}" alt="" decoding="async" loading="lazy">` : monogramTileHtml(t, 'min-art min-art-lg')}
+            <div class="overlay">
+              <div class="t">${esc(t.title)}</div>
+              <div class="a">${esc(t.artist || 'Неизвестный исполнитель')}</div>
+            </div>
+          </button>`).join('')}
+      </div>
+      <div class="section-row">
+        <h2>Новинки</h2>
+        <button class="text-btn" id="homeSeeAllBtn">Все</button>
+      </div>
+      <div class="track-list">${newest.map(trackRowHtml).join('')}</div>`;
+    const seeAll = $('homeSeeAllBtn');
+    if (seeAll) seeAll.onclick = () => { switchTab('library'); openLibSub('all'); };
+    return;
+  }
 
   c.innerHTML = `
-    <h2 class="section-title" style="margin-top:8px">Для вас</h2>
-    <p class="section-sub">На основе ваших предпочтений</p>
-    <div class="h-scroll">
-      ${forYou.map((t) => `
-        <button class="hero-card" data-play-id="${t.id}">
-          ${t.cover ? `<img src="${t.cover}" alt="" decoding="async" loading="lazy">` : `<div class="art-placeholder">${ICON_NOTE}</div>`}
-          <div class="overlay">
-            <div class="t">${esc(t.title)}</div>
-            <div class="a">${esc(t.artist || 'Неизвестный исполнитель')}</div>
-          </div>
-        </button>`).join('')}
+    <div class="hs-wrap" id="homeHeroWrap">
+      <div class="hs-toolbar">
+        <div class="hs-modes" role="tablist" aria-label="Подборка">
+          ${modeDefs.map((m) => `<button type="button" class="hs-chip${m.key === activeModeObj.key ? ' is-active' : ''}" data-hs-mode="${m.key}">${esc(m.label)}</button>`).join('')}
+        </div>
+        <button type="button" class="hs-mix-btn" id="hhMixBtn" aria-label="Перемешать подборку">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg>
+          <span>Микс</span>
+        </button>
+      </div>
+
+      <div class="hs-track-rail" id="hsRail">
+        ${heroList.map((t, idx) => {
+                    const hasCover = !!t.cover;
+          const eyebrow = fmtMeta(t);
+          return `
+            <button type="button" class="hs-card${hasCover ? ' has-cover' : ''}" data-play-id="${t.id}" data-hs-idx="${idx}">
+              ${hasCover ? `<img class="hs-bg" src="${t.cover}" alt="" aria-hidden="true" decoding="async">` : ''}
+              <div class="hs-scrim" aria-hidden="true"></div>
+              <div class="hs-card-inner">
+                <div class="hs-art">
+                  ${hasCover ? `<img src="${t.cover}" alt="" decoding="async">` : monogramTileHtml(t, 'min-art min-art-hs')}
+                </div>
+                <div class="hs-info">
+                  ${eyebrow ? `<div class="hs-eyebrow">${esc(eyebrow)}</div>` : ''}
+                  <div class="hs-title">${esc(t.title)}</div>
+                  <div class="hs-artist">${esc(t.artist || 'Неизвестный исполнитель')}</div>
+                </div>
+                <span class="hs-play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>
+                </span>
+              </div>
+            </button>`;
+        }).join('')}
+      </div>
+
+      <div class="hs-dots" id="hsDots" aria-hidden="true">
+        ${heroList.map((_, idx) => `<span class="hs-dot${idx === 0 ? ' is-active' : ''}"></span>`).join('')}
+      </div>
     </div>
 
-    <h2 class="section-title" style="margin-top:24px;margin-bottom:12px">Недавно слушали</h2>
-    <div class="h-scroll">
-      ${recentList.map((t) => `
-        <button class="sq-card" data-play-id="${t.id}">
-          <div class="sq-art">${thumbArtHtml(t)}</div>
-          <div class="sq-title">${esc(t.title)}</div>
-          <div class="sq-artist">${esc(t.artist || 'Неизвестный исполнитель')}</div>
-        </button>`).join('')}
-    </div>
-
-    <div class="section-row">
+    <div class="section-row" style="margin-top:20px">
       <h2>Новинки</h2>
       <button class="text-btn" id="homeSeeAllBtn">Все</button>
     </div>
     <div class="track-list">${newest.map(trackRowHtml).join('')}</div>`;
+
   const seeAll = $('homeSeeAllBtn');
   if (seeAll) seeAll.onclick = () => { switchTab('library'); openLibSub('all'); };
+
+  c.querySelectorAll('[data-hs-mode]').forEach((btn) => {
+    btn.onclick = () => {
+      const key = btn.dataset.hsMode;
+      if (key && key !== activeModeObj.key) {
+        localStorage.setItem('musica_hero_mode', key);
+        renderHome();
+      }
+    };
+  });
+  const mixBtn = $('hhMixBtn');
+  if (mixBtn) {
+    mixBtn.onclick = () => {
+      const pool = heroList.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      if (pool.length && typeof playQueue === 'function') playQueue(pool, 0);
+      else if (pool.length && typeof playTrack === 'function') playTrack(pool[0].id);
+    };
+  }
+  const rail = $('hsRail');
+  const dotsWrap = $('hsDots');
+  if (rail && dotsWrap) {
+    const cards = [...rail.querySelectorAll('.hs-card')];
+    const dots = [...dotsWrap.querySelectorAll('.hs-dot')];
+    let rafId = 0;
+    const syncDots = () => {
+      rafId = 0;
+      if (!cards.length) return;
+      const left = rail.scrollLeft;
+      let bestIdx = 0, bestDist = Infinity;
+      for (let i = 0; i < cards.length; i++) {
+        const d = Math.abs(cards[i].offsetLeft - 16 - left);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      }
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === bestIdx));
+    };
+    rail.addEventListener('scroll', () => {
+      if (!rafId) rafId = requestAnimationFrame(syncDots);
+    }, { passive: true });
+    requestAnimationFrame(syncDots);
+  }
 }
 
 const IOS_CHEVRON = '<svg class="ios-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
@@ -752,6 +864,7 @@ function getSmartCollections() {
   const noCover = tracks.filter((t) => !t.cover);
   const noLyrics = tracks.filter((t) => !t.lyrics || !t.lyrics.trim());
   const rows = [
+    { key: 'smart:played', title: 'Недавно слушали', count: tracks.filter((t) => t.lastPlayed).length, icon: SMART_ICONS.recent },
     { key: 'smart:fav', title: 'Любимые', count: favs.length, icon: SMART_ICONS.fav },
     { key: 'smart:recent', title: 'Недавно добавлено', count: tracks.length, icon: SMART_ICONS.recent },
     { key: 'smart:top', title: 'Топ прослушиваний', count: top.length, icon: SMART_ICONS.top },
@@ -764,12 +877,48 @@ function getSmartCollections() {
 
 function getSmartCover(key) {
   let list = [];
-  if (key === 'smart:fav') list = tracks.filter((t) => t.favorite && t.cover);
+  if (key === 'smart:played') list = [...tracks].filter((t) => t.lastPlayed && t.cover).sort((a, b) => b.lastPlayed - a.lastPlayed);
+  else if (key === 'smart:fav') list = tracks.filter((t) => t.favorite && t.cover);
   else if (key === 'smart:recent') list = [...tracks].sort((a, b) => (b.added || 0) - (a.added || 0)).filter((t) => t.cover);
   else if (key === 'smart:top') list = tracks.filter((t) => (t.playCount || 0) > 0 && t.cover).sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
   else if (key === 'smart:forgotten') list = [...tracks].sort((a, b) => (a.lastPlayed || 0) - (b.lastPlayed || 0)).filter((t) => t.cover);
   else if (key === 'smart:nolyrics') list = tracks.filter((t) => (!t.lyrics || !t.lyrics.trim()) && t.cover);
   return list.length ? (list[0].coverThumb || list[0].cover) : null;
+}
+
+const CAT_STYLES = {
+  'фонк': { g: 'linear-gradient(135deg, #c9184a 0%, #590d22 100%)', ico: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>' },
+  'рэп': { g: 'linear-gradient(135deg, #f97316 0%, #9a3412 100%)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></svg>' },
+  'вайб': { g: 'linear-gradient(135deg, #7c3aed 0%, #312e81 100%)', ico: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.2L20 10.3l-5.9 2.1L12 18.6l-2.1-6.2L4 10.3l5.9-2.1L12 2z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>' },
+  'дорога': { g: 'linear-gradient(135deg, #0ea5e9 0%, #1e3a8a 100%)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" stroke="none"/></svg>' },
+  'спорт': { g: 'linear-gradient(135deg, #10b981 0%, #065f46 100%)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 6 14 3-7h4"/></svg>' },
+  'рок': { g: 'linear-gradient(135deg, #dc2626 0%, #450a0a 100%)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' },
+  'поп': { g: 'linear-gradient(135deg, #ec4899 0%, #831843 100%)', ico: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9.2-8.7C1.1 8.8 3.4 5 7.2 5c2.1 0 3.7 1.1 4.8 2.6C13.1 6.1 14.7 5 16.8 5c3.8 0 6.1 3.8 4.4 7.3C19 16.5 12 21 12 21z"/></svg>' },
+  'электро': { g: 'linear-gradient(135deg, #06b6d4 0%, #0e7490 100%)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 6v12"/><path d="M12 3v18"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>' }
+};
+const FALLBACK_CAT_GRADIENTS = [
+  'linear-gradient(135deg, #e11d48 0%, #881337 100%)',
+  'linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%)',
+  'linear-gradient(135deg, #9333ea 0%, #3b0764 100%)',
+  'linear-gradient(135deg, #ea580c 0%, #7c2d12 100%)',
+  'linear-gradient(135deg, #0d9488 0%, #134e4a 100%)',
+  'linear-gradient(135deg, #db2777 0%, #701a75 100%)'
+];
+const FALLBACK_CAT_ICONS = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 6v12"/><path d="M12 3v18"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+];
+function getCatStyle(name) {
+  const key = String(name || '').trim().toLowerCase();
+  if (CAT_STYLES[key]) return CAT_STYLES[key];
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return {
+    g: FALLBACK_CAT_GRADIENTS[h % FALLBACK_CAT_GRADIENTS.length],
+    ico: FALLBACK_CAT_ICONS[h % FALLBACK_CAT_ICONS.length]
+  };
 }
 
 function renderGenres() {
@@ -785,22 +934,41 @@ function renderGenres() {
   });
   const topArtists = [...artistMap.values()].sort((a, b) => b.count - a.count).slice(0, 10);
 
-  const gridHtml = `
-    <div class="search-card-grid">
-      ${rows.map((r) => {
-        const cov = getSmartCover(r.key);
+  // Smart collections as clean Apple Music-style grouped list (zero orphans, zero noisy "0"s)
+  const smartListHtml = `
+    <div class="search-smart-list">
+      ${rows.map((r) => `
+        <button type="button" class="search-smart-row" data-genre="${esc(r.key)}">
+          <span class="search-smart-ico">${r.icon}</span>
+          <span class="search-smart-title">${esc(r.title)}</span>
+          ${r.count > 0 ? `<span class="search-smart-count">${r.count}</span>` : ''}
+          <span class="search-smart-chev" aria-hidden="true">${IOS_CHEVRON}</span>
+        </button>`).join('')}
+    </div>
+  `;
+
+  // Categories as vibrant 2xN Apple Music gradient cards (odd last card spans full width — zero hole)
+  const allCats = getAllCategories();
+  const isOdd = allCats.length % 2 === 1;
+  const catsHtml = allCats.length ? `
+    <div class="ios-section-label">Категории</div>
+    <div class="am-cat-grid">
+      ${allCats.map((cat, idx) => {
+        const list = tracks.filter((t) => (t.category || '').trim().toLowerCase() === cat.toLowerCase());
+        const covObj = list.find((t) => t.coverThumb || t.cover);
+        const cov = covObj ? (covObj.coverThumb || covObj.cover) : null;
+        const st = getCatStyle(cat);
+        const wideCls = (isOdd && idx === allCats.length - 1) ? ' is-wide' : '';
         return `
-        <button class="search-card${cov ? ' has-art' : ''}" data-genre="${esc(r.key)}">
-          ${cov ? `<img class="search-card-art" src="${cov}" alt="" decoding="async" loading="lazy"><span class="search-card-scrim" aria-hidden="true"></span>` : ''}
-          <div class="search-card-top">
-            <span class="search-card-ico">${r.icon}</span>
-            <span class="search-card-count">${r.count}</span>
-          </div>
-          <span class="search-card-title">${esc(r.title)}</span>
+        <button type="button" class="am-cat-card${wideCls}" data-genre="${esc('cat:' + cat)}" style="background:${st.g}">
+          ${cov
+            ? `<img class="am-cat-art" src="${cov}" alt="" decoding="async" loading="lazy">`
+            : `<span class="am-cat-watermark" aria-hidden="true">${st.ico}</span>`}
+          <span class="am-cat-title">${esc(cat)}</span>
         </button>`;
       }).join('')}
     </div>
-  `;
+  ` : '';
 
   const artistsHtml = topArtists.length ? `
     <div class="ios-section-label">Исполнители</div>
@@ -814,28 +982,7 @@ function renderGenres() {
     </div>
   ` : '';
 
-  const allCats = getAllCategories();
-  const catsHtml = allCats.length ? `
-    <div class="ios-section-label">Категории</div>
-    <div class="search-card-grid">
-      ${allCats.map((cat) => {
-        const list = tracks.filter((t) => (t.category || '').trim().toLowerCase() === cat.toLowerCase());
-        const covObj = list.find((t) => t.coverThumb || t.cover);
-        const cov = covObj ? (covObj.coverThumb || covObj.cover) : null;
-        return `
-        <button class="search-card${cov ? ' has-art' : ''}" data-genre="${esc('cat:' + cat)}">
-          ${cov ? `<img class="search-card-art" src="${cov}" alt="" decoding="async" loading="lazy"><span class="search-card-scrim" aria-hidden="true"></span>` : ''}
-          <div class="search-card-top">
-            <span class="search-card-ico">${ICON_TAG}</span>
-            <span class="search-card-count">${list.length}</span>
-          </div>
-          <span class="search-card-title">${esc(cat)}</span>
-        </button>`;
-      }).join('')}
-    </div>
-  ` : '';
-
-  $('genreGrid').innerHTML = gridHtml + catsHtml + artistsHtml;
+  $('genreGrid').innerHTML = smartListHtml + catsHtml + artistsHtml;
 }
 
 function renderSearch() {
@@ -846,6 +993,7 @@ function renderSearch() {
   $('searchResults').style.display = showResults ? 'flex' : 'none';
   $('searchGenreHeader').style.display = activeGenre && !q ? 'flex' : 'none';
   const smartTitles = {
+    'smart:played': 'Недавно слушали',
     'smart:fav': 'Любимые',
     'smart:recent': 'Недавно добавлено',
     'smart:top': 'Топ прослушиваний',
@@ -860,7 +1008,8 @@ function renderSearch() {
   if (!showResults) return;
   let filtered;
   if (activeGenre && !q) {
-    if (activeGenre === 'smart:fav') filtered = tracks.filter((t) => t.favorite);
+    if (activeGenre === 'smart:played') filtered = [...tracks].filter((t) => t.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
+    else if (activeGenre === 'smart:fav') filtered = tracks.filter((t) => t.favorite);
     else if (activeGenre === 'smart:recent') filtered = [...tracks].sort((a, b) => (b.added || 0) - (a.added || 0));
     else if (activeGenre === 'smart:top') filtered = tracks.filter((t) => (t.playCount || 0) > 0).sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
     else if (activeGenre === 'smart:forgotten') filtered = [...tracks].sort((a, b) => (a.lastPlayed || 0) - (b.lastPlayed || 0));
@@ -874,7 +1023,7 @@ function renderSearch() {
   }
   $('searchResults').innerHTML = filtered.length
     ? filtered.map(trackRowHtml).join('')
-    : `<div class="empty-state">${activeGenre && !q ? `В подборке «${esc(label)}» пока нет треков.` : 'Ничего не найдено.'}</div>`;
+    : libEmptyHtml(activeGenre && !q ? 'music' : 'search', activeGenre && !q ? `В подборке «${esc(label)}» пока нет треков.` : 'Ничего не найдено.');
 
 }
 
@@ -900,13 +1049,196 @@ function bindSortSelect() {
   };
 }
 
+
+let libPlFilter = 'all';
+let libPlSort = 'name';
+let libTrackFilter = 'all';
+let libFavFilter = 'all';
+let libArtistSort = 'name';
+let libAlbumSort = 'name';
+
+
+const LIB_EMPTY_ICONS = {
+  music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v7m0 0l-3-3m3 3l3-3"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2c-.3 0-.6-.1-.85-.3C6.8 16.5 3.6 13.5 3.6 9.8 3.6 6.8 5.9 4.5 8.7 4.5c1.6 0 2.9.8 3.3 1.9.4-1.1 1.7-1.9 3.3-1.9 2.8 0 5.1 2.3 5.1 5.3 0 3.7-3.2 6.7-7.55 10.1-.25.2-.55.3-.85.3Z"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  playlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h10M4 11h10M4 16h6M17 15V6l4-1"/><circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"/></svg>',
+  album: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8M6 6h12"/><rect x="4" y="9" width="16" height="12" rx="2.5"/></svg>',
+  artist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>'
+};
+function libEmptyHtml(kind, textHtml) {
+  return `<div class="empty-state"><span class="empty-state-ico" aria-hidden="true">${LIB_EMPTY_ICONS[kind] || LIB_EMPTY_ICONS.music}</span><div>${textHtml}</div></div>`;
+}
+
+function updateLibZeroCounts() {
+  ['cntPlaylists', 'cntArtists', 'cntAlbums', 'cntFavorites', 'cntCategories', 'cntAll'].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    const n = parseInt(el.textContent, 10) || 0;
+    el.classList.toggle('is-zero', n === 0);
+  });
+}
+
+function setLibTrackSortOptions(sel, rerenderType) {
+  sel.innerHTML = [
+    `<option value="" selected disabled hidden>Сортировка</option>`,
+    `<option value="added">${sortMode === 'added' ? '✓ ' : ''}По дате</option>`,
+    `<option value="title">${sortMode === 'title' ? '✓ ' : ''}По названию</option>`,
+    `<option value="artist">${sortMode === 'artist' ? '✓ ' : ''}По артисту</option>`,
+    `<option value="plays">${sortMode === 'plays' ? '✓ ' : ''}Часто слушаемые</option>`,
+    `<option value="size">${sortMode === 'size' ? '✓ ' : ''}По размеру</option>`
+  ].join('');
+  sel.onchange = () => {
+    if (!sel.value) return;
+    sortMode = sel.value;
+    localStorage.setItem('musica_sort', sortMode);
+    sel.value = '';
+    openLibSub(rerenderType);
+  };
+}
+
+function syncLibSubToolbar(type) {
+  const pill = $('libSubPill');
+  const actionBtn = $('libSubAction');
+  const filterWrap = $('libSubFilterWrap');
+  const filterSel = $('libSubFilterSelect');
+  const moreWrap = $('libSubMoreWrap');
+  const moreSel = $('libSubMoreSelect');
+  const right = $('libSubRight');
+  if (!pill || !filterWrap || !filterSel || !moreWrap || !moreSel || !right) return;
+
+  // Hard reset: never leak previous section's options or visibility
+  pill.hidden = true;
+  filterWrap.hidden = true;
+  filterWrap.classList.remove('has-filter');
+  filterSel.innerHTML = '';
+  filterSel.onchange = null;
+  moreWrap.hidden = true;
+  moreSel.innerHTML = '';
+  moreSel.onchange = null;
+  if (moreWrap.parentNode !== right) right.appendChild(moreWrap);
+
+  const allowAction = (type === 'all' || type === 'downloaded' || type === 'playlists' || type === 'categories');
+  if (actionBtn) {
+    actionBtn.hidden = !allowAction;
+    actionBtn.style.display = allowAction ? 'inline-flex' : 'none';
+  }
+  const hasAction = allowAction && !!actionBtn;
+
+  if (type === 'playlists') {
+    pill.hidden = false;
+    filterWrap.hidden = false;
+    filterWrap.classList.toggle('has-filter', libPlFilter !== 'all');
+    filterSel.innerHTML = [
+      `<option value="all" ${libPlFilter === 'all' ? 'selected' : ''}>Все плейлисты</option>`,
+      `<option value="nonempty" ${libPlFilter === 'nonempty' ? 'selected' : ''}>Не пустые</option>`
+    ].join('');
+    filterSel.onchange = () => { libPlFilter = filterSel.value || 'all'; openLibSub('playlists'); };
+    moreWrap.hidden = false;
+    moreSel.innerHTML = [
+      `<option value="" selected disabled hidden>Сортировка</option>`,
+      `<option value="name">${libPlSort === 'name' ? '✓ ' : ''}Название</option>`,
+      `<option value="count">${libPlSort === 'count' ? '✓ ' : ''}По количеству</option>`
+    ].join('');
+    moreSel.onchange = () => {
+      if (!moreSel.value) return;
+      libPlSort = moreSel.value;
+      moreSel.value = '';
+      openLibSub('playlists');
+    };
+    return;
+  }
+
+  if (type === 'all' || type === 'downloaded') {
+    pill.hidden = false;
+    filterWrap.hidden = false;
+    filterWrap.classList.toggle('has-filter', libTrackFilter !== 'all');
+    filterSel.innerHTML = [
+      `<option value="all" ${libTrackFilter === 'all' ? 'selected' : ''}>Все треки</option>`,
+      `<option value="fav" ${libTrackFilter === 'fav' ? 'selected' : ''}>Избранное</option>`,
+      `<option value="cover" ${libTrackFilter === 'cover' ? 'selected' : ''}>С обложкой</option>`
+    ].join('');
+    filterSel.onchange = () => { libTrackFilter = filterSel.value || 'all'; openLibSub(type); };
+    moreWrap.hidden = false;
+    setLibTrackSortOptions(moreSel, type);
+    return;
+  }
+
+  if (type === 'favorites') {
+    pill.hidden = false;
+    filterWrap.hidden = false;
+    filterWrap.classList.toggle('has-filter', libFavFilter !== 'all');
+    filterSel.innerHTML = [
+      `<option value="all" ${libFavFilter === 'all' ? 'selected' : ''}>Все любимые</option>`,
+      `<option value="cover" ${libFavFilter === 'cover' ? 'selected' : ''}>С обложкой</option>`
+    ].join('');
+    filterSel.onchange = () => { libFavFilter = filterSel.value || 'all'; openLibSub('favorites'); };
+    moreWrap.hidden = false;
+    if (moreWrap.parentNode !== pill) pill.appendChild(moreWrap);
+    setLibTrackSortOptions(moreSel, 'favorites');
+    return;
+  }
+
+  if (type === 'artists') {
+    moreWrap.hidden = false;
+    moreSel.innerHTML = [
+      `<option value="" selected disabled hidden>Сортировка</option>`,
+      `<option value="name">${libArtistSort === 'name' ? '✓ ' : ''}По имени (А–Я)</option>`,
+      `<option value="count">${libArtistSort === 'count' ? '✓ ' : ''}По числу треков</option>`
+    ].join('');
+    moreSel.onchange = () => {
+      if (!moreSel.value) return;
+      libArtistSort = moreSel.value;
+      moreSel.value = '';
+      openLibSub('artists');
+    };
+    return;
+  }
+
+  if (type === 'albums') {
+    moreWrap.hidden = false;
+    moreSel.innerHTML = [
+      `<option value="" selected disabled hidden>Сортировка</option>`,
+      `<option value="name">${libAlbumSort === 'name' ? '✓ ' : ''}По названию (А–Я)</option>`,
+      `<option value="count">${libAlbumSort === 'count' ? '✓ ' : ''}По числу треков</option>`
+    ].join('');
+    moreSel.onchange = () => {
+      if (!moreSel.value) return;
+      libAlbumSort = moreSel.value;
+      moreSel.value = '';
+      openLibSub('albums');
+    };
+    return;
+  }
+
+  if (type === 'categories') {
+    if (hasAction) pill.hidden = false;
+    return;
+  }
+
+  // Detail views: category:*, playlist:*, album:*, artist:*
+  if (type.startsWith('category:') || type.startsWith('playlist:') || type.startsWith('album:') || type.startsWith('artist:')) {
+    moreWrap.hidden = false;
+    setLibTrackSortOptions(moreSel, type);
+    if (hasAction) pill.hidden = false;
+    return;
+  }
+
+  if (hasAction) pill.hidden = false;
+}
+
 function openLibSub(type) {
+  const _wasClosed = $('libSub').style.display === 'none';
   libView = type;
   $('libMain').style.display = 'none';
   $('libSub').style.display = 'block';
+  if (_wasClosed) { const _s = $('libSub'); _s.classList.remove('lib-push-in'); void _s.offsetWidth; _s.classList.add('lib-push-in'); }
   const body = $('libSubBody');
   const titleEl = $('libSubTitle');
   const actionBtn = $('libSubAction');
+  actionBtn.hidden = true;
   actionBtn.style.display = 'none';
   actionBtn.onclick = null;
 
@@ -914,8 +1246,12 @@ function openLibSub(type) {
     titleEl.textContent = 'Все треки';
     actionBtn.style.display = 'grid';
     actionBtn.onclick = () => openModal('addSheet');
-    const list = sortTracksList(tracks);
-    body.innerHTML = list.length ? `${sortBarHtml(list.length)}<div class="track-list">${list.map((t) => trackRowHtml(t, { showSize: type === 'downloaded' })).join('')}</div>` : '<div class="empty-state">Медиатека пуста.<br>Нажмите «+», чтобы добавить трек.</div>';
+    syncLibSubToolbar(type);
+    let _src = tracks;
+    if (libTrackFilter === 'fav') _src = _src.filter((t) => t.favorite);
+    else if (libTrackFilter === 'cover') _src = _src.filter((t) => t.cover || t.coverThumb);
+    const list = sortTracksList(_src);
+    body.innerHTML = list.length ? `<div class="track-list">${list.map((t) => trackRowHtml(t, { showSize: type === 'downloaded' })).join('')}</div>` : libEmptyHtml('music', 'Медиатека пуста.<br>Нажмите «+», чтобы добавить трек.');
     bindSortSelect();
     return;
   }
@@ -923,19 +1259,26 @@ function openLibSub(type) {
     titleEl.textContent = 'Скачанные треки';
     actionBtn.style.display = 'grid';
     actionBtn.onclick = () => openModal('addSheet');
-    const list = sortTracksList(tracks);
+    syncLibSubToolbar(type);
+    let _src = tracks;
+    if (libTrackFilter === 'fav') _src = _src.filter((t) => t.favorite);
+    else if (libTrackFilter === 'cover') _src = _src.filter((t) => t.cover || t.coverThumb);
+    const list = sortTracksList(_src);
     body.innerHTML = `<div class="group-card" style="margin-bottom:14px">
       <div class="group-row"><span>Треков на устройстве</span><span class="val">${tracks.length}</span></div>
       <div class="group-row"><span>Размер аудио</span><span class="val">${fmtBytes(totalStorageBytes())}</span></div>
       <div class="group-row"><span>Статус сети</span><span class="val">${navigator.onLine ? 'Онлайн' : 'Офлайн'}</span></div>
-    </div>${list.length ? `${sortBarHtml(list.length)}<div class="track-list">${list.map((t) => trackRowHtml(t, { showSize: type === 'downloaded' })).join('')}</div>` : '<div class="empty-state">Нет сохранённых треков.</div>'}`;
+    </div>${list.length ? `<div class="track-list">${list.map((t) => trackRowHtml(t, { showSize: type === 'downloaded' })).join('')}</div>` : libEmptyHtml('download', 'Нет сохранённых треков.')}`;
     bindSortSelect();
     return;
   }
   if (type === 'favorites') {
     titleEl.textContent = 'Любимая музыка';
-    const favs = sortTracksList(tracks.filter((t) => t.favorite));
-    body.innerHTML = favs.length ? `${sortBarHtml(favs.length)}<div class="track-list" id="libSubList">${favs.map(trackRowHtml).join('')}</div>` : '<div class="empty-state">Отметьте треки сердечком — они появятся здесь.</div>';
+    syncLibSubToolbar(type);
+    let _favSrc = tracks.filter((t) => t.favorite);
+    if (libFavFilter === 'cover') _favSrc = _favSrc.filter((t) => t.cover || t.coverThumb);
+    const favs = sortTracksList(_favSrc);
+    body.innerHTML = favs.length ? `<div class="track-list" id="libSubList">${favs.map(trackRowHtml).join('')}</div>` : libEmptyHtml('heart', 'Отметьте треки сердечком — они появятся здесь.');
     bindSortSelect();
     return;
   }
@@ -943,6 +1286,7 @@ function openLibSub(type) {
     titleEl.textContent = 'Категории';
     actionBtn.style.display = 'grid';
     actionBtn.onclick = promptAddCategory;
+    syncLibSubToolbar(type);
     const allCats = getAllCategories();
     body.innerHTML = allCats.length ? allCats.map((cat) => {
       const list = tracks.filter((t) => (t.category || '').trim().toLowerCase() === cat.toLowerCase());
@@ -951,16 +1295,17 @@ function openLibSub(type) {
         ? `<div class="pl-collage" style="grid-template-columns:1fr"><img src="${covObj.coverThumb || covObj.cover}" alt="" decoding="async" loading="lazy"></div>`
         : `<span class="cat-row-ico">${ICON_TAG}</span>`;
       return `<div class="playlist-card">${artBox}<button class="playlist-info" data-open-cat="${esc(cat)}"><div class="t">${esc(cat)}</div><div class="c">${pluralTracks(list.length)}</div></button><button class="cat-del-btn" data-del-cat="${esc(cat)}" aria-label="Удалить категорию">${ICON_TRASH_SM}</button></div>`;
-    }).join('') : '<div class="empty-state">Пока нет категорий.<br>Нажмите «+» справа вверху.</div>';
+    }).join('') : libEmptyHtml('tag', 'Пока нет категорий.<br>Нажмите «+» справа вверху.');
     return;
   }
   if (type.startsWith('category:')) {
     const name = type.slice(9);
     titleEl.textContent = name;
+    syncLibSubToolbar(type);
     const list = sortTracksList(tracks.filter((t) => (t.category || '').trim().toLowerCase() === name.toLowerCase()));
     body.innerHTML = list.length
-      ? `${sortBarHtml(list.length)}<div class="track-list">${list.map(trackRowHtml).join('')}</div>`
-      : `<div class="empty-state">В категории «${esc(name)}» пока нет треков.<br>Назначьте категорию в редактировании трека.</div>`;
+      ? `<div class="track-list">${list.map(trackRowHtml).join('')}</div>`
+      : libEmptyHtml('tag', `В категории «${esc(name)}» пока нет треков.<br>Назначьте категорию в редактировании трека.`);
     bindSortSelect();
     return;
   }
@@ -968,14 +1313,50 @@ function openLibSub(type) {
     titleEl.textContent = 'Плейлисты';
     actionBtn.style.display = 'grid';
     actionBtn.onclick = promptCreatePlaylist;
-    body.innerHTML = playlists.length ? playlists.map((p) => {
-      const cnt = (p.trackIds || []).filter((id) => tracks.some((t) => t.id === id)).length;
-      const covers = (p.trackIds || []).map((id) => getTrack(id)).filter((t) => t && t.cover).slice(0, 4);
-      const artBox = covers.length
-        ? `<div class="pl-collage">${[0,1,2,3].map((i) => covers[i] ? `<img src="${covers[i].cover}" alt="" decoding="async" loading="lazy">` : `<div class="cell-empty">${ICON_NOTE}</div>`).join('')}</div>`
-        : `<span class="lib-badge badge-pink">${ICON_NOTE}</span>`;
-      return `<div class="playlist-card">${artBox}<button class="playlist-info" data-open-pl="${p.id}"><div class="t">${esc(p.name)}</div><div class="c">${pluralTracks(cnt)}</div></button><button class="track-more" data-pl-menu="${p.id}" aria-label="Меню">${ICON_MORE}</button></div>`;
-    }).join('') : '<div class="empty-state">Пока нет плейлистов.<br>Нажмите «+» справа вверху.</div>';
+    syncLibSubToolbar(type);
+    let _pls = [...playlists];
+    if (libPlFilter === 'nonempty') _pls = _pls.filter((p) => (p.trackIds || []).some((id) => getTrack(id)));
+    if (libPlSort === 'name') _pls.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
+    else if (libPlSort === 'count') _pls.sort((a, b) => (b.trackIds || []).length - (a.trackIds || []).length);
+    const folderCards = _pls.map((p) => {
+      const pTracks = (p.trackIds || []).map((id) => getTrack(id)).filter(Boolean);
+      const cnt = pTracks.length;
+      const covers = pTracks.filter((t) => t.cover).slice(0, 3);
+      const artists = [...new Set(pTracks.map((t) => (t.artist || '').trim()).filter(Boolean))].slice(0, 2).join(', ');
+      const subText = artists ? artists : pluralTracks(cnt);
+      const n = covers.length;
+      const peekHtml = n
+        ? `<div class="pl-folder-peeks peeks-${n}">${covers.map((t, i) => `<img class="pl-peek pl-peek-${i}" src="${t.cover}" alt="" decoding="async" loading="lazy">`).join('')}</div>`
+        : '';
+      return `<div class="pl-folder-card">
+        <button type="button" class="pl-folder-open" data-open-pl="${p.id}" aria-label="${esc(p.name)}">
+          <div class="pl-folder-stage">
+            <div class="pl-folder-back" aria-hidden="true"><svg class="pl-folder-svg" viewBox="0 0 220 176" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M26,4 H78 C91,4 97,14 106,22 C113,28 122,30 134,30 H194 C208.36,30 220,41.64 220,56 V150 C220,164.36 208.36,176 194,176 H26 C11.64,176 0,164.36 0,150 V30 C0,15.64 11.64,4 26,4 Z"/></svg></div>
+            ${peekHtml}
+            <div class="pl-folder-front" aria-hidden="true"><svg class="pl-folder-svg" viewBox="0 0 220 134" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M26,0 H116 C129,0 135,9 144,17 C151,23 160,25 172,25 H194 C208.36,25 220,36.64 220,51 V108 C220,122.36 208.36,134 194,134 H26 C11.64,134 0,122.36 0,108 V26 C0,11.64 11.64,0 26,0 Z"/></svg></div>
+          </div>
+          <div class="pl-folder-meta">
+            <div class="pl-folder-title">${esc(p.name)}</div>
+            <div class="pl-folder-sub">${esc(subText)}</div>
+          </div>
+        </button>
+        <button type="button" class="pl-folder-more" data-pl-menu="${p.id}" aria-label="Меню">${ICON_MORE}</button>
+      </div>`;
+    }).join('');
+    const newCard = `<div class="pl-folder-card pl-folder-card-new">
+      <button type="button" class="pl-folder-open" data-create-pl="1" aria-label="Новый плейлист">
+        <div class="pl-folder-stage">
+          <div class="pl-folder-back" aria-hidden="true"><svg class="pl-folder-svg" viewBox="0 0 220 176" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M26,4 H78 C91,4 97,14 106,22 C113,28 122,30 134,30 H194 C208.36,30 220,41.64 220,56 V150 C220,164.36 208.36,176 194,176 H26 C11.64,176 0,164.36 0,150 V30 C0,15.64 11.64,4 26,4 Z"/></svg></div>
+          <div class="pl-folder-front pl-folder-front-new" aria-hidden="true"><svg class="pl-folder-svg" viewBox="0 0 220 134" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M26,0 H116 C129,0 135,9 144,17 C151,23 160,25 172,25 H194 C208.36,25 220,36.64 220,51 V108 C220,122.36 208.36,134 194,134 H26 C11.64,134 0,122.36 0,108 V26 C0,11.64 11.64,0 26,0 Z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+        </div>
+        <div class="pl-folder-meta">
+          <div class="pl-folder-title">Новый плейлист</div>
+        </div>
+      </button>
+    </div>`;
+    body.innerHTML = `<div class="pl-folder-grid">${folderCards}${newCard}</div>`;
     return;
   }
   const buildHero = (title, meta, cover, isRound, onPlayFn) => {
@@ -1011,15 +1392,16 @@ function openLibSub(type) {
     const cov = (plTracks.find((t) => t.cover) || {}).cover || null;
     body.innerHTML = plTracks.length
       ? `${buildHero(p.name, `${pluralTracks(plTracks.length)}`, cov, false)}<div class="track-list">${plTracks.map((t) => trackRowHtml(t, { playlistId: p.id })).join('')}</div>`
-      : '<div class="empty-state">В плейлисте пока пусто.</div>';
+      : libEmptyHtml('playlist', 'В плейлисте пока пусто.');
     if (plTracks.length) bindHero(plTracks, cov);
     return;
   }
   if (type === 'albums') {
+    syncLibSubToolbar(type);
     titleEl.textContent = 'Альбомы';
     const map = {};
     tracks.forEach((t) => { const a = (t.album || '').trim(); if (a) (map[a] ||= []).push(t); });
-    const keys = Object.keys(map).sort();
+    const keys = Object.keys(map).sort((a, b) => libAlbumSort === 'count' ? map[b].length - map[a].length : a.localeCompare(b, 'ru'));
     body.innerHTML = keys.length
       ? `<div class="grid-3">${keys.map((k) => {
           const cov = (map[k].find((t) => t.cover) || {}).cover || null;
@@ -1029,10 +1411,11 @@ function openLibSub(type) {
             <div class="g-sub">${pluralTracks(map[k].length)}</div>
           </button>`;
         }).join('')}</div>`
-      : '<div class="empty-state">Альбомы появятся из ID3-тегов или при редактировании трека.</div>';
+      : libEmptyHtml('album', 'Альбомы появятся из ID3-тегов или при редактировании трека.');
     return;
   }
   if (type.startsWith('album:')) {
+    syncLibSubToolbar(type);
     const name = type.slice(6);
     titleEl.textContent = name;
     const list = tracks.filter((t) => (t.album || '').trim() === name);
@@ -1042,10 +1425,11 @@ function openLibSub(type) {
     return;
   }
   if (type === 'artists') {
+    syncLibSubToolbar(type);
     titleEl.textContent = 'Авторы';
     const map = {};
     tracks.forEach((t) => { const a = (t.artist || 'Неизвестный исполнитель').trim(); (map[a] ||= []).push(t); });
-    const keys = Object.keys(map).sort();
+    const keys = Object.keys(map).sort((a, b) => libArtistSort === 'count' ? map[b].length - map[a].length : a.localeCompare(b, 'ru'));
     body.innerHTML = keys.length
       ? `<div class="grid-3">${keys.map((k) => {
           const cov = (map[k].find((t) => t.cover) || {}).cover || null;
@@ -1056,10 +1440,11 @@ function openLibSub(type) {
             <div class="g-sub">${pluralTracks(map[k].length)}</div>
           </button>`;
         }).join('')}</div>`
-      : '<div class="empty-state">Пока нет исполнителей.</div>';
+      : libEmptyHtml('artist', 'Пока нет исполнителей.');
     return;
   }
   if (type.startsWith('artist:')) {
+    syncLibSubToolbar(type);
     const name = type.slice(7);
     titleEl.textContent = name;
     const list = tracks.filter((t) => (t.artist || 'Неизвестный исполнитель').trim() === name);
@@ -1077,7 +1462,7 @@ function pluralTracks(n) {
   if (k === 1) return `${n} трек`;
   return `${n} треков`;
 }
-function closeLibSub() { libView = null; $('libSub').style.display = 'none'; $('libMain').style.display = 'block'; }
+function closeLibSub() { libView = null; const s = $('libSub'); s.classList.remove('lib-push-in'); s.style.transform = ''; s.style.transition = ''; s.style.display = 'none'; $('libMain').style.display = 'block'; updateLibZeroCounts(); }
 const colorCache = new Map();
 function getCoverTint(coverData, cb) {
   if (!coverData) { cb(null); return; }
@@ -1126,14 +1511,56 @@ function renderLibRecent() {
 }
 
 function renderAll() { renderHome(); renderLibRecent(); renderSearch(); if (libView) openLibSub(libView); updatePlayerUI(); }
-const TAB_ORDER = ['home', 'library', 'search'];
+let TAB_ORDER = ['home', 'library', 'search'];
+let extraTabMode = localStorage.getItem('musica_extra_tab') || 'none';
+const EXTRA_TAB_META = {
+  favorites: {
+    label: 'Любимое',
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2c-.3 0-.6-.1-.85-.3C6.8 16.5 3.6 13.5 3.6 9.8 3.6 6.8 5.9 4.5 8.7 4.5c1.6 0 2.9.8 3.3 1.9.4-1.1 1.7-1.9 3.3-1.9 2.8 0 5.1 2.3 5.1 5.3 0 3.7-3.2 6.7-7.55 10.1-.25.2-.55.3-.85.3Z"/></svg>'
+  },
+  playlists: {
+    label: 'Плейлисты',
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5.8" width="11" height="2.2" rx="1.1"/><rect x="3" y="10.9" width="11" height="2.2" rx="1.1"/><rect x="3" y="16" width="7" height="2.2" rx="1.1"/><path d="M16.5 6.3a1 1 0 0 1 .76-.97l3.2-.8A1 1 0 0 1 21.7 5.5v1.3a1 1 0 0 1-.76.97l-2.44.61v8.22a2.9 2.9 0 1 1-2-2.75V6.3Z"/></svg>'
+  }
+};
+function applyExtraTab(mode) {
+  extraTabMode = (mode === 'favorites' || mode === 'playlists') ? mode : 'none';
+  try { localStorage.setItem('musica_extra_tab', extraTabMode); } catch (e) {}
+  document.documentElement.setAttribute('data-extra-tab', extraTabMode);
+  const btn = $('extraTabBtn');
+  const valEl = $('extraTabVal');
+  const sel = $('extraTabSelect');
+  if (sel && sel.value !== extraTabMode) sel.value = extraTabMode;
+  if (extraTabMode === 'none') {
+    TAB_ORDER = ['home', 'library', 'search'];
+    document.body.classList.remove('has-extra-tab');
+    if (btn) btn.style.display = 'none';
+    if (valEl) valEl.textContent = 'Нет';
+    if (activeTabName === 'favorites' || activeTabName === 'playlists') {
+      switchTab('library');
+      return;
+    }
+  } else {
+    const meta = EXTRA_TAB_META[extraTabMode];
+    TAB_ORDER = ['home', 'library', extraTabMode, 'search'];
+    document.body.classList.add('has-extra-tab');
+    if (btn) {
+      btn.dataset.tab = extraTabMode;
+      btn.innerHTML = meta.svg + '<span>' + meta.label + '</span>';
+      btn.style.display = 'flex';
+    }
+    if (valEl) valEl.textContent = meta.label;
+  }
+  const idx = Math.max(0, TAB_ORDER.indexOf(activeTabName));
+  requestAnimationFrame(() => syncTabThumb(idx, 0, 0, 1));
+}
 let activeTabName = 'home';
 
 function syncTabThumb(index, extraX = 0, extraY = 0, scale = 1) {
   const thumb = $('tabThumb');
   const bar = $('tabBar');
   if (!thumb || !bar) return;
-  const innerW = bar.clientWidth - 10;
+  const innerW = bar.clientWidth - 8;
   const tabW = innerW / TAB_ORDER.length;
   const x = index * tabW + extraX;
   thumb.style.transform = `translate3d(${x}px, ${extraY}px, 0) scale(${scale})`;
@@ -1168,7 +1595,14 @@ function switchTab(tab) {
   }
   tabScrollPos[activeTabName] = _scrollApp ? _scrollApp.scrollTop : (window.scrollY || 0);
   activeTabName = nextTab;
-  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + activeTabName));
+  const isExtraSub = (activeTabName === 'favorites' || activeTabName === 'playlists');
+  const viewKey = isExtraSub ? 'library' : activeTabName;
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + viewKey));
+  if (isExtraSub && typeof openLibSub === 'function') {
+    openLibSub(activeTabName);
+  } else if (activeTabName === 'library' && typeof closeLibSub === 'function' && (libView === 'favorites' || libView === 'playlists')) {
+    closeLibSub();
+  }
   document.querySelectorAll('[data-tab]').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === activeTabName);
     b.classList.remove('hover-tab');
@@ -1181,7 +1615,10 @@ function switchTab(tab) {
     void popBtn.offsetWidth;
     popBtn.classList.add('tab-pop');
   }
+  window.__dockUserExpanded = false;
   document.body.classList.remove('dock-collapsed');
+  document.body.classList.toggle('tab-is-search', activeTabName === 'search');
+  if (window.syncDockCollapsedState) window.syncDockCollapsedState();
   const expandBtn = $('dockExpandBtn');
   if (expandBtn) {
     const activeSvg = document.querySelector(`#tabBar [data-tab="${activeTabName}"] svg`);
@@ -1197,42 +1634,100 @@ function switchTab(tab) {
 (function initDockCollapse() {
   const expandBtn = $('dockExpandBtn');
   const searchBtn = $('dockSearchBtn');
-  if (expandBtn) {
-    const activeSvg = document.querySelector('#tabBar [data-tab="home"] svg');
+  let dockCollapsedByScroll = false;
+
+  const syncExpandIcon = () => {
+    if (!expandBtn) return;
+    const activeTab = document.querySelector('#tabBar [data-tab].active') || document.querySelector('#tabBar [data-tab="home"]');
+    const activeSvg = activeTab && activeTab.querySelector('svg');
     if (activeSvg) expandBtn.innerHTML = activeSvg.outerHTML;
+  };
+  syncExpandIcon();
+
+  if (expandBtn) {
     expandBtn.addEventListener('click', () => {
+      dockCollapsedByScroll = false;
+      window.__dockUserExpanded = true;
       document.body.classList.remove('dock-collapsed');
     });
   }
   if (searchBtn) {
     searchBtn.addEventListener('click', () => {
-      document.body.classList.remove('dock-collapsed');
+      dockCollapsedByScroll = false;
+      window.__dockUserExpanded = false;
       switchTab('search');
     });
   }
 
-  let lastScrollY = window.scrollY || 0;
+  window.syncDockCollapsedState = () => {
+    const mini = $('miniPlayer');
+    const hasTrack = !!currentTrackId && mini && mini.classList.contains('visible');
+    const modalOpen = ($('playerSheet') && $('playerSheet').classList.contains('open')) || document.body.classList.contains('sheet-open');
+    syncExpandIcon();
+    if (!hasTrack || modalOpen) {
+      dockCollapsedByScroll = false;
+      document.body.classList.remove('dock-collapsed');
+      return;
+    }
+    if (dockCollapsedByScroll && !window.__dockUserExpanded) {
+      document.body.classList.add('dock-collapsed');
+    } else {
+      document.body.classList.remove('dock-collapsed');
+    }
+  };
+
+  let lastY = 0;
+  let lastTarget = null;
   let ticking = false;
-  const _scrollTarget = document.querySelector('.app') || window;
-  _scrollTarget.addEventListener('scroll', () => {
+
+  const getScrollElY = (t) => {
+    if (!t || t === document || t === window) return window.scrollY || document.documentElement.scrollTop || 0;
+    return t.scrollTop || 0;
+  };
+
+  document.addEventListener('scroll', (ev) => {
+    const target = ev.target;
+    if (target && target.closest && target.closest('.modal-sheet, .player-sheet, .hs-track-rail, .hs-modes, .h-scroll, .lib-pills, .ios-artist-strip')) {
+      return;
+    }
+    const y = getScrollElY(target);
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
-      const y = _scrollTarget === window ? (window.scrollY || 0) : (_scrollTarget.scrollTop || 0);
-      const delta = y - lastScrollY;
-      const hasTrack = !!currentTrackId && $('miniPlayer').classList.contains('visible');
-      const modalOpen = $('playerSheet').classList.contains('open') || document.body.classList.contains('sheet-open');
-      if (!hasTrack || modalOpen || y <= 32) {
+      ticking = false;
+      const mini = $('miniPlayer');
+      const hasTrack = !!currentTrackId && mini && mini.classList.contains('visible');
+      const modalOpen = ($('playerSheet') && $('playerSheet').classList.contains('open')) || document.body.classList.contains('sheet-open');
+      if (!hasTrack || modalOpen) {
+        dockCollapsedByScroll = false;
         document.body.classList.remove('dock-collapsed');
-      } else if (delta > 8 && y > 56) {
+        lastY = y;
+        lastTarget = target;
+        return;
+      }
+      if (target !== lastTarget) {
+        lastTarget = target;
+        lastY = y;
+      }
+      const delta = y - lastY;
+      if (y <= 28) {
+        dockCollapsedByScroll = false;
+        window.__dockUserExpanded = false;
+        document.body.classList.remove('dock-collapsed');
+      } else if (delta > 6 && y > 36) {
+        dockCollapsedByScroll = true;
+        window.__dockUserExpanded = false;
         document.body.classList.add('dock-collapsed');
-      } else if (delta < -10) {
+      } else if (delta < -6) {
+        dockCollapsedByScroll = false;
         document.body.classList.remove('dock-collapsed');
       }
-      lastScrollY = y;
-      ticking = false;
+      lastY = y;
     });
-  }, { passive: true });
+  }, { passive: true, capture: true });
+
+  // Always start expanded at rest
+  document.body.classList.remove('dock-collapsed');
 })();
 
 (function initTabBarSwipe() {
@@ -2301,7 +2796,7 @@ function openAddToPlaylist(trackId) {
         const has = (p.trackIds || []).includes(trackId);
         return `<button class="group-row" data-toggle-pl="${p.id}"><span>${esc(p.name)}</span><span class="val" style="color:${has ? 'var(--accent)' : 'var(--text-secondary)'}">${has ? '✓ Добавлен' : 'Добавить'}</span></button>`;
       }).join('')}</div>`
-    : '<div class="empty-state" style="padding:18px">Плейлистов пока нет.</div>';
+    : libEmptyHtml('playlist', 'Плейлистов пока нет.');
   openModal('addToPlSheet');
 }
 
@@ -2328,7 +2823,7 @@ function openQueueSheet() {
         <div class="track-meta">${esc(t.artist || 'Неизвестный исполнитель')}</div>
       </button>
       <button class="q-ctrl" data-q-rm="${i}" aria-label="Убрать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-    </div>`).join('') : '<div class="empty-state">Очередь пуста.</div>';
+    </div>`).join('') : libEmptyHtml('music', 'Очередь пуста.');
   syncQueuePills();
   attachQueueDrag();
   openModal('queueSheet');
@@ -2409,6 +2904,7 @@ document.addEventListener('click', async (e) => {
   const accBtn = e.target.closest('[data-accent]'); if (accBtn) { applyAccent(accBtn.dataset.accent); return; }
   const sleepBtn = e.target.closest('[data-sleep]'); if (sleepBtn) { setSleepTimer(sleepBtn.dataset.sleep); closeAllModals(); return; }
   const libBtn = e.target.closest('[data-lib]'); if (libBtn) { openLibSub(libBtn.dataset.lib); return; }
+  const createPl = e.target.closest('[data-create-pl]'); if (createPl) { promptCreatePlaylist(); return; }
   const plOpen = e.target.closest('[data-open-pl]'); if (plOpen) { openLibSub('playlist:' + plOpen.dataset.openPl); return; }
   const plMenu = e.target.closest('[data-pl-menu]');
   if (plMenu) {
@@ -2426,7 +2922,7 @@ document.addEventListener('click', async (e) => {
   const artOpen = e.target.closest('[data-open-artist]'); if (artOpen) { openLibSub('artist:' + artOpen.dataset.openArtist); return; }
   const genreBtn = e.target.closest('[data-genre]'); if (genreBtn) { activeGenre = genreBtn.dataset.genre; renderSearch(); return; }
   const playEl = e.target.closest('[data-play-id]'); if (playEl) { const pid = Number(playEl.dataset.playId); if (currentTrackId === pid) { togglePlay(); } else { playTrack(pid); } return; }
-  const menuEl = e.target.closest('[data-menu-id]'); if (menuEl) { openTrackMenu(Number(menuEl.dataset.menuId), menuEl.dataset.menuPl ? Number(menuEl.dataset.menuPl) : null); return; }
+  const menuEl = e.target.closest('[data-menu-id]'); if (menuEl) { const rawId = menuEl.dataset.menuId; const tid = getTrack(rawId) ? rawId : Number(rawId); const rawPl = menuEl.dataset.menuPl; const pid = rawPl ? (isNaN(Number(rawPl)) ? rawPl : Number(rawPl)) : null; openTrackMenu(tid, pid); return; }
 
   const lyrEl = e.target.closest('[data-lyric-time]');
   if (lyrEl && lyrEl.dataset.lyricTime !== '') {
@@ -2541,7 +3037,21 @@ $('clearGenreBtn').onclick = () => { activeGenre = ''; renderSearch(); };
 let miniSwipeSuppressClick = false;
 $('miniOpen').onclick = () => { if (miniSwipeSuppressClick) return; $('playerSheet').classList.add('open'); };
 $('miniArt').onclick = () => { if (miniSwipeSuppressClick) return; syncSeekProgress(); $('playerSheet').classList.add('open'); };
-$('closePlayer').onclick = () => $('playerSheet').classList.remove('open');
+$('closePlayer').onclick = () => {
+  const s = $('playerSheet');
+  if (!s || !s.classList.contains('open')) return;
+  if (pCleanupTimer) { clearTimeout(pCleanupTimer); pCleanupTimer = 0; }
+  s.classList.add('closing-to-mini');
+  s.style.transition = 'transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.38s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.30s ease';
+  s.style.transform = 'translate3d(0, 96%, 0) scale(0.86)';
+  s.style.borderRadius = '40px 40px 0 0';
+  s.style.opacity = '0';
+  pCleanupTimer = setTimeout(() => {
+    s.classList.remove('open', 'closing-to-mini');
+    if (typeof syncSheetState === 'function') syncSheetState();
+    resetPlayerDrag();
+  }, 390);
+};
 $('miniPrev').onclick = (e) => { e.stopPropagation(); playPrev(); };
 $('miniPlay').onclick = togglePlay;
 $('miniNext').onclick = (e) => { e.stopPropagation(); playNext(); };
@@ -2663,6 +3173,7 @@ function resetPlayerDrag() {
   if (pCleanupTimer) { clearTimeout(pCleanupTimer); pCleanupTimer = 0; }
   pDragging = false;
   pAxis = null;
+  pSheet.classList.remove('is-dragging', 'closing-to-mini');
   pSheet.style.transition = '';
   pSheet.style.transform = '';
   pSheet.style.borderRadius = '';
@@ -2699,27 +3210,43 @@ pSheet.addEventListener('touchmove', (e) => {
     const progress = Math.min(1, dy / 360);
     const scale = 1 - progress * 0.08;
     const radius = Math.round(progress * 36);
+    pSheet.classList.add('is-dragging');
     pSheet.style.transition = 'none';
     pSheet.style.transform = `translate3d(0, ${dy}px, 0) scale(${scale.toFixed(3)})`;
     pSheet.style.borderRadius = `${radius}px ${radius}px 0 0`;
-    pSheet.style.opacity = String((1 - progress * 0.14).toFixed(3));
+    pSheet.style.opacity = String((1 - progress * 0.18).toFixed(3));
+    if (e.cancelable) e.preventDefault();
   }
-}, { passive: true });
+}, { passive: false });
 pSheet.addEventListener('touchend', () => {
   if (!pDragging) return;
   const dy = pLastY - pStartY;
   const axis = pAxis;
   pDragging = false;
   pAxis = null;
-  if (axis === 'y' && dy > 90) {
-    pSheet.style.transition = 'transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.38s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.32s cubic-bezier(0.32, 0.72, 0, 1)';
-    pSheet.style.transform = 'translate3d(0, 100%, 0) scale(0.92)';
-    pSheet.style.borderRadius = '36px 36px 0 0';
-    pSheet.style.opacity = '0.82';
-    pSheet.classList.remove('open');
-    if (typeof syncSheetState === 'function') syncSheetState();
-    pCleanupTimer = setTimeout(resetPlayerDrag, 400);
+  if (axis === 'y' && dy > 80) {
+    pSheet.classList.remove('is-dragging');
+    pSheet.classList.add('closing-to-mini');
+    const mp = $('miniPlayer');
+    if (mp && mp.classList.contains('visible')) {
+      mp.style.transition = 'transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.30s ease';
+      mp.style.transform = document.body.classList.contains('dock-collapsed')
+        ? 'translate3d(-50%, 0, 0) scale(1)'
+        : 'translateX(-50%) translateY(0) scale(1)';
+      mp.style.opacity = '1';
+    }
+    pSheet.style.transition = 'transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.38s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.32s ease';
+    pSheet.style.transform = 'translate3d(0, 96%, 0) scale(0.86)';
+    pSheet.style.borderRadius = '40px 40px 0 0';
+    pSheet.style.opacity = '0';
+    pCleanupTimer = setTimeout(() => {
+      pSheet.classList.remove('open', 'closing-to-mini');
+      if (typeof syncSheetState === 'function') syncSheetState();
+      if (mp) { mp.style.transition = ''; mp.style.transform = ''; mp.style.opacity = ''; }
+      resetPlayerDrag();
+    }, 390);
   } else if (axis === 'y' && dy > 0) {
+    pSheet.classList.remove('is-dragging');
     pSheet.style.transition = 'transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.36s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.30s cubic-bezier(0.32, 0.72, 0, 1)';
     pSheet.style.transform = 'translate3d(0, 0, 0) scale(1)';
     pSheet.style.borderRadius = '0';
@@ -2782,11 +3309,32 @@ mPlayer.addEventListener('touchend', (e) => {
 }, { passive: true });
 mPlayer.addEventListener('touchcancel', resetMiniDrag, { passive: true });
 
-let lStartX = 0;
-$('libSub').addEventListener('touchstart', (e) => { lStartX = e.touches[0].clientX; }, { passive: true });
-$('libSub').addEventListener('touchend', (e) => {
-  if (lStartX < 36 && e.changedTouches[0].clientX - lStartX > 85) closeLibSub();
+let lStartX = 0, lDragging = false;
+const _libSubEl = $('libSub');
+_libSubEl.addEventListener('touchstart', (e) => {
+  lStartX = e.touches[0].clientX;
+  lDragging = lStartX < 36;
+  if (lDragging) _libSubEl.style.transition = 'none';
 }, { passive: true });
+_libSubEl.addEventListener('touchmove', (e) => {
+  if (!lDragging) return;
+  const dx = Math.max(0, e.touches[0].clientX - lStartX);
+  _libSubEl.style.transform = `translate3d(${dx}px, 0, 0)`;
+}, { passive: true });
+function _finishLibDrag(endX) {
+  if (!lDragging) return;
+  lDragging = false;
+  const dx = Math.max(0, endX - lStartX);
+  _libSubEl.style.transition = 'transform 0.24s cubic-bezier(0.32, 0.72, 0, 1)';
+  if (dx > 85) {
+    _libSubEl.style.transform = 'translate3d(100%, 0, 0)';
+    setTimeout(closeLibSub, 200);
+  } else {
+    _libSubEl.style.transform = 'translate3d(0, 0, 0)';
+  }
+}
+_libSubEl.addEventListener('touchend', (e) => _finishLibDrag(e.changedTouches[0].clientX), { passive: true });
+_libSubEl.addEventListener('touchcancel', () => _finishLibDrag(0), { passive: true });
 
 /* Audio events */
 audio.onplay = () => {
@@ -3784,48 +4332,61 @@ audio.addEventListener('play', resumeEqIfNeeded);
 
 /* MUSICA v11.23: 1:1 pull-to-dismiss swipe on ALL 12 modal sheets */
 (function initModalSheetSwipes() {
-  const THRESHOLD_PX = 90;
-  const VELOCITY_CLOSE = 0.45; // px/ms
+  const THRESHOLD_PX = 84;
+  const VELOCITY_CLOSE = 0.42; // px/ms
 
   function setupSheet(sheet) {
-    if (!sheet || sheet._v1123Swipe) return;
-    sheet._v1123Swipe = true;
+    if (!sheet || sheet._v1154Swipe) return;
+    sheet._v1154Swipe = true;
 
     let dragging = false;
     let decided = false;
-    let startY = 0;
-    let startX = 0;
-    let lastY = 0;
-    let lastT = 0;
-    let dy = 0;
     let canDrag = false;
+    let startX = 0;
+    let startY = 0;
+    let sheetTop = 0;
+    let inTopHandle = false;
+    let dy = 0;
+    let prevY = 0;
+    let prevT = 0;
+    let velY = 0;
+    let rafId = 0;
+    const bd = document.getElementById('backdrop');
 
     const getScroller = () => sheet.querySelector('.sheet-body') || sheet;
+
+    const applyFrame = () => {
+      rafId = 0;
+      if (!dragging) return;
+      sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
+      if (bd) {
+        const progress = Math.min(1, dy / 340);
+        bd.style.opacity = String((1 - progress * 0.65).toFixed(3));
+      }
+    };
 
     sheet.addEventListener('touchstart', (e) => {
       if (!sheet.classList.contains('open') || e.touches.length !== 1) return;
       const t = e.target;
-      if (t.closest('input, select, textarea')) return;
+      if (t.closest('input, select, textarea, .modal-head button')) { canDrag = false; return; }
 
       const touch = e.touches[0];
-      const rect = sheet.getBoundingClientRect();
-      const inTopHandle =
+      sheetTop = sheet.getBoundingClientRect().top;
+      inTopHandle =
         !!t.closest('.sheet-chrome, .sheet-grabber, .modal-head') ||
-        (touch.clientY - rect.top) <= 56;
+        (touch.clientY - sheetTop) <= 56;
 
       const scroller = getScroller();
-      const atTop = !scroller || scroller.scrollTop <= 0;
+      const atTop = !scroller || scroller.scrollTop <= 1;
 
-      // Always allow pulling from top header/handle; from body only when already at scrollTop === 0
       canDrag = inTopHandle || atTop;
       if (!canDrag) return;
-      // Don't hijack interactive buttons inside modal-head
-      if (t.closest('.modal-head button')) { canDrag = false; return; }
 
       startX = touch.clientX;
       startY = touch.clientY;
-      lastY = touch.clientY;
-      lastT = performance.now();
+      prevY = touch.clientY;
+      prevT = performance.now();
+      velY = 0;
       dy = 0;
       decided = false;
       dragging = false;
@@ -3838,62 +4399,62 @@ audio.addEventListener('play', resumeEqIfNeeded);
       const moveX = touch.clientX - startX;
 
       if (!decided) {
-        if (Math.abs(moveY) < 6 && Math.abs(moveX) < 6) return;
-        // If horizontal or pulling upward while scrolling list, abort sheet drag
-        if (moveY <= 0 || Math.abs(moveX) > Math.abs(moveY) * 1.15) {
+        if (Math.abs(moveY) < 7 && Math.abs(moveX) < 7) return;
+        // Abort if horizontal swipe or scrolling down inside sheet
+        if (moveY <= 0 || Math.abs(moveX) > Math.abs(moveY) * 1.1) {
           canDrag = false;
           return;
         }
         const scroller = getScroller();
-        const inTopHandle =
-          !!e.target.closest('.sheet-chrome, .sheet-grabber, .modal-head') ||
-          (startY - sheet.getBoundingClientRect().top) <= 56;
-        if (!inTopHandle && scroller && scroller.scrollTop > 0) {
+        if (!inTopHandle && scroller && scroller.scrollTop > 1) {
           canDrag = false;
           return;
         }
         decided = true;
         dragging = true;
-        sheet.style.transition = 'none';
+        sheet.classList.add('is-dragging');
+        if (bd) bd.classList.add('is-dragging');
       }
 
       if (!dragging) return;
       if (e.cancelable) e.preventDefault();
 
-      dy = Math.max(0, moveY);
-      lastY = touch.clientY;
-      lastT = performance.now();
-      sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
-
-      const bd = document.getElementById('backdrop');
-      if (bd) {
-        const progress = Math.min(1, dy / 340);
-        bd.style.transition = 'none';
-        bd.style.opacity = String(1 - progress * 0.65);
+      const now = performance.now();
+      const dt = now - prevT;
+      if (dt > 0) {
+        const instV = (touch.clientY - prevY) / dt;
+        velY = velY * 0.4 + instV * 0.6;
+        prevY = touch.clientY;
+        prevT = now;
       }
+
+      dy = Math.max(0, moveY);
+      if (!rafId) rafId = requestAnimationFrame(applyFrame);
     }, { passive: false });
 
     function finishDrag() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       if (!dragging) { canDrag = false; decided = false; return; }
-      const dt = Math.max(16, performance.now() - lastT);
-      const totalDt = Math.max(16, dt);
-      const v = (dy > 0 ? Math.max(0, lastY - startY) : 0) / Math.max(80, totalDt + 80);
-      const shouldClose = dy > THRESHOLD_PX || (dy > 36 && v > VELOCITY_CLOSE);
 
-      const bd = document.getElementById('backdrop');
-      if (bd) {
-        bd.style.transition = '';
-        bd.style.opacity = '';
-      }
+      const shouldClose = dy > THRESHOLD_PX || (dy > 28 && velY > VELOCITY_CLOSE);
 
-      sheet.style.transition = '';
-      sheet.style.transform = '';
       dragging = false;
       decided = false;
       canDrag = false;
 
+      sheet.classList.remove('is-dragging');
+      if (bd) bd.classList.remove('is-dragging');
+
+      // Force style flush so spring-back / close transition runs smoothly
       if (shouldClose && typeof closeModal === 'function') {
+        sheet.style.transform = '';
+        if (bd) bd.style.opacity = '';
         closeModal(sheet.id);
+      } else {
+        requestAnimationFrame(() => {
+          sheet.style.transform = '';
+          if (bd) bd.style.opacity = '';
+        });
       }
     }
 
@@ -3983,4 +4544,52 @@ audio.addEventListener('play', resumeEqIfNeeded);
       e.preventDefault();
     }
   }, { passive: false });
+})();
+
+// Scroll-triggered full-width frosted blur header backdrop (v11.43 - capture phase)
+(function initScrollTopBlur() {
+  const el = document.getElementById('scrollTopBlur');
+  if (!el) return;
+  let ticking = false;
+  let lastTarget = null;
+  const getScrollY = (t) => {
+    if (t && t !== document && t !== window && typeof t.scrollTop === 'number') {
+      return Math.max(t.scrollTop, window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+    }
+    const app = document.querySelector('main.app');
+    return Math.max(
+      window.scrollY || 0,
+      document.documentElement.scrollTop || 0,
+      document.body.scrollTop || 0,
+      app ? app.scrollTop : 0
+    );
+  };
+  const update = () => {
+    el.classList.toggle('visible', getScrollY(lastTarget) > 8);
+    ticking = false;
+  };
+  const onScroll = (e) => {
+    const t = e && e.target;
+    if (t && t.closest && t.closest('.modal-sheet, .player-sheet')) return;
+    lastTarget = t;
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  };
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.tab-btn, #libBack, [data-open-pl], [data-open-cat]')) {
+      lastTarget = null;
+      setTimeout(update, 60);
+    }
+  }, true);
+  update();
+})();
+
+
+
+
+(function initExtraTabSetting() {
+  const sel = $('extraTabSelect');
+  if (sel) sel.addEventListener('change', (e) => applyExtraTab(e.target.value));
+  applyExtraTab(localStorage.getItem('musica_extra_tab') || 'none');
 })();

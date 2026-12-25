@@ -61,13 +61,14 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
   } catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=11.91">
 
 </head>
 <body>
 <div class="top-status-anchor" aria-hidden="true"></div>
 
 <main class="app">
+<div class="scroll-top-blur" id="scrollTopBlur" aria-hidden="true"></div>
   <!-- ГЛАВНАЯ -->
   <section class="view active" id="view-home">
     <div class="ios-nav-toolbar">
@@ -127,7 +128,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
         </button>
         <button class="lib-card" data-lib="favorites">
-          <span class="lib-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.5-9.2-9.1C1.3 9.1 3.1 5 6.8 5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.5 3.8 4 6.9-2.2 4.1-9.2 9.1-9.2 9.1z"/></svg></span>
+          <span class="lib-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2c-.3 0-.6-.1-.85-.3C6.8 16.5 3.6 13.5 3.6 9.8 3.6 6.8 5.9 4.5 8.7 4.5c1.6 0 2.9.8 3.3 1.9.4-1.1 1.7-1.9 3.3-1.9 2.8 0 5.1 2.3 5.1 5.3 0 3.7-3.2 6.7-7.55 10.1-.25.2-.55.3-.85.3Z"/></svg></span>
           <span class="lib-name">Любимая музыка</span>
           <span class="lib-count" id="cntFavorites">0</span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
@@ -154,9 +155,25 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
         <button class="circle-btn lib-back-circle" id="libBack" aria-label="Назад">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <button class="circle-btn" id="libSubAction" style="display:none" aria-label="Создать">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
+        <div class="lib-sub-right" id="libSubRight">
+          <div class="ios-nav-toolbar-group" id="libSubPill" hidden>
+            <button class="circle-btn" id="libSubAction" style="display:none" aria-label="Создать">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <span class="lib-native-menu-wrap" id="libSubFilterWrap" hidden>
+              <button class="circle-btn" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+              </button>
+              <select class="lib-native-menu-select" id="libSubFilterSelect" aria-label="Фильтр"></select>
+            </span>
+          </div>
+          <span class="lib-native-menu-wrap lib-sub-more-standalone" id="libSubMoreWrap" hidden>
+            <button class="circle-btn" tabindex="-1" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>
+            </button>
+            <select class="lib-native-menu-select" id="libSubMoreSelect" aria-label="Сортировка и вид"></select>
+          </span>
+        </div>
       </div>
       <h1 class="ios-large-title lib-sub-large-title" id="libSubTitle">Раздел</h1>
       <div id="libSubBody"></div>
@@ -215,6 +232,10 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     <button class="tabbtn" data-tab="library">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l9.1 7.2v9.4a1.2 1.2 0 0 1-1.2 1.2H4.7a1.2 1.2 0 0 1-1.2-1.2v-9.4L12 3.2zm1.2 6.8v5.1a2 2 0 1 0 1.4 1.9v-4.2l2.6-.7V9.8l-4 .2z"/></svg>
       <span>Медиатека</span>
+    </button>
+    <button class="tabbtn" id="extraTabBtn" data-tab="favorites" style="display:none">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2c-.3 0-.6-.1-.85-.3C6.8 16.5 3.6 13.5 3.6 9.8 3.6 6.8 5.9 4.5 8.7 4.5c1.6 0 2.9.8 3.3 1.9.4-1.1 1.7-1.9 3.3-1.9 2.8 0 5.1 2.3 5.1 5.3 0 3.7-3.2 6.7-7.55 10.1-.25.2-.55.3-.85.3Z"/></svg>
+      <span>Любимое</span>
     </button>
     <button class="tabbtn" data-tab="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
@@ -311,22 +332,46 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
   <div class="hig-section-title">Внешний вид</div>
   <div class="group-card hig-group">
-    <div class="group-row hig-select-row" role="button" aria-label="Оформление">
-      <div class="hig-row-left">
-        <span class="hig-badge" style="background:rgba(142,142,147,0.22);color:var(--text);">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+    <div class="theme-picker-row" role="radiogroup" aria-label="Оформление">
+      <button type="button" class="theme-card" data-theme-choice="auto" aria-label="Как в системе">
+        <span class="theme-card-preview tp-auto" aria-hidden="true">
+          <span class="tp-half tp-half-light">
+            <span class="tp-art"></span>
+            <span class="tp-line tp-line-1"></span>
+            <span class="tp-line tp-line-2"></span>
+            <span class="tp-bar"><i></i></span>
+            <span class="tp-play"></span>
+          </span>
+          <span class="tp-half tp-half-dark">
+            <span class="tp-art"></span>
+            <span class="tp-line tp-line-1"></span>
+            <span class="tp-line tp-line-2"></span>
+            <span class="tp-bar"><i></i></span>
+            <span class="tp-play"></span>
+          </span>
         </span>
-        <span class="hig-row-label">Оформление</span>
-      </div>
-      <div class="hig-select-right">
-        <span id="themeSelectVal">Авто</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
-      </div>
-      <select id="themeSelect" class="hig-native-select" aria-label="Выбор темы оформления">
-        <option value="auto">Авто</option>
-        <option value="light">Светлая</option>
-        <option value="dark">Тёмная</option>
-      </select>
+        <span class="theme-card-label">Как в системе</span>
+      </button>
+      <button type="button" class="theme-card" data-theme-choice="light" aria-label="Светлая">
+        <span class="theme-card-preview tp-light" aria-hidden="true">
+          <span class="tp-art"></span>
+          <span class="tp-line tp-line-1"></span>
+          <span class="tp-line tp-line-2"></span>
+          <span class="tp-bar"><i></i></span>
+          <span class="tp-play"></span>
+        </span>
+        <span class="theme-card-label">Светлая</span>
+      </button>
+      <button type="button" class="theme-card" data-theme-choice="dark" aria-label="Тёмная">
+        <span class="theme-card-preview tp-dark" aria-hidden="true">
+          <span class="tp-art"></span>
+          <span class="tp-line tp-line-1"></span>
+          <span class="tp-line tp-line-2"></span>
+          <span class="tp-bar"><i></i></span>
+          <span class="tp-play"></span>
+        </span>
+        <span class="theme-card-label">Тёмная</span>
+      </button>
     </div>
     <div class="swatch-row hig-row-sep">
       <span class="hig-row-label">Акцент</span>
@@ -351,34 +396,48 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
       </span>
       <label class="switch"><input type="checkbox" id="coverTintToggle" checked><span class="switch-slider"></span></label>
     </div>
+    <div class="group-row hig-select-row" id="extraTabRow" role="button" aria-label="4-я вкладка">
+      <span class="left">
+        <span>4-я вкладка</span>
+      </span>
+      <span class="hig-select-right">
+        <span id="extraTabVal">Нет</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
+      </span>
+      <select id="extraTabSelect" class="hig-native-select" aria-label="Выбор 4-й вкладки">
+        <option value="none">Нет</option>
+        <option value="favorites">Любимое</option>
+        <option value="playlists">Плейлисты</option>
+      </select>
+    </div>
   </div>
 
   <div class="hig-section-title">Медиатека</div>
   <div class="group-card hig-group">
     <button class="group-row" id="openDownloadedBtn">
       <span class="left">
-        <span class="hig-badge" style="color:#ff453a"><svg viewBox="0 0 24 24" fill="none" stroke="#ff453a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M8 11l4 4 4-4"/></svg></span>
+        <span class="hig-badge" style="color:#ff453a"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm1.1 5.05v5.58l1.94-1.93a1.05 1.05 0 0 1 1.48 1.49l-3.75 3.74a1.05 1.05 0 0 1-1.49 0l-3.75-3.74a1.05 1.05 0 1 1 1.49-1.49l1.93 1.93V7.8a1.07 1.07 0 0 1 2.15 0Z"/></svg></span>
         <span>Скачанные треки</span>
       </span>
       <span class="val" id="storageVal">— ›</span>
     </button>
     <button class="group-row" id="openAddFromSettings">
       <span class="left">
-        <span class="hig-badge" style="color:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></span>
+        <span class="hig-badge" style="color:#0a84ff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm1.1 5.05v3.1h3.1a1.1 1.1 0 0 1 0 2.2h-3.1v3.1a1.1 1.1 0 0 1-2.2 0v-3.1H7.8a1.1 1.1 0 0 1 0-2.2h3.1V7.8a1.1 1.1 0 0 1 2.2 0Z"/></svg></span>
         <span>Добавить музыку</span>
       </span>
       <span class="val">›</span>
     </button>
     <div class="group-row">
       <span class="left">
-        <span class="hig-badge" style="color:#7d7aff"><svg viewBox="0 0 24 24" fill="none" stroke="#7d7aff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6"/></svg></span>
+        <span class="hig-badge" style="color:#7d7aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4v5.5H20M20 4l-5.5 5.5M9.5 20v-5.5H4M4 20l5.5-5.5"/></svg></span>
         <span>Автосжатие (&gt; 6 МБ)</span>
       </span>
       <label class="switch"><input type="checkbox" id="autoCompressToggle"><span class="switch-slider"></span></label>
     </div>
     <div class="group-row hig-select-row" id="compressBitrateRow" role="button" aria-label="Битрейт сжатия">
       <span class="left">
-        <span class="hig-badge" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="#98989f" stroke-width="2.1" stroke-linecap="round"><path d="M4 12h3l2-5 4 10 2-5h5"/></svg></span>
+        <span class="hig-badge" style="color:#98989f"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="9.5" width="2.6" height="5" rx="1.3"/><rect x="7.8" y="6" width="2.6" height="12" rx="1.3"/><rect x="12.1" y="3.5" width="2.6" height="17" rx="1.3"/><rect x="16.4" y="7.5" width="2.6" height="9" rx="1.3"/></svg></span>
         <span>Битрейт сжатия</span>
       </span>
       <span class="hig-select-right">
@@ -395,7 +454,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     </div>
     <button class="group-row" id="findDupBtn">
       <span class="left">
-        <span class="hig-badge" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>
+        <span class="hig-badge" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.8 3.5h8.2a2.5 2.5 0 0 1 2.45 2H8.8A3.3 3.3 0 0 0 5.5 8.8v8.65a2.5 2.5 0 0 1-1.2-2.15V6a2.5 2.5 0 0 1 2.5-2.5Z" opacity="0.62"/><rect x="7.5" y="7.5" width="12.2" height="12.8" rx="2.7"/></svg></span>
         <span>Найти дубликаты</span>
       </span>
       <span class="val" style="color:var(--accent)">Проверить</span>
@@ -406,14 +465,14 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
   <div class="group-card hig-group">
     <button class="group-row" id="exportBackupBtn">
       <span class="left">
-        <span class="hig-badge" style="color:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="#30d158" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V5M8 9l4-4 4 4M5 19h14"/></svg></span>
+        <span class="hig-badge" style="color:#30d158"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.1a1.1 1.1 0 0 1 .78.32l3.85 3.85a1.05 1.05 0 1 1-1.48 1.49L13.1 6.72v7.63a1.1 1.1 0 0 1-2.2 0V6.72L8.85 8.76a1.05 1.05 0 1 1-1.48-1.49l3.85-3.85A1.1 1.1 0 0 1 12 3.1Z"/><path d="M4.5 14.2a1.1 1.1 0 0 1 1.1 1.1v2.1a1.1 1.1 0 0 0 1.1 1.1h10.6a1.1 1.1 0 0 0 1.1-1.1v-2.1a1.1 1.1 0 0 1 2.2 0v2.1a3.3 3.3 0 0 1-3.3 3.3H6.7a3.3 3.3 0 0 1-3.3-3.3v-2.1a1.1 1.1 0 0 1 1.1-1.1Z"/></svg></span>
         <span>Экспорт копии</span>
       </span>
       <span class="val" id="backupLastVal" style="color:var(--accent)">.gz</span>
     </button>
     <button class="group-row" id="importBackupBtn">
       <span class="left">
-        <span class="hig-badge" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="#64d2ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M8 11l4 4 4-4M5 19h14"/></svg></span>
+        <span class="hig-badge" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.3a1.1 1.1 0 0 1 1.1 1.1v7.63l2.05-2.04a1.05 1.05 0 0 1 1.48 1.49l-3.85 3.85a1.1 1.1 0 0 1-1.56 0l-3.85-3.85a1.05 1.05 0 1 1 1.48-1.49l2.05 2.04V4.4A1.1 1.1 0 0 1 12 3.3Z"/><path d="M4.5 14.2a1.1 1.1 0 0 1 1.1 1.1v2.1a1.1 1.1 0 0 0 1.1 1.1h10.6a1.1 1.1 0 0 0 1.1-1.1v-2.1a1.1 1.1 0 0 1 2.2 0v2.1a3.3 3.3 0 0 1-3.3 3.3H6.7a3.3 3.3 0 0 1-3.3-3.3v-2.1a1.1 1.1 0 0 1 1.1-1.1Z"/></svg></span>
         <span>Импорт копии</span>
       </span>
       <span class="val" style="color:var(--accent)">Выбрать</span>
@@ -426,7 +485,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
   <div class="group-card hig-group">
     <div class="group-row">
       <span class="left">
-        <span class="hig-badge" style="color:#bf5af2"><svg viewBox="0 0 24 24" fill="none" stroke="#bf5af2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></span>
+        <span class="hig-badge" style="color:#bf5af2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12.2a7.8 7.8 0 1 0 2.3-5.6L4.2 8.9"/><path d="M4.2 4.2v4.7h4.7"/></svg></span>
         <span>Сброс скорости на новом треке</span>
       </span>
       <label class="switch"><input type="checkbox" id="resetSpeedToggle"><span class="switch-slider"></span></label>
@@ -442,7 +501,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
   <div class="hig-section-title">О приложении</div>
   <div class="group-card hig-group">
-    <div class="group-row"><span>Версия</span><span class="val">11.26</span></div>
+    <div class="group-row"><span>Версия</span><span class="val">11.76</span></div>
     <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
     <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
     <button class="group-row" id="checkUpdateBtn">
@@ -457,14 +516,16 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
 <!-- ДОБАВИТЬ МУЗЫКУ -->
 <div class="modal-sheet sheet-compact" id="addSheet">
+  <div class="sheet-chrome">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-head modal-head-centered">
       <span aria-hidden="true"></span>
       <h3>Добавить музыку</h3>
       <button class="done-btn" data-close-modal="addSheet">Готово</button>
     </div>
-
-  <div class="group-title">Файлы с iPhone</div>
+  </div>
+  <div class="sheet-body">
+  <div class="hig-section-title">Файлы с iPhone</div>
   <div class="group-card">
     <button class="group-row" id="filePickBtn">
       <span class="left">
@@ -475,9 +536,9 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     </button>
     <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden>
   </div>
-  <div class="add-note">Можно выбрать сразу несколько файлов. Для MP3 автоматически считываются теги ID3v2 и встроенная обложка.</div>
+  <div class="hig-footer-note">Можно выбрать сразу несколько файлов. Для MP3 автоматически считываются теги ID3v2 и встроенная обложка.</div>
 
-  <div class="group-title">По прямой ссылке</div>
+  <div class="hig-section-title">По прямой ссылке</div>
   <div class="group-card">
     <div class="add-url-row">
       <input class="field" id="urlInput" type="url" inputmode="url" placeholder="https://example.com/track.mp3">
@@ -489,7 +550,8 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     </div>
   </div>
   <div class="status-box" id="urlStatus"></div>
-  <div class="add-note">Если выключить, трек будет играть по сети (0 МБ). YouTube, Spotify и Apple Music не поддерживаются.</div>
+  <div class="hig-footer-note">Если выключить, трек будет играть по сети (0 МБ). YouTube, Spotify и Apple Music не поддерживаются.</div>
+  </div>
 </div>
 
 <!-- МЕНЮ ТРЕКА -->
@@ -503,15 +565,17 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
       </div>
   </div>
   <div class="sheet-body">
+  <div class="hig-section-title">Воспроизведение</div>
   <div class="group-card menu-group">
-    <button class="group-row" id="menuPlayNextBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></span><span>Играть следующим</span></button>
-    <button class="group-row" id="menuFavBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.5-9.2-9.1C1.3 9.1 3.1 5 6.8 5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.5 3.8 4 6.9-2.2 4.1-9.2 9.1-9.2 9.1z"/></svg></span><span>В избранное</span></button>
-    <button class="group-row" id="menuSimilarBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 15V9l6-1.5V13.5"/></svg></span><span>Показать похожие</span></button>
+    <button class="group-row" id="menuPlayNextBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 5.6c0-1.2 1.32-1.92 2.33-1.28l8.85 5.6c.94.6.94 1.96 0 2.56l-8.85 5.6c-1.01.64-2.33-.08-2.33-1.28V5.6Z"/><rect x="17.8" y="4.8" width="2.4" height="14.4" rx="1.2"/></svg></span><span>Играть следующим</span></button>
+    <button class="group-row" id="menuFavBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2c-.3 0-.6-.1-.85-.3C6.8 16.5 3.6 13.5 3.6 9.8 3.6 6.8 5.9 4.5 8.7 4.5c1.6 0 2.9.8 3.3 1.9.4-1.1 1.7-1.9 3.3-1.9 2.8 0 5.1 2.3 5.1 5.3 0 3.7-3.2 6.7-7.55 10.1-.25.2-.55.3-.85.3Z"/></svg></span><span>В избранное</span></button>
+    <button class="group-row" id="menuSimilarBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm3.85 5.15v6.45a2.15 2.15 0 1 1-1.6-2.08V9.2l-3.7.88v4.82a2.15 2.15 0 1 1-1.6-2.08V8.8a1.1 1.1 0 0 1 .85-1.07l4.7-1.12a1.1 1.1 0 0 1 1.35 1.07v.22Z"/></svg></span><span>Показать похожие</span></button>
   </div>
+  <div class="hig-section-title">Параметры трека</div>
   <div class="group-card menu-group">
     <div class="group-row hig-select-row" id="menuSpeedBtn" role="button" aria-label="Скорость воспроизведения">
       <span class="hig-row-left">
-        <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm1.05 4.45v4.35l2.85 1.9a1.05 1.05 0 1 1-1.16 1.75l-3.32-2.22A1.05 1.05 0 0 1 10.95 12V7.2a1.05 1.05 0 0 1 2.1 0Z"/></svg></span>
         <span>Скорость воспроизведения</span>
       </span>
       <span class="hig-select-right">
@@ -531,7 +595,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     <button class="group-row" id="menuAbBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span><span>Повтор отрезка A–B</span><span class="val" id="menuAbVal">Выкл</span></button>
     <div class="group-row hig-select-row" id="menuSleepBtn" role="button" aria-label="Таймер сна">
       <span class="hig-row-left">
-        <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.71 3 7 7 0 0 0 21 12.79z"/></svg></span>
+        <span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 14.3a8.6 8.6 0 0 1-10.6-10.6 1 1 0 0 0-1.26-1.2A9.5 9.5 0 1 0 21.5 15.56a1 1 0 0 0-1.2-1.26Z"/></svg></span>
         <span>Таймер сна</span>
       </span>
       <span class="hig-select-right">
@@ -548,16 +612,17 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
       </select>
     </div>
   </div>
+  <div class="hig-section-title">Действия</div>
   <div class="group-card menu-group">
     <button class="group-row" id="menuPlaylistBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h10M4 11h10M4 16h6M17 15V6l4-1"/><circle cx="15" cy="16" r="2" fill="currentColor" stroke="none"/></svg></span><span>Добавить в плейлист</span></button>
-    <button class="group-row" id="menuEditBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span><span>Изменить трек, обложку и текст</span></button>
+    <button class="group-row" id="menuEditBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.2 3.6a2.3 2.3 0 0 1 3.25 3.25L18.9 8.4l-3.3-3.3 1.6-1.5ZM14.1 6.6l3.3 3.3-8.6 8.6a2 2 0 0 1-.82.48l-3.32.94a.75.75 0 0 1-.92-.92l.94-3.32a2 2 0 0 1 .48-.82l8.94-8.26Z"/></svg></span><span>Изменить трек, обложку и текст</span></button>
     <button class="group-row" id="menuCompressBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span><span>Сжать трек (экономия места)</span></button>
     <button class="group-row" id="menuOfflineBtn" style="display:none"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Скачать офлайн</span></button>
     <button class="group-row" id="menuOpenSafariBtn" style="display:none"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span><span>Открыть ссылку в Safari</span></button>
-    <button class="group-row" id="menuRemoveFromPlBtn" style="display:none"><span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span><span class="danger-text">Убрать из этого плейлиста</span></button>
+    <button class="group-row" id="menuRemoveFromPlBtn" style="display:none"><span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm4.1 10.35H7.9a1.1 1.1 0 0 1 0-2.2h8.2a1.1 1.1 0 0 1 0 2.2Z"/></svg></span><span class="danger-text">Убрать из этого плейлиста</span></button>
   </div>
   <div class="group-card menu-group">
-    <button class="group-row" id="menuDeleteBtn"><span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></span><span class="danger-text">Удалить с устройства</span></button>
+    <button class="group-row" id="menuDeleteBtn"><span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3.5h5a1.5 1.5 0 0 1 1.5 1.5v1h3.25a1.05 1.05 0 0 1 0 2.1H4.75a1.05 1.05 0 0 1 0-2.1H8V5a1.5 1.5 0 0 1 1.5-1.5Zm-3.1 6.2h11.2l-.78 9.25A2.2 2.2 0 0 1 14.63 21H9.37a2.2 2.2 0 0 1-2.19-2.05L6.4 9.7Zm4.3 2.5a.9.9 0 0 0-1.8 0v5.1a.9.9 0 0 0 1.8 0v-5.1Zm4.4 0a.9.9 0 0 0-1.8 0v5.1a.9.9 0 0 0 1.8 0v-5.1Z"/></svg></span><span class="danger-text">Удалить с устройства</span></button>
   </div>
 
   </div>
@@ -591,7 +656,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     <input id="coverInput" type="file" accept="image/*" hidden>
   </div>
 
-  <div class="group-title">Основное</div>
+  <div class="hig-section-title">Основное</div>
   <div class="group-card menu-group edit-form-card">
     <label class="edit-form-row">
       <span class="edit-form-label">Название</span>
@@ -627,7 +692,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     </label>
   </div>
 
-  <div class="group-title">Текст и заметка</div>
+  <div class="hig-section-title">Текст и заметка</div>
   <div class="group-card menu-group edit-form-card">
     <button class="group-row" id="pickLrcBtn">
       <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
@@ -649,14 +714,19 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
 <!-- ДОБАВИТЬ В ПЛЕЙЛИСТ -->
 <div class="modal-sheet sheet-compact" id="addToPlSheet">
+  <div class="sheet-chrome">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-head modal-head-centered">
       <span aria-hidden="true"></span>
       <h3>В плейлист</h3>
       <button class="done-btn" data-close-modal="addToPlSheet">Готово</button>
     </div>
-  <div id="addToPlList"></div>
-  <button class="primary-btn create-pl-inline-btn" id="createPlInlineBtn">＋ Новый плейлист</button>
+  </div>
+  <div class="sheet-body">
+    <div class="hig-section-title">Плейлисты</div>
+    <div id="addToPlList" class="sheet-pl-list"></div>
+    <button class="primary-btn create-pl-inline-btn" id="createPlInlineBtn">＋ Новый плейлист</button>
+  </div>
 </div>
 
 <!-- ОЧЕРЕДЬ -->
@@ -674,7 +744,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     <button class="q-pill" id="qShufflePill"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>Перемешать</span></button>
     <button class="q-pill" id="qRepeatPill"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Повтор</span></button>
   </div>
-  <div class="group-title" style="margin:2px 4px 8px">В очереди</div>
+  <div class="hig-section-title">В очереди</div>
   <div id="queueList" class="group-card queue-list-pad"></div>
 
   </div>
@@ -701,76 +771,105 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 
 <!-- СОЗДАТЬ ПЛЕЙЛИСТ -->
 <div class="modal-sheet sheet-compact" id="createPlSheet">
+  <div class="sheet-chrome">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-head modal-head-centered">
-    <button class="cancel-btn" data-close-modal="createPlSheet">Отмена</button>
-    <h3>Новый плейлист</h3>
-    <button class="done-btn" id="createPlSaveBtn">Создать</button>
+      <button class="cancel-btn" data-close-modal="createPlSheet">Отмена</button>
+      <h3>Новый плейлист</h3>
+      <button class="done-btn" id="createPlSaveBtn">Создать</button>
+    </div>
   </div>
-  <div class="group-card sheet-field-card">
-    <input class="field" id="createPlInput" placeholder="Название плейлиста" autocomplete="off">
+  <div class="sheet-body">
+    <div class="hig-section-title">Название</div>
+    <div class="group-card sheet-field-card">
+      <input class="field" id="createPlInput" placeholder="Название плейлиста" autocomplete="off">
+    </div>
   </div>
 </div>
 
 <!-- ДЕЙСТВИЯ С ПЛЕЙЛИСТОМ -->
 <div class="modal-sheet sheet-compact" id="plActionSheet">
+  <div class="sheet-chrome">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-head modal-head-centered">
-    <button class="cancel-btn" data-close-modal="plActionSheet">Отмена</button>
-    <h3>Плейлист</h3>
-    <button class="done-btn" id="plRenameSaveBtn">Готово</button>
+      <button class="cancel-btn" data-close-modal="plActionSheet">Отмена</button>
+      <h3>Плейлист</h3>
+      <button class="done-btn" id="plRenameSaveBtn">Готово</button>
+    </div>
   </div>
-  <div class="group-card sheet-field-card">
-    <label class="field-label">Название</label>
-    <input class="field" id="plRenameInput" placeholder="Название плейлиста" autocomplete="off">
+  <div class="sheet-body">
+    <div class="hig-section-title">Название</div>
+    <div class="group-card sheet-field-card">
+      <input class="field" id="plRenameInput" placeholder="Название плейлиста" autocomplete="off">
+    </div>
+    <div class="sheet-action-spacer">
+      <button class="danger-btn" id="plDeleteBtn">Удалить плейлист</button>
+    </div>
   </div>
-  <button class="danger-btn" id="plDeleteBtn">Удалить плейлист</button>
 </div>
 
 <!-- ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ -->
 <div class="modal-sheet sheet-compact" id="confirmSheet">
+  <div class="sheet-chrome">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-head modal-head-centered">
-    <button class="cancel-btn" data-close-modal="confirmSheet">Отмена</button>
-    <h3>Удаление</h3>
-    <span aria-hidden="true"></span>
+      <button class="cancel-btn" data-close-modal="confirmSheet">Отмена</button>
+      <h3>Удаление</h3>
+      <span aria-hidden="true"></span>
+    </div>
   </div>
-  <p id="confirmSheetMsg" class="confirm-msg"></p>
-  <button class="danger-btn" id="confirmSheetOkBtn">Удалить</button>
+  <div class="sheet-body">
+    <div class="group-card confirm-card-box">
+      <p id="confirmSheetMsg" class="confirm-msg"></p>
+    </div>
+    <div class="sheet-action-spacer">
+      <button class="danger-btn" id="confirmSheetOkBtn">Удалить</button>
+    </div>
+  </div>
 </div>
 
 <!-- ЭКВАЛАЙЗЕР -->
 <div class="modal-sheet sheet-compact" id="eqSheet">
+  <div class="sheet-chrome">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-head modal-head-centered">
       <span aria-hidden="true"></span>
       <h3>Эквалайзер</h3>
       <button class="done-btn" data-close-modal="eqSheet">Готово</button>
     </div>
-  <div class="group-card">
-    <button class="group-row" data-eq="flat"><span class="eq-label">Стандарт</span><span class="eq-check">✓</span></button>
-    <button class="group-row" data-eq="bass"><span class="eq-label">Бас +</span><span class="eq-check">✓</span></button>
-    <button class="group-row" data-eq="vocal"><span class="eq-label">Вокал</span><span class="eq-check">✓</span></button>
-    <button class="group-row" data-eq="night"><span class="eq-label">Ночь</span><span class="eq-check">✓</span></button>
   </div>
-  <div class="add-note">Работает через Web Audio API на локальных треках.</div>
+  <div class="sheet-body">
+    <div class="hig-section-title">Пресеты</div>
+    <div class="group-card">
+      <button class="group-row" data-eq="flat"><span class="eq-label">Стандарт</span><span class="eq-check">✓</span></button>
+      <button class="group-row" data-eq="bass"><span class="eq-label">Бас +</span><span class="eq-check">✓</span></button>
+      <button class="group-row" data-eq="vocal"><span class="eq-label">Вокал</span><span class="eq-check">✓</span></button>
+      <button class="group-row" data-eq="night"><span class="eq-label">Ночь</span><span class="eq-check">✓</span></button>
+    </div>
+    <div class="hig-footer-note">Работает через Web Audio API на локальных треках.</div>
+  </div>
 </div>
 
 <!-- ТАЙМЕР СНА -->
 <div class="modal-sheet sheet-compact" id="sleepSheet">
+  <div class="sheet-chrome">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-head modal-head-centered">
       <span aria-hidden="true"></span>
       <h3>Таймер сна</h3>
       <button class="done-btn" data-close-modal="sleepSheet">Готово</button>
     </div>
-  <div class="group-card">
-    <button class="group-row" data-sleep="0"><span>Выключить таймер</span></button>
-    <button class="group-row" data-sleep="15"><span>15 минут</span></button>
-    <button class="group-row" data-sleep="30"><span>30 минут</span></button>
-    <button class="group-row" data-sleep="45"><span>45 минут</span></button>
-    <button class="group-row" data-sleep="60"><span>60 минут</span></button>
-    <button class="group-row" data-sleep="track"><span>В конце этого трека</span></button>
+  </div>
+  <div class="sheet-body">
+    <div class="hig-section-title">Остановить воспроизведение</div>
+    <div class="group-card">
+      <button class="group-row" data-sleep="0"><span>Выключить таймер</span></button>
+      <button class="group-row" data-sleep="15"><span>15 минут</span></button>
+      <button class="group-row" data-sleep="30"><span>30 минут</span></button>
+      <button class="group-row" data-sleep="45"><span>45 минут</span></button>
+      <button class="group-row" data-sleep="60"><span>60 минут</span></button>
+      <button class="group-row" data-sleep="track"><span>В конце этого трека</span></button>
+    </div>
   </div>
 </div>
 
@@ -778,7 +877,7 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
-<script src="app.js" defer></script>
+<script src="app.js?v=11.91" defer></script>
 
 </body>
 </html>

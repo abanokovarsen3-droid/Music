@@ -1,9 +1,10 @@
-const CACHE_VERSION = 'musica-shell-v160-1';
+const CACHE_VERSION = 'musica-shell-v226';
 const SHELL_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./lame.min.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./apple-touch-icon.png",
@@ -43,26 +44,27 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  const isNav = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
-  if (isNav) {
+  const isShell = req.mode === 'navigate'
+    || url.pathname.endsWith('.html')
+    || url.pathname.endsWith('.css')
+    || url.pathname.endsWith('.js')
+    || url.pathname.endsWith('/');
+
+  if (isShell) {
     event.respondWith(
-      caches.match('./index.html', { ignoreSearch: true }).then((cached) => {
-        const bgFetch = fetch('./index.html', { cache: 'no-store' })
-          .then((res) => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || bgFetch;
-      })
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((c) => c || caches.match('./index.html')))
     );
     return;
   }
 
-  // Splash screens and other static assets are cached lazily on first request
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
