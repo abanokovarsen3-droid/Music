@@ -1,128 +1,102 @@
-<!doctype html>
-<html lang="ru">
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f6f6f8" id="metaThemeColor">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" id="metaThemeColor" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default" id="metaStatusBar">
-<meta name="apple-mobile-web-app-title" content="Музыка">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<title>Музыка</title>
-<style>
-html { background: #f2f2f7; }
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) { background: #000000; color: #ffffff; color-scheme: dark; }
-}
-html[data-theme="dark"] { background: #000000; color: #ffffff; color-scheme: dark; }
-html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: light; }
+<meta name="apple-mobile-web-app-status-bar-style" id="metaStatusBar" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MUSICA">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<title>MUSICA v14 — Liquid Glass</title>
 
-</style>
-<script>
-(function(){
-  try {
-    var pref = localStorage.getItem('musica_theme') || 'auto';
-    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var resolved = pref === 'auto' ? (sysDark ? 'dark' : 'light') : pref;
-    document.documentElement.setAttribute('data-theme', resolved);
-    var accent = localStorage.getItem('musica_accent');
-    if (accent) {
-      document.documentElement.style.setProperty('--accent', accent);
-      var hx = accent.replace('#','');
-      if (hx.length === 6) {
-        var rr = parseInt(hx.slice(0,2),16), gg = parseInt(hx.slice(2,4),16), bb = parseInt(hx.slice(4,6),16);
-        var lum = (0.299*rr + 0.587*gg + 0.114*bb) / 255;
-        document.documentElement.style.setProperty('--accent-contrast', lum > 0.62 ? '#111113' : '#ffffff');
-      }
-    }
-    if (localStorage.getItem('musica_cover_tint') === '0') {
-      document.documentElement.classList.add('no-cover-tint');
-    }
-    var tc = resolved === 'dark' ? '#000000' : '#f6f6f8';
-    document.documentElement.style.colorScheme = resolved;
-    document.documentElement.style.backgroundColor = tc;
-    var oldTc = document.querySelectorAll('meta[name="theme-color"]');
-    for (var i = 0; i < oldTc.length; i++) oldTc[i].remove();
-    var mTc = document.createElement('meta');
-    mTc.setAttribute('name', 'theme-color');
-    mTc.setAttribute('id', 'metaThemeColor');
-    mTc.setAttribute('content', tc);
-    document.head.appendChild(mTc);
-    var ms = document.getElementById('metaStatusBar');
-    if (ms) ms.setAttribute('content', resolved === 'dark' ? 'black' : 'default');
-    document.documentElement.classList.add('booting');
-    var _et = localStorage.getItem('musica_extra_tab') || 'none';
-    if (_et === 'favorites' || _et === 'playlists') {
-      document.documentElement.setAttribute('data-extra-tab', _et);
-    } else {
-      document.documentElement.setAttribute('data-extra-tab', 'none');
-    }
-    window.addEventListener('load', function(){
-      requestAnimationFrame(function(){
-        requestAnimationFrame(function(){
-          document.documentElement.classList.remove('booting');
-        });
-      });
-    }, { once: true });
-
-
-  } catch(e){}
-})();
-</script>
-<link rel="preload" href="styles.css?v=13.8" as="style">
-<link rel="preload" href="app.js?v=13.8" as="script">
-<link rel="stylesheet" href="styles.css?v=13.8">
-
+<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<div class="top-status-anchor" aria-hidden="true"></div>
 
-<main class="app">
-<div class="scroll-top-blur" id="scrollTopBlur" aria-hidden="true"></div>
-  <!-- ГЛАВНАЯ -->
-  <section class="view active" id="view-home">
-    <div class="ios-nav-toolbar">
-      <button class="circle-btn" id="openSettingsBtn" aria-label="Настройки">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3.2"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
+<div class="ios-edge-blur" id="iosEdgeBlur" data-lg-ignore aria-hidden="true"></div>
+<input type="file" id="hiddenAudioPicker" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus" multiple style="display:none">
+
+<!-- Real Liquid Glass top chrome mapped to Home / Library / libSub / Search / searchSub -->
+<div class="header-row is-sticky" id="navHeader" data-hdr="home">
+  <div class="nav-left">
+    <button type="button" class="m-orb" id="morphLeftBack" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+  </div>
+
+  <span class="nav-compact-title" id="navCompactTitle">Главная</span>
+
+  <div class="nav-right">
+    <!-- Single persistent glass capsule that liquid-morphs across Home / Library / libSub / Search -->
+    <div class="m-pill" id="morphRightMain">
+      <!-- home: Настройки -->
+      <div class="m-slot" data-m="home">
+        <button type="button" class="lg-group-btn" id="btnHomeSettings" aria-label="Настройки" style="width:48px;height:48px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- library: Перемешать + Добавить -->
+      <div class="m-slot m-slot-pair" data-m="library">
+        <button type="button" class="lg-group-btn" id="shuffleAllBtn" aria-label="Перемешать всё">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        </button>
+        <span class="lg-sep" aria-hidden="true"></span>
+        <button type="button" class="lg-group-btn" id="openAddFromLib" aria-label="Добавить музыку">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <!-- libSub: Создать + Фильтр (или единая капсула Фильтр | Ещё как в Apple Music) -->
+      <div class="m-slot m-slot-pair" data-m="libSub">
+        <button type="button" class="lg-group-btn" id="libSubAction" aria-label="Создать">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <span class="lg-sep lg-sep-add" aria-hidden="true"></span>
+        <button type="button" class="lg-group-btn" id="libSubFilterBtn" aria-label="Фильтр">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+        </button>
+        <span class="lg-sep lg-sep-more" aria-hidden="true" style="display:none"></span>
+        <button type="button" class="lg-group-btn" id="libSubMoreInline" aria-label="Ещё" style="display:none">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg>
+        </button>
+      </div>
+
+      <!-- search: Добавить -->
+      <div class="m-slot" data-m="search">
+        <button type="button" class="lg-group-btn" id="btnSearchAdd" aria-label="Добавить музыку" style="width:48px;height:48px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
     </div>
+
+    <!-- Secondary More orb (morphs in on libSub) -->
+    <button type="button" class="m-orb" id="morphRightMore" aria-label="Ещё">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<main class="app-shell">
+  <!-- VIEW 1: Главная -->
+  <section class="view active" id="view-home">
     <h1 class="ios-large-title">Главная</h1>
     <div id="homeContent"></div>
-    <div class="backup-reminder" id="backupReminderCard" style="display:none">
-      <div class="backup-reminder-text">
-        <strong>Резервная копия</strong>
-        Давно не сохраняли плейлисты, тексты и обложки — сделать JSON-файл сейчас?
-      </div>
-      <div class="backup-reminder-actions">
-        <button class="backup-btn-save" id="backupRemSaveBtn">Сохранить</button>
-        <button class="backup-btn-later" id="backupRemLaterBtn">Позже</button>
-      </div>
-    </div>
   </section>
 
-  <!-- МЕДИАТЕКА -->
+  <!-- VIEW 2: Медиатека + libSub -->
   <section class="view" id="view-library">
     <div id="libMain">
-      <div class="ios-nav-toolbar">
-        <div class="ios-nav-toolbar-group">
-          <button class="circle-btn" id="shuffleAllBtn" aria-label="Перемешать всё">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-          </button>
-          <button class="circle-btn" id="openAddFromLib" aria-label="Добавить музыку">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          </button>
-        </div>
-      </div>
       <h1 class="ios-large-title">Медиатека</h1>
-
       <div class="lib-rows">
         <button class="lib-card" data-lib="playlists">
           <span class="lib-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h10M4 11h10M4 16h6M17 15V6l4-1"/><circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"/></svg></span>
@@ -161,273 +135,567 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
-
       <div id="libRecentWrap"></div>
     </div>
 
-    <div id="libSub" style="display:none">
-      <div class="ios-nav-toolbar lib-sub-toolbar">
-        <button class="circle-btn lib-back-circle" id="libBack" aria-label="Назад">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <div class="lib-sub-right" id="libSubRight">
-          <div class="ios-nav-toolbar-group" id="libSubPill" hidden>
-            <button class="circle-btn" id="libSubAction" style="display:none" aria-label="Создать">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            </button>
-            <span class="lib-native-menu-wrap" id="libSubFilterWrap" hidden>
-              <button class="circle-btn" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
-              </button>
-              <select class="lib-native-menu-select" id="libSubFilterSelect" aria-label="Фильтр"></select>
-            </span>
-          </div>
-          <span class="lib-native-menu-wrap lib-sub-more-standalone" id="libSubMoreWrap" hidden>
-            <button class="circle-btn" tabindex="-1" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>
-            </button>
-            <select class="lib-native-menu-select" id="libSubMoreSelect" aria-label="Сортировка и вид"></select>
-          </span>
-        </div>
-      </div>
-      <h1 class="ios-large-title lib-sub-large-title" id="libSubTitle">Раздел</h1>
+    <div id="libSub" class="sub-screen">
+      <h1 class="ios-large-title" id="libSubTitle">Раздел</h1>
       <div id="libSubBody"></div>
     </div>
   </section>
 
-  <!-- ПОИСК -->
+  <!-- VIEW 3: Поиск + searchSub -->
   <section class="view" id="view-search">
     <div id="searchMain">
-      <div class="ios-nav-toolbar">
-        <button class="circle-btn" id="openAddFromSearch" aria-label="Добавить музыку">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <h1 class="ios-large-title">Поиск</h1>
+      <div class="lg-search-box" id="lgSearchBox">
+        <div class="lg-search-pill" id="lgSearchPill">
+          <div class="lg-search-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+            <input type="search" class="lg-search-input" id="searchInput" placeholder="Артисты и песни" autocomplete="off">
+          </div>
+        </div>
+        <button type="button" class="lg-search-cancel" id="lgSearchCancel" aria-label="Отменить поиск">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <h1 class="ios-large-title">Поиск</h1>
-      <div class="search-pill">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-        <input id="searchInput" placeholder="Артисты и песни" autocomplete="off">
-        <button class="search-clear" id="searchClear" aria-label="Очистить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <div id="genreGrid">
+        <div class="search-quick-card">
+          <button type="button" class="sq-row" data-browse="recent">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="sq-name">Недавно слушали</span>
+            <span class="sq-cnt" id="sCntRecent"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="sq-row" data-browse="favorites">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6l-1.45-1.32C5.4 14.66 2 11.58 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0116.5 2.3C19.58 2.3 22 4.72 22 7.8c0 3.78-3.4 6.86-8.55 11.49L12 20.6z"/></svg></span>
+            <span class="sq-name">Любимые</span>
+            <span class="sq-cnt" id="sCntFav"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="sq-row" data-browse="added">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l-2.5 2"/></svg></span>
+            <span class="sq-name">Недавно добавлено</span>
+            <span class="sq-cnt" id="sCntAdded"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="sq-row" data-browse="top">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 18v-4M12 18V7M19 18v-7M3 18h18"/></svg></span>
+            <span class="sq-name">Топ прослушиваний</span>
+            <span class="sq-cnt" id="sCntTop"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="sq-row" data-browse="old">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="sq-name">Давно не слушал</span>
+            <span class="sq-cnt" id="sCntOld"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="sq-row" data-browse="nocover">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg></span>
+            <span class="sq-name">Без обложки</span>
+            <span class="sq-cnt" id="sCntNoCover"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="sq-row" data-browse="nolyrics">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span class="sq-name">Без текста</span>
+            <span class="sq-cnt" id="sCntNoLyrics"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <h2 class="search-cat-heading">Категории</h2>
+        <div class="ios-search-browse">
+          <button type="button" class="browse-tile" data-browse="cat:Фонк" style="background:linear-gradient(135deg,#e3265d 0%,#6c112a 100%)">
+            <svg class="tile-wm" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            <span>Фонк</span>
+          </button>
+          <button type="button" class="browse-tile" data-browse="cat:Рэп" style="background:linear-gradient(135deg,#f47c2a 0%,#a93e0e 100%)">
+            <svg class="tile-wm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+            <span>Рэп</span>
+          </button>
+          <button type="button" class="browse-tile" data-browse="cat:Вайб" style="background:linear-gradient(135deg,#8d4bed 0%,#44208b 100%)">
+            <svg class="tile-wm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.2L22 9.2l-5 4.8 1.2 7L12 17.6 5.8 21l1.2-7-5-4.8 7.1-1z"/></svg>
+            <span>Вайб</span>
+          </button>
+          <button type="button" class="browse-tile" data-browse="cat:Дорога" style="background:linear-gradient(135deg,#33aef2 0%,#125891 100%)">
+            <svg class="tile-wm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor"/></svg>
+            <span>Дорога</span>
+          </button>
+        </div>
       </div>
-      <div id="genreGrid" class="ios-search-browse"></div>
-      <div id="searchResults" class="track-list" style="display:none"></div>
+      <div id="searchResults" style="display:none"></div>
     </div>
 
-    <div id="searchSub" style="display:none">
-      <div class="ios-nav-toolbar lib-sub-toolbar">
-        <button class="circle-btn lib-back-circle" id="searchBack" aria-label="Назад">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-      </div>
-      <h1 class="ios-large-title lib-sub-large-title" id="searchSubTitle">Подборка</h1>
-      <div id="searchSubBody" class="track-list"></div>
+    <div id="searchSub" class="sub-screen">
+      <h1 class="ios-large-title" id="searchSubTitle">Подборка</h1>
+      <div id="searchSubBody"></div>
     </div>
   </section>
 </main>
 
-<!-- МИНИ-ПЛЕЕР -->
-<div class="mini-player" id="miniPlayer">
-  <div class="mini-art" id="miniArt"></div>
-  <button class="mini-info" id="miniOpen">
-    <div class="mini-title" id="miniTitle">—</div>
-    <div class="mini-artist" id="miniArtist">—</div>
-  </button>
-  <div class="mini-controls">
-    <button class="mini-prev" id="miniPrev" aria-label="Предыдущий трек">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 5.8v12.4c0 .8-.9 1.3-1.5.8l-8.1-6.2c-.5-.4-.5-1.2 0-1.6L17.5 5c.6-.5 1.5 0 1.5.8zM7.5 5H5.7c-.4 0-.7.3-.7.7v12.6c0 .4.3.7.7.7h1.8c.4 0 .7-.3.7-.7V5.7c0-.4-.3-.7-.7-.7z"/></svg>
-    </button>
-    <button class="mini-play" id="miniPlay" aria-label="Воспроизведение"></button>
-    <button class="mini-next" id="miniNext" aria-label="Следующий трек">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5.8v12.4c0 .8.9 1.3 1.5.8l8.1-6.2c.5-.4.5-1.2 0-1.6L6.5 5c-.6-.5-1.5 0-1.5.8zm11.7-.8h1.8c.4 0 .7.3.7.7v12.6c0 .4-.3.7-.7.7h-1.8c-.4 0-.7-.3-.7-.7V5.7c0-.4.3-.7.7-.7z"/></svg>
-    </button>
-  </div>
-  <div class="mini-progress-track"><div class="mini-progress-fill" id="miniProgress"></div></div>
-</div>
 
-<!-- НАВИГАЦИЯ -->
-<div class="nav-dock" aria-label="Навигация">
-  <nav class="tabbar" id="tabBar">
-    <div class="tab-thumb" id="tabThumb" aria-hidden="true"></div>
-    <button class="tabbtn active" data-tab="home">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l9.1 7.2v9.4a1.2 1.2 0 0 1-1.2 1.2H14.5v-5.6h-5V21H4.7a1.2 1.2 0 0 1-1.2-1.2v-9.4L12 3.2z"/></svg>
-      <span>Главная</span>
-    </button>
-    <button class="tabbtn" data-tab="library">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l9.1 7.2v9.4a1.2 1.2 0 0 1-1.2 1.2H4.7a1.2 1.2 0 0 1-1.2-1.2v-9.4L12 3.2zm1.2 6.8v5.1a2 2 0 1 0 1.4 1.9v-4.2l2.6-.7V9.8l-4 .2z"/></svg>
-      <span>Медиатека</span>
-    </button>
-    <button class="tabbtn" id="extraTabBtn" data-tab="favorites" style="display:none">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2c-.3 0-.6-.1-.85-.3C6.8 16.5 3.6 13.5 3.6 9.8 3.6 6.8 5.9 4.5 8.7 4.5c1.6 0 2.9.8 3.3 1.9.4-1.1 1.7-1.9 3.3-1.9 2.8 0 5.1 2.3 5.1 5.3 0 3.7-3.2 6.7-7.55 10.1-.25.2-.55.3-.85.3Z"/></svg>
-      <span>Любимое</span>
-    </button>
-    <button class="tabbtn" data-tab="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-      <span>Поиск</span>
-    </button>
-  </nav>
-</div>
-<div class="dock-mini-orbs" aria-hidden="true">
-  <button class="dock-orb-btn active-tab-orb" id="dockExpandBtn" aria-label="Показать вкладки"></button>
-  <button class="dock-orb-btn" id="dockSearchBtn" aria-label="Поиск">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-  </button>
-</div>
+<!-- Fullscreen MUSICA v14 Player Sheet (adapted from v13.8 video) -->
+<div class="player-backdrop" id="playerBackdrop"></div>
+<div class="player-sheet has-tint" id="playerSheet" role="dialog" aria-modal="true" aria-label="Плеер">
+  <img class="ps-bg-art" id="psBgArt" alt="" />
+  <div class="ps-bg-scrim" aria-hidden="true"></div>
+  <div class="ps-grabber-wrap" id="psGrabber"><div class="ps-grabber"></div></div>
 
-<!-- ПОЛНОЭКРАННЫЙ ПЛЕЕР -->
-<section class="player-sheet" id="playerSheet" aria-label="Сейчас играет">
-  <div class="player-tint" id="playerTint"></div>
-  <div class="player-bg-blur" id="playerBgBlur"></div>
-
-  <button class="player-grabber-btn" id="closePlayer" aria-label="Свернуть плеер">
-    <span class="player-grabber-bar"></span>
-  </button>
-
-  <div class="player-art-col">
-    <div class="big-art" id="bigArt"></div>
+  <div class="ps-art-stage" id="psArtStage">
+    <svg class="ps-note-placeholder" id="psNotePlaceholder" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3v11.5a3.5 3.5 0 11-2-3.16V6.8l-8 1.6v8.1a3.5 3.5 0 11-2-3.16V6.2c0-.72.5-1.35 1.2-1.5l9.5-1.9A1.2 1.2 0 0119 3z"/></svg>
+    <div class="ps-viz-bar" id="psVizBar" data-lg-ignore aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 
-  <div class="player-ctrl-col">
-    <div class="player-meta">
-      <div class="player-meta-text">
-        <h2 id="playerTitle">—</h2>
-        <p id="playerArtist">—</p>
+  <div class="ps-meta-row">
+    <div class="ps-meta">
+      <div class="ps-title" id="psTitle">Нет трека</div>
+      <div class="ps-artist" id="psArtist">Добавь музыку кнопкой «+»</div>
+    </div>
+    <div class="ps-meta-actions">
+      <button type="button" class="ps-fav-btn" id="psFavBtn" aria-label="В избранное">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6l-1.45-1.32C5.4 14.66 2 11.58 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0116.5 2.3C19.58 2.3 22 4.72 22 7.8c0 3.78-3.4 6.86-8.55 11.49L12 20.6z"/></svg>
+      </button>
+      <button type="button" class="ps-fav-btn" id="psMoreBtn" aria-label="Действия трека">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ps-seek-zone" id="psSeekZone" data-lg-ignore>
+    <input type="range" class="ps-range" id="psSeek" min="0" max="1000" value="0" aria-label="Перемотка">
+  </div>
+  <div class="ps-times" id="psTimes" data-lg-ignore>
+    <span id="psElapsed">0:00</span>
+    <span id="psRemain">-0:00</span>
+  </div>
+
+  <div class="ps-controls">
+    <button type="button" class="ps-ctrl" id="psPrevBtn" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 12l9 6V6l-9 6zm-9 0l9 6V6l-9 6z"/></svg>
+    </button>
+    <button type="button" class="ps-ctrl ps-play" id="psPlayBtn" aria-label="Пауза">
+      <svg id="psPlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 001.52.85l11-6.86a1 1 0 000-1.7l-11-6.86A1 1 0 008 5.14z"/></svg>
+    </button>
+    <button type="button" class="ps-ctrl" id="psNextBtn" aria-label="Вперёд">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4 6v12l9-6zm9 0l-9-6v12l9-6z"/></svg>
+    </button>
+  </div>
+
+  <div class="ps-toast" id="psToast" role="status" aria-live="polite"></div>
+
+  <div class="ps-footer">
+    <button type="button" class="ps-ctrl is-muted" id="psShuffleBtn" aria-label="Перемешать">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+    </button>
+    <button type="button" class="ps-ctrl is-muted" id="psLyricsBtn" aria-label="Текст песни">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+    </button>
+    <button type="button" class="ps-ctrl is-muted" id="psSpeedBtn" aria-label="Эквалайзер и скорость">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+    </button>
+    <button type="button" class="ps-ctrl is-muted" id="psQueueBtn" aria-label="Очередь">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    </button>
+    <button type="button" class="ps-ctrl is-muted" id="psRepeatBtn" aria-label="Повтор">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+      <span id="psRepeatOneDot" style="display:none;position:absolute;top:5px;right:5px;width:14px;height:14px;border-radius:999px;background:var(--m-accent,#fa2d48);color:#fff;font-size:9px;font-weight:800;line-height:14px;text-align:center">1</span>
+    </button>
+  </div>
+</div>
+
+<!-- Nested Player Sub-Sheets: Actions (•••), Queue, Edit -->
+<div class="sub-sheet-backdrop" id="subSheetBackdrop"></div>
+
+<div class="sub-sheet" id="trackActionsSheet" role="dialog" aria-modal="true" aria-label="Действия трека">
+  <div class="sub-sheet-blur" aria-hidden="true"></div>
+  <div class="sub-sheet-head">
+    <span class="ss-head-spacer"></span>
+    <button type="button" class="ss-pill-btn" id="taCloseBtn"><span>Готово</span></button>
+  </div>
+  <div class="sub-sheet-body">
+  <h2 class="sub-sheet-large-title" id="taSheetTitle">Трек</h2>
+
+  <div class="ss-label">Воспроизведение</div>
+  <div class="ss-card">
+    <button type="button" class="ss-row" id="taPlayNextBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/></svg>
+      <span class="ss-row-text">Играть следующим</span>
+    </button>
+    <button type="button" class="ss-row" id="taFavBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6l-1.45-1.32C5.4 14.66 2 11.58 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0116.5 2.3C19.58 2.3 22 4.72 22 7.8c0 3.78-3.4 6.86-8.55 11.49L12 20.6z"/></svg>
+      <span class="ss-row-text" id="taFavLabel">В избранное</span>
+    </button>
+    <button type="button" class="ss-row" id="taSimilarBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49"/></svg>
+      <span class="ss-row-text">Показать похожие</span>
+    </button>
+  </div>
+
+  <div class="ss-label">Параметры трека</div>
+  <div class="ss-card">
+    <div class="ss-row ss-row-select">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 1010 10"/><path d="M12 6v6l4 2"/></svg>
+      <span class="ss-row-text">Скорость воспроизведения</span>
+      <span class="ss-select-val"><span id="taSpeedVal">1×</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg></span>
+      <select class="ss-native-select" id="taSpeedSelect" aria-label="Скорость">
+        <option value="0.5">0.5×</option>
+        <option value="0.75">0.75×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option>
+        <option value="1.5">1.5×</option>
+        <option value="1.75">1.75×</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+    <button type="button" class="ss-row" id="taAbBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg>
+      <span class="ss-row-text">Повтор отрезка A–B</span>
+      <span class="ss-val" id="taAbVal">Выкл</span>
+    </button>
+    <div class="ss-row ss-row-select">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <span class="ss-row-text">Таймер сна</span>
+      <span class="ss-select-val"><span id="taSleepVal">Выкл</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg></span>
+      <select class="ss-native-select" id="taSleepSelect" aria-label="Таймер сна">
+        <option value="off" selected>Выкл</option>
+        <option value="15">15 мин</option>
+        <option value="30">30 мин</option>
+        <option value="45">45 мин</option>
+        <option value="60">60 мин</option>
+        <option value="end">В конце трека</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="ss-label">Действия</div>
+  <div class="ss-card">
+    <button type="button" class="ss-row" id="taEditBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span class="ss-row-text">Изменить трек, обложку и текст</span>
+    </button>
+    <button type="button" class="ss-row" id="taAddMoreBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="ss-row-text">Добавить музыку</span>
+    </button>
+    <button type="button" class="ss-row danger" id="taDeleteBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      <span class="ss-row-text">Удалить с устройства</span>
+    </button>
+  </div>
+  </div>
+</div>
+
+<div class="sub-sheet" id="queueSheet" role="dialog" aria-modal="true" aria-label="Очередь">
+  <div class="sub-sheet-blur" aria-hidden="true"></div>
+  <div class="sub-sheet-head">
+    <span class="ss-head-spacer"></span>
+    <button type="button" class="ss-pill-btn" id="qCloseBtn"><span>Готово</span></button>
+  </div>
+  <div class="sub-sheet-body">
+  <h2 class="sub-sheet-large-title">Очередь</h2>
+  <div class="q-controls">
+    <button type="button" class="q-pill" id="qShuffleBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+      <span>Перемешать</span>
+    </button>
+    <button type="button" class="q-pill" id="qRepeatBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg>
+      <span id="qRepeatLabel">Повтор</span>
+    </button>
+  </div>
+  <div class="ss-label">В очереди</div>
+  <div class="ss-card" id="qList"></div>
+  </div>
+</div>
+
+<div class="sub-sheet" id="editTrackSheet" role="dialog" aria-modal="true" aria-label="Редактировать трек">
+  <div class="sub-sheet-blur" aria-hidden="true"></div>
+  <div class="sub-sheet-head">
+    <button type="button" class="ss-pill-btn" id="edCancelBtn"><span>Отмена</span></button>
+    <button type="button" class="ss-pill-btn primary" id="edSaveBtn"><span>Сохранить</span></button>
+  </div>
+  <div class="sub-sheet-body">
+  <h2 class="sub-sheet-large-title">Редактировать</h2>
+  <div class="edit-cover-preview" id="edCoverPreview">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3v11.5a3.5 3.5 0 11-2-3.16V6.8l-8 1.6v8.1a3.5 3.5 0 11-2-3.16V6.2c0-.72.5-1.35 1.2-1.5l9.5-1.9A1.2 1.2 0 0119 3z"/></svg>
+  </div>
+  <div class="ss-card">
+    <button type="button" class="ss-row" id="edPickCoverBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <span class="ss-row-text">Выбрать обложку</span>
+    </button>
+    <button type="button" class="ss-row danger" id="edRemoveCoverBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      <span class="ss-row-text">Убрать обложку</span>
+    </button>
+  </div>
+  <div class="ss-label">Основное</div>
+  <div class="ss-card">
+    <div class="edit-field"><label for="edTitle">Название</label><input id="edTitle" type="text" placeholder="Без названия"></div>
+    <div class="edit-field"><label for="edArtist">Исполнитель</label><input id="edArtist" type="text" placeholder="Неизвестен"></div>
+    <div class="edit-field"><label for="edAlbum">Альбом</label><input id="edAlbum" type="text" placeholder="Необязательно"></div>
+    <div class="edit-field"><label for="edGenre">Жанр</label><input id="edGenre" type="text" placeholder="Без жанра"></div>
+    <div class="edit-field"><label for="edCategory">Категория</label><input id="edCategory" type="text" placeholder="Без категории"></div>
+  </div>
+  <div class="ss-label">Текст и заметка</div>
+  <div class="ss-card">
+    <button type="button" class="ss-row" id="edImportLrcBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+      <span class="ss-row-text">Импортировать файл .lrc</span>
+    </button>
+  </div>
+  </div>
+</div>
+<div class="sub-sheet" id="eqSheet" role="dialog" aria-modal="true" aria-label="Эквалайзер">
+  <div class="sub-sheet-blur" aria-hidden="true"></div>
+  <div class="sub-sheet-head">
+    <span class="ss-head-spacer"></span>
+    <button type="button" class="ss-pill-btn" id="eqCloseBtn"><span>Готово</span></button>
+  </div>
+  <div class="sub-sheet-body">
+  <h2 class="sub-sheet-large-title">Эквалайзер</h2>
+  <div class="ss-label">Пресеты</div>
+  <div class="ss-card" id="eqPresetList">
+    <button type="button" class="ss-row no-icon" data-eq="flat">
+      <span class="ss-row-text">Стандарт</span>
+      <svg class="eq-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+    </button>
+    <button type="button" class="ss-row no-icon" data-eq="bass">
+      <span class="ss-row-text">Бас +</span>
+      <svg class="eq-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+    </button>
+    <button type="button" class="ss-row no-icon" data-eq="vocal">
+      <span class="ss-row-text">Вокал</span>
+      <svg class="eq-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+    </button>
+    <button type="button" class="ss-row no-icon" data-eq="night">
+      <span class="ss-row-text">Ночь</span>
+      <svg class="eq-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+    </button>
+  </div>
+  <p style="margin:6px 12px 0;font-size:13px;color:rgba(235,235,245,0.48)">Работает через Web Audio API на локальных треках.</p>
+  </div>
+</div>
+
+<div class="sub-sheet" id="lyricsSheet" role="dialog" aria-modal="true" aria-label="Текст">
+  <div class="sub-sheet-blur" aria-hidden="true"></div>
+  <div class="sub-sheet-head">
+    <button type="button" class="ss-pill-btn accent-pill" id="lyrTimingBtn"><span>+ Тайминг</span></button>
+    <button type="button" class="ss-pill-btn" id="lyrCloseBtn"><span>Готово</span></button>
+  </div>
+  <div class="sub-sheet-body">
+  <h2 class="sub-sheet-large-title">Текст</h2>
+  <div id="lyrBody"></div>
+  </div>
+</div>
+
+<input type="file" id="hiddenCoverPicker" accept="image/*" hidden>
+<input type="file" id="hiddenLrcPicker" accept=".lrc,.txt,text/plain" hidden>
+
+<!-- Real Floating Apple Music iOS 26 Mini-Player (exact Lab markup) -->
+<div class="miniplayer-dock is-hidden" id="miniPlayerDock">
+  <div id="miniPlayer" role="region" aria-label="Мини-плеер">
+    <div class="mp-inner">
+      <div class="mp-cover" id="mpCover" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3v11.5a3.5 3.5 0 11-2-3.16V6.8l-8 1.6v8.1a3.5 3.5 0 11-2-3.16V6.2c0-.72.5-1.35 1.2-1.5l9.5-1.9A1.2 1.2 0 0119 3z"/></svg>
       </div>
-      <div class="player-meta-actions">
-        <button class="player-circle-btn fav-btn" id="playerFav" aria-label="В избранное"></button>
-        <button class="player-circle-btn" id="playerMore" aria-label="Действия">
-          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>
+      <div class="mp-meta">
+        <span class="mp-title" id="mpTitle">Нет трека</span>
+        <span class="mp-artist" id="mpArtist">Нажми «+», чтобы добавить</span>
+      </div>
+      <div class="mp-actions">
+        <button type="button" class="mp-btn mp-prev" id="mpPrevBtn" aria-label="Предыдущий трек">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 12l9 6V6l-9 6zm-9 0l9 6V6l-9 6z"/></svg>
+        </button>
+        <button type="button" class="mp-btn mp-play" id="mpPlayBtn" aria-label="Воспроизвести или пауза">
+          <svg id="mpPlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 001.52.85l11-6.86a1 1 0 000-1.7l-11-6.86A1 1 0 008 5.14z"/></svg>
+        </button>
+        <button type="button" class="mp-btn mp-next" id="mpNextBtn" aria-label="Следующий трек">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4 6v12l9-6zm9 0l-9-6v12l9-6z"/></svg>
         </button>
       </div>
     </div>
+  </div>
+</div>
 
-    <div class="player-progress-wrap">
-      <div class="seek-touch-zone" id="seekTouchZone"><input class="ios-range seek-range" id="seekRange" type="range" min="0" max="1000" value="0"></div>
-      <div class="time-row">
-        <span id="elapsedTime">0:00</span>
-        <span id="remainTime">−0:00</span>
+<!-- Exact Lab Collapsible Inline Dock (48x48 + 14 + 210x48 + 14 + 48x48) -->
+<div class="collapsed-dock" id="collapsedDock" aria-hidden="true">
+  <button type="button" class="col-circle is-accent" id="colTabBtn" aria-label="Развернуть вкладки">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2L3 10.6V20a1 1 0 001 1h5.5v-5.5h5V21H20a1 1 0 001-1v-9.4L12 3.2z"/></svg>
+  </button>
+  <div class="col-mini" id="colMiniPill" role="region" aria-label="Свёрнутый мини-плеер">
+    <div class="mp-inner">
+      <div class="mp-cover" id="colCover" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3v11.5a3.5 3.5 0 11-2-3.16V6.8l-8 1.6v8.1a3.5 3.5 0 11-2-3.16V6.2c0-.72.5-1.35 1.2-1.5l9.5-1.9A1.2 1.2 0 0119 3z"/></svg>
       </div>
-    </div>
-
-    <div class="controls-row">
-      <button class="ctrl-btn skip" id="prevBtn" aria-label="Назад">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 12l9 6V6l-9 6zm-9 0l9 6V6l-9 6z"/></svg>
-      </button>
-      <button class="ctrl-btn play-main" id="playPauseBtn" aria-label="Пауза"></button>
-      <button class="ctrl-btn skip" id="nextBtn" aria-label="Вперёд">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4 6v12l9-6zm9 0l-9-6v12l9-6z"/></svg>
-      </button>
-    </div>
-
-<div class="player-footer-row">
-      <button class="player-icon-btn" id="playerShuffleBtn" aria-label="Перемешать">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-      </button>
-      <button class="player-icon-btn" id="lyricsBtn" aria-label="Текст песни">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
-      </button>
-      <button class="player-icon-btn" id="playerEqBtn" aria-label="Эквалайзер">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
-      </button>
-      <button class="player-icon-btn" id="queueBtn" aria-label="Очередь">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-      </button>
-      <button class="player-icon-btn" id="playerRepeatBtn" aria-label="Повтор">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-        <span class="repeat-one-dot" id="playerRepeatOneDot" style="display:none">1</span>
+      <div class="mp-meta">
+        <span class="mp-title" id="colTitle">Нет трека</span>
+      </div>
+      <button type="button" class="mp-btn mp-play" id="colPlayBtn" aria-label="Воспроизвести или пауза">
+        <svg id="colPlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 001.52.85l11-6.86a1 1 0 000-1.7l-11-6.86A1 1 0 008 5.14z"/></svg>
       </button>
     </div>
   </div>
-</section>
-
-<div class="backdrop" id="backdrop"></div>
-
-<!-- НАСТРОЙКИ -->
-<div class="modal-sheet sheet-full" id="settingsSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-  <div class="modal-head modal-head-centered">
-        <span aria-hidden="true"></span>
-        <h3>Настройки</h3>
-        <button class="done-btn" data-close-modal="settingsSheet">Готово</button>
-      </div>
+  <button type="button" class="col-circle" id="colSearchBtn" aria-label="Поиск">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+  </button>
+</div>
+<!-- Settings Sheet (uses real Lab SegmentedMotion & SwitchMotion) -->
+<div class="add-music-backdrop" id="addMusicBackdrop"></div>
+<div class="add-music-sheet" id="addMusicSheet" role="dialog" aria-modal="true" aria-label="Добавить музыку">
+  <div class="add-music-grabber"></div>
+  <div class="add-music-head">
+    <div class="add-music-title">Добавить музыку</div>
+    <button type="button" class="add-music-done" id="addMusicDoneBtn">Готово</button>
   </div>
-  <div class="sheet-body">
 
-  <div class="hig-section-title">Внешний вид</div>
-  <div class="group-card hig-group">
-    <div class="theme-picker-row" role="radiogroup" aria-label="Оформление">
-      <button type="button" class="theme-card" data-theme-choice="auto" aria-label="Как в системе">
-        <span class="theme-card-preview tp-auto" aria-hidden="true">
-          <span class="tp-half tp-half-light">
-            <span class="tp-art"></span>
-            <span class="tp-line tp-line-1"></span>
-            <span class="tp-line tp-line-2"></span>
-            <span class="tp-bar"><i></i></span>
-            <span class="tp-play"></span>
-          </span>
-          <span class="tp-half tp-half-dark">
-            <span class="tp-art"></span>
-            <span class="tp-line tp-line-1"></span>
-            <span class="tp-line tp-line-2"></span>
-            <span class="tp-bar"><i></i></span>
-            <span class="tp-play"></span>
-          </span>
-        </span>
-        <span class="theme-card-label">Как в системе</span>
-      </button>
-      <button type="button" class="theme-card" data-theme-choice="light" aria-label="Светлая">
-        <span class="theme-card-preview tp-light" aria-hidden="true">
-          <span class="tp-art"></span>
-          <span class="tp-line tp-line-1"></span>
-          <span class="tp-line tp-line-2"></span>
-          <span class="tp-bar"><i></i></span>
-          <span class="tp-play"></span>
-        </span>
-        <span class="theme-card-label">Светлая</span>
-      </button>
-      <button type="button" class="theme-card" data-theme-choice="dark" aria-label="Тёмная">
-        <span class="theme-card-preview tp-dark" aria-hidden="true">
-          <span class="tp-art"></span>
-          <span class="tp-line tp-line-1"></span>
-          <span class="tp-line tp-line-2"></span>
-          <span class="tp-bar"><i></i></span>
-          <span class="tp-play"></span>
-        </span>
-        <span class="theme-card-label">Тёмная</span>
+  <div class="add-music-label">Файлы с устройства</div>
+  <div class="add-music-card">
+    <button type="button" class="add-music-file-row" id="addPickFilesBtn">
+      <span class="add-music-ico-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      </span>
+      <span class="add-music-row-title">Выбрать аудиофайлы</span>
+      <svg class="add-music-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+  <div class="add-music-caption">Можно выбрать сразу несколько файлов. Для MP3 автоматически считываются теги ID3v2 и встроенная обложка.</div>
+
+  <div class="add-music-label">По прямой ссылке</div>
+  <div class="add-music-card">
+    <div class="add-music-url-row">
+      <input type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" class="add-music-input" id="addUrlInput" placeholder="https://example.com/track.mp3" aria-label="Прямая ссылка на аудиофайл">
+      <button type="button" class="add-music-plus-btn" id="addUrlSubmitBtn" aria-label="Добавить по ссылке">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </div>
-    <div class="swatch-row hig-row-sep">
-      <span class="hig-row-label">Акцент</span>
-      <div class="accent-controls">
-        <button class="swatch" data-accent="#fa243c" style="background:#fa243c" aria-label="Розовый"></button>
-        <button class="swatch" data-accent="#af52de" style="background:#af52de" aria-label="Фиолетовый"></button>
-        <button class="swatch" data-accent="#007aff" style="background:#007aff" aria-label="Синий"></button>
-        <button class="swatch" data-accent="#ff9500" style="background:#ff9500" aria-label="Оранжевый"></button>
-        <button class="swatch" data-accent="#34c759" style="background:#34c759" aria-label="Зелёный"></button>
-        <label class="swatch swatch-custom" id="customAccentSwatch" aria-label="Свой цвет">
-          <input type="color" id="customAccentInput" value="#fa243c" aria-label="Выбрать свой цвет">
+    <div class="add-music-sep"></div>
+    <div class="add-music-toggle-row">
+      <span>Сохранять офлайн</span>
+      <div data-lg-switch id="swAddSaveOffline" role="switch" aria-checked="true" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
+    </div>
+  </div>
+  <div class="add-music-caption">Если выключить, трек будет играть по сети (0 МБ). YouTube, Spotify и Apple Music не поддерживаются.</div>
+</div>
+
+<div class="settings-backdrop" id="settingsBackdrop"></div>
+<div class="settings-sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="Настройки">
+  <div class="sub-sheet-blur" id="settingsBlurBar" aria-hidden="true"></div>
+  <div class="settings-head">
+    <h2>Настройки</h2>
+    <button type="button" class="settings-close" id="settingsCloseBtn" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="settings-body" id="settingsBody">
+  <!-- 1. Оформление -->
+  <div class="settings-group-label">Оформление</div>
+  <div class="ios-appear-card" id="iosAppearCard">
+    <div class="ios-appear-previews">
+      <button type="button" class="ios-ap-option" data-ap-theme="light">
+        <span class="ios-ap-phone is-light" aria-hidden="true">
+          <span class="ios-ap-time">09:41</span>
+          <span class="ios-ap-bar"></span>
+          <span class="ios-ap-bar"></span>
+        </span>
+        <span class="ios-ap-label">Светлое</span>
+        <span class="ios-ap-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      </button>
+      <button type="button" class="ios-ap-option" data-ap-theme="dark">
+        <span class="ios-ap-phone is-dark" aria-hidden="true">
+          <span class="ios-ap-time">09:41</span>
+          <span class="ios-ap-bar"></span>
+          <span class="ios-ap-bar"></span>
+        </span>
+        <span class="ios-ap-label">Тёмное</span>
+        <span class="ios-ap-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      </button>
+    </div>
+    <div class="ios-appear-divider"></div>
+    <div class="ios-appear-auto">
+      <span>Автоматически</span>
+      <div data-lg-switch id="swAppearAuto" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
+    </div>
+  </div>
+
+  <div class="settings-sub-label" style="margin-top:16px">Материал стекла</div>
+  <div data-lg-segmented="glass" id="segGlassSettings">
+    <div data-lg-pill></div>
+    <button type="button" data-lg-segment data-gp="headerFrost" data-selected>Матовое</button>
+    <button type="button" data-lg-segment data-gp="regular">Обычное</button>
+  </div>
+
+  <div class="settings-card" style="margin-top:14px">
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#ff375f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span>
+        <span>Акцент</span>
+      </div>
+      <div class="settings-swatches" id="settingsSwatches">
+        <button type="button" class="s-swatch" data-accent="#fa2d48" style="background:#fa2d48" aria-label="Розовый"></button>
+        <button type="button" class="s-swatch" data-accent="#af52de" style="background:#af52de" aria-label="Фиолетовый"></button>
+        <button type="button" class="s-swatch" data-accent="#007aff" style="background:#007aff" aria-label="Синий"></button>
+        <button type="button" class="s-swatch" data-accent="#ff9500" style="background:#ff9500" aria-label="Оранжевый"></button>
+        <button type="button" class="s-swatch" data-accent="#34c759" style="background:#34c759" aria-label="Зелёный"></button>
+        <label class="s-swatch s-swatch-custom" aria-label="Свой цвет">
+          <input type="color" id="sCustomAccent" value="#fa2d48">
         </label>
       </div>
     </div>
-    <button class="group-row" id="resetAccentBtn">
-      <span>Сбросить цвет акцента</span>
-      <span class="val accent-val">Стандартный</span>
+    <button type="button" class="settings-row-action" id="sResetAccentBtn">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+        <span>Сбросить акцент</span>
+      </div>
+      <span class="row-val" id="sAccentVal">Стандартный</span>
     </button>
-    <div class="group-row">
-      <span class="left">
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M3 12h3M18 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg></span>
         <span>Подсветка под обложку</span>
-      </span>
-      <label class="switch"><input type="checkbox" id="coverTintToggle" checked><span class="switch-slider"></span></label>
+      </div>
+      <div data-lg-switch id="swCoverTint" role="switch" aria-checked="true" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
     </div>
-    <div class="group-row hig-select-row" id="extraTabRow" role="button" aria-label="4-я вкладка">
-      <span class="left">
+  </div>
+
+  <!-- 2. Плеер и интерфейс -->
+  <div class="settings-group-label">Плеер и интерфейс</div>
+  <div class="settings-card">
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#bf5af2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+        <span>Сброс скорости на новом треке</span>
+      </div>
+      <div data-lg-switch id="swResetSpeed" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-10 6 10M15 7l6 10"/></svg></span>
+        <span>Crossfade</span>
+      </div>
+      <div data-lg-switch id="swCrossfade" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span>Длительность Crossfade</span>
+      </div>
+      <select class="settings-select" id="sCrossfadeSecSelect" aria-label="Длительность Crossfade">
+        <option value="2">2 сек</option>
+        <option value="3" selected>3 сек</option>
+        <option value="5">5 сек</option>
+        <option value="8">8 сек</option>
+      </select>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v4M8 9v9M12 5v13M16 10v8M20 13v5"/></svg></span>
+        <span>Визуализатор</span>
+      </div>
+      <div data-lg-switch id="swVisualizer" role="switch" aria-checked="true" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#af52de"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18M9 14v6M15 14v6"/></svg></span>
         <span>4-я вкладка</span>
-      </span>
-      <span class="hig-select-right">
-        <span id="extraTabVal">Нет</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
-      </span>
-      <select id="extraTabSelect" class="hig-native-select" aria-label="Выбор 4-й вкладки">
+      </div>
+      <select class="settings-select" id="sExtraTabSelect" aria-label="4-я вкладка">
         <option value="none">Нет</option>
         <option value="favorites">Любимое</option>
         <option value="playlists">Плейлисты</option>
@@ -435,472 +703,295 @@ html[data-theme="light"] { background: #f2f2f7; color: #000000; color-scheme: li
     </div>
   </div>
 
-  <div class="hig-section-title">Медиатека</div>
-  <div class="group-card hig-group">
-    <button class="group-row" id="openDownloadedBtn">
-      <span class="left">
-        <span class="hig-badge" style="color:#ff453a"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm1.1 5.05v5.58l1.94-1.93a1.05 1.05 0 0 1 1.48 1.49l-3.75 3.74a1.05 1.05 0 0 1-1.49 0l-3.75-3.74a1.05 1.05 0 1 1 1.49-1.49l1.93 1.93V7.8a1.07 1.07 0 0 1 2.15 0Z"/></svg></span>
-        <span>Скачанные треки</span>
-      </span>
-      <span class="val" id="storageVal">— ›</span>
-    </button>
-    <button class="group-row" id="openAddFromSettings">
-      <span class="left">
-        <span class="hig-badge" style="color:#0a84ff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm1.1 5.05v3.1h3.1a1.1 1.1 0 0 1 0 2.2h-3.1v3.1a1.1 1.1 0 0 1-2.2 0v-3.1H7.8a1.1 1.1 0 0 1 0-2.2h3.1V7.8a1.1 1.1 0 0 1 2.2 0Z"/></svg></span>
-        <span>Добавить музыку</span>
-      </span>
-      <span class="val">›</span>
-    </button>
-    <div class="group-row">
-      <span class="left">
-        <span class="hig-badge" style="color:#7d7aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4v5.5H20M20 4l-5.5 5.5M9.5 20v-5.5H4M4 20l5.5-5.5"/></svg></span>
-        <span>Автосжатие (&gt; 6 МБ)</span>
-      </span>
-      <label class="switch"><input type="checkbox" id="autoCompressToggle"><span class="switch-slider"></span></label>
+  <!-- 3. Медиатека -->
+  <div class="settings-group-label">Медиатека</div>
+  <div class="settings-card">
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#ff453a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.2"/><circle cx="17.5" cy="16" r="2.2"/></svg></span>
+        <span>Треки на устройстве</span>
+      </div>
+      <span class="row-val" id="sStorageVal">0 шт.</span>
     </div>
-    <div class="group-row hig-select-row" id="compressBitrateRow" role="button" aria-label="Битрейт сжатия">
-      <span class="left">
-        <span class="hig-badge" style="color:#98989f"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="9.5" width="2.6" height="5" rx="1.3"/><rect x="7.8" y="6" width="2.6" height="12" rx="1.3"/><rect x="12.1" y="3.5" width="2.6" height="17" rx="1.3"/><rect x="16.4" y="7.5" width="2.6" height="9" rx="1.3"/></svg></span>
+    <button type="button" class="settings-row-action" id="sAddMusicBtn">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span>Добавить музыку</span>
+      </div>
+      <svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button type="button" class="settings-row-action" id="sFindDupBtn">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></span>
+        <span>Найти дубликаты</span>
+      </div>
+      <span class="row-val is-accent">Проверить</span>
+    </button>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#7d7aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14l4-4 4 4M8 10v10M20 10l-4 4-4-4M16 14V4"/></svg></span>
+        <span>Автосжатие (&gt; 6 МБ)</span>
+      </div>
+      <div data-lg-switch id="swAutoCompress" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16v-4M12 16V8M17 16v-6"/></svg></span>
         <span>Битрейт сжатия</span>
-      </span>
-      <span class="hig-select-right">
-        <span id="compressBitrateVal">128 кбит/с</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
-      </span>
-      <select id="compressBitrateSelect" class="hig-native-select" aria-label="Выбор битрейта сжатия">
+      </div>
+      <select class="settings-select" id="sBitrateSelect" aria-label="Битрейт сжатия">
         <option value="64">64 кбит/с</option>
         <option value="96">96 кбит/с</option>
-        <option value="128">128 кбит/с</option>
+        <option value="128" selected>128 кбит/с</option>
         <option value="192">192 кбит/с</option>
         <option value="256">256 кбит/с</option>
       </select>
     </div>
-    <button class="group-row" id="findDupBtn">
-      <span class="left">
-        <span class="hig-badge" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.8 3.5h8.2a2.5 2.5 0 0 1 2.45 2H8.8A3.3 3.3 0 0 0 5.5 8.8v8.65a2.5 2.5 0 0 1-1.2-2.15V6a2.5 2.5 0 0 1 2.5-2.5Z" opacity="0.62"/><rect x="7.5" y="7.5" width="12.2" height="12.8" rx="2.7"/></svg></span>
-        <span>Найти дубликаты</span>
-      </span>
-      <span class="val" style="color:var(--accent)">Проверить</span>
-    </button>
   </div>
 
-  <div class="hig-section-title">Резервная копия</div>
-  <div class="group-card hig-group">
-    <button class="group-row" id="exportBackupBtn">
-      <span class="left">
-        <span class="hig-badge" style="color:#30d158"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.1a1.1 1.1 0 0 1 .78.32l3.85 3.85a1.05 1.05 0 1 1-1.48 1.49L13.1 6.72v7.63a1.1 1.1 0 0 1-2.2 0V6.72L8.85 8.76a1.05 1.05 0 1 1-1.48-1.49l3.85-3.85A1.1 1.1 0 0 1 12 3.1Z"/><path d="M4.5 14.2a1.1 1.1 0 0 1 1.1 1.1v2.1a1.1 1.1 0 0 0 1.1 1.1h10.6a1.1 1.1 0 0 0 1.1-1.1v-2.1a1.1 1.1 0 0 1 2.2 0v2.1a3.3 3.3 0 0 1-3.3 3.3H6.7a3.3 3.3 0 0 1-3.3-3.3v-2.1a1.1 1.1 0 0 1 1.1-1.1Z"/></svg></span>
+  <!-- 4. Данные и копия -->
+  <div class="settings-group-label">Данные и копия</div>
+  <div class="settings-card">
+    <button type="button" class="settings-row-action" id="sExportBackupBtn">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg></span>
         <span>Экспорт копии</span>
-      </span>
-      <span class="val" id="backupLastVal" style="color:var(--accent)">.gz</span>
+      </div>
+      <span class="row-val is-accent">.json</span>
     </button>
-    <button class="group-row" id="importBackupBtn">
-      <span class="left">
-        <span class="hig-badge" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.3a1.1 1.1 0 0 1 1.1 1.1v7.63l2.05-2.04a1.05 1.05 0 0 1 1.48 1.49l-3.85 3.85a1.1 1.1 0 0 1-1.56 0l-3.85-3.85a1.05 1.05 0 1 1 1.48-1.49l2.05 2.04V4.4A1.1 1.1 0 0 1 12 3.3Z"/><path d="M4.5 14.2a1.1 1.1 0 0 1 1.1 1.1v2.1a1.1 1.1 0 0 0 1.1 1.1h10.6a1.1 1.1 0 0 0 1.1-1.1v-2.1a1.1 1.1 0 0 1 2.2 0v2.1a3.3 3.3 0 0 1-3.3 3.3H6.7a3.3 3.3 0 0 1-3.3-3.3v-2.1a1.1 1.1 0 0 1 1.1-1.1Z"/></svg></span>
+    <button type="button" class="settings-row-action" id="sImportBackupBtn">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M8 7l4-4 4 4M4 19h16"/></svg></span>
         <span>Импорт копии</span>
-      </span>
-      <span class="val" style="color:var(--accent)">Выбрать</span>
-    </button>
-    <input type="file" id="backupFileInput" accept=".gz,.json,application/json,application/gzip" hidden>
-  </div>
-  <div class="hig-footer-note">Копия <code>.musica.gz</code> сохраняет треки в сжатом виде (до 96 кбит/с + gzip), обложки, тексты и плейлисты. Старые <code>.json</code> файлы тоже поддерживаются.</div>
-
-  <div class="hig-section-title">Воспроизведение</div>
-  <div class="group-card hig-group">
-    <div class="group-row">
-      <span class="left">
-        <span class="hig-badge" style="color:#bf5af2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12.2a7.8 7.8 0 1 0 2.3-5.6L4.2 8.9"/><path d="M4.2 4.2v4.7h4.7"/></svg></span>
-        <span>Сброс скорости на новом треке</span>
-      </span>
-      <label class="switch"><input type="checkbox" id="resetSpeedToggle"><span class="switch-slider"></span></label>
-    </div>
-
-  </div>
-
-  <div class="hig-section-title">Статистика</div>
-  <div class="group-card hig-group">
-    <div class="group-row"><span>Всего прослушиваний</span><span class="val" id="statPlaysVal">0</span></div>
-    <div class="group-row"><span>Любимый артист</span><span class="val" id="statArtistVal">—</span></div>
-  </div>
-
-  <div class="hig-section-title">О приложении</div>
-  <div class="group-card hig-group">
-    <div class="group-row"><span>Версия</span><span class="val">13.8</span></div>
-    <div class="group-row"><span>Сеть</span><span class="val" id="netStatusVal">Онлайн</span></div>
-    <div class="group-row"><span>Хранилище</span><span class="val" id="persistVal">Проверяется…</span></div>
-    <button class="group-row" id="checkUpdateBtn">
-      <span>Проверить обновление</span>
-      <span class="val" style="color:var(--accent)">Обновить</span>
-    </button>
-  </div>
-  <div class="hig-footer-note">После первой загрузки оболочка сохраняется на iPhone — приложение работает полностью офлайн.</div>
-
-  </div>
-</div>
-
-<!-- ДОБАВИТЬ МУЗЫКУ -->
-<div class="modal-sheet sheet-compact" id="addSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-    <div class="modal-head modal-head-centered">
-      <span aria-hidden="true"></span>
-      <h3>Добавить музыку</h3>
-      <button class="done-btn" data-close-modal="addSheet">Готово</button>
-    </div>
-  </div>
-  <div class="sheet-body">
-  <div class="hig-section-title">Файлы с iPhone</div>
-  <div class="group-card">
-    <button class="group-row" id="filePickBtn">
-      <span class="left">
-        <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
-        <span>Выбрать аудиофайлы</span>
-      </span>
-      <span class="val">›</span>
-    </button>
-    <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden>
-  </div>
-  <div class="hig-footer-note">Можно выбрать сразу несколько файлов. Для MP3 автоматически считываются теги ID3v2 и встроенная обложка.</div>
-
-  <div class="hig-section-title">По прямой ссылке</div>
-  <div class="group-card">
-    <div class="add-url-row">
-      <input class="field" id="urlInput" type="url" inputmode="url" placeholder="https://example.com/track.mp3">
-      <button class="add-url-go" id="urlAddBtn" aria-label="Добавить по ссылке">＋</button>
-    </div>
-    <div class="group-row">
-      <span>Сохранять офлайн</span>
-      <label class="switch"><input type="checkbox" id="urlSaveOfflineToggle" checked><span class="switch-slider"></span></label>
-    </div>
-  </div>
-  <div class="status-box" id="urlStatus"></div>
-  <div class="hig-footer-note">Если выключить, трек будет играть по сети (0 МБ). YouTube, Spotify и Apple Music не поддерживаются.</div>
-  </div>
-</div>
-
-<!-- МЕНЮ ТРЕКА -->
-<div class="modal-sheet sheet-full" id="trackMenuSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-  <div class="modal-head modal-head-centered">
-        <span aria-hidden="true"></span>
-        <h3 id="menuTrackTitle" class="modal-title-trunc">Трек</h3>
-        <button class="done-btn" data-close-modal="trackMenuSheet">Готово</button>
       </div>
-  </div>
-  <div class="sheet-body">
-  <div class="hig-section-title">Воспроизведение</div>
-  <div class="group-card menu-group">
-    <button class="group-row" id="menuPlayNextBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 5.6c0-1.2 1.32-1.92 2.33-1.28l8.85 5.6c.94.6.94 1.96 0 2.56l-8.85 5.6c-1.01.64-2.33-.08-2.33-1.28V5.6Z"/><rect x="17.8" y="4.8" width="2.4" height="14.4" rx="1.2"/></svg></span><span>Играть следующим</span></button>
-    <button class="group-row" id="menuFavBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2c-.3 0-.6-.1-.85-.3C6.8 16.5 3.6 13.5 3.6 9.8 3.6 6.8 5.9 4.5 8.7 4.5c1.6 0 2.9.8 3.3 1.9.4-1.1 1.7-1.9 3.3-1.9 2.8 0 5.1 2.3 5.1 5.3 0 3.7-3.2 6.7-7.55 10.1-.25.2-.55.3-.85.3Z"/></svg></span><span>В избранное</span></button>
-    <button class="group-row" id="menuSimilarBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm3.85 5.15v6.45a2.15 2.15 0 1 1-1.6-2.08V9.2l-3.7.88v4.82a2.15 2.15 0 1 1-1.6-2.08V8.8a1.1 1.1 0 0 1 .85-1.07l4.7-1.12a1.1 1.1 0 0 1 1.35 1.07v.22Z"/></svg></span><span>Показать похожие</span></button>
-  </div>
-  <div class="hig-section-title">Параметры трека</div>
-  <div class="group-card menu-group">
-    <div class="group-row hig-select-row" id="menuSpeedBtn" role="button" aria-label="Скорость воспроизведения">
-      <span class="hig-row-left">
-        <span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm1.05 4.45v4.35l2.85 1.9a1.05 1.05 0 1 1-1.16 1.75l-3.32-2.22A1.05 1.05 0 0 1 10.95 12V7.2a1.05 1.05 0 0 1 2.1 0Z"/></svg></span>
-        <span>Скорость воспроизведения</span>
-      </span>
-      <span class="hig-select-right">
-        <span id="menuSpeedVal">1×</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
-      </span>
-      <select id="menuSpeedSelect" class="hig-native-select" aria-label="Выбор скорости воспроизведения">
-        <option value="0.5">0.5×</option>
-        <option value="0.75">0.75×</option>
-        <option value="1">1×</option>
-        <option value="1.25">1.25×</option>
-        <option value="1.5">1.5×</option>
-        <option value="1.75">1.75×</option>
-        <option value="2">2×</option>
-      </select>
-    </div>
-    <button class="group-row" id="menuAbBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span><span>Повтор отрезка A–B</span><span class="val" id="menuAbVal">Выкл</span></button>
-    <div class="group-row hig-select-row" id="menuSleepBtn" role="button" aria-label="Таймер сна">
-      <span class="hig-row-left">
-        <span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 14.3a8.6 8.6 0 0 1-10.6-10.6 1 1 0 0 0-1.26-1.2A9.5 9.5 0 1 0 21.5 15.56a1 1 0 0 0-1.2-1.26Z"/></svg></span>
-        <span>Таймер сна</span>
-      </span>
-      <span class="hig-select-right">
-        <span id="menuSleepVal">Выкл</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
-      </span>
-      <select id="menuSleepSelect" class="hig-native-select" aria-label="Выбор таймера сна">
-        <option value="0">Выкл</option>
-        <option value="15">15 мин</option>
-        <option value="30">30 мин</option>
-        <option value="45">45 мин</option>
-        <option value="60">60 мин</option>
-        <option value="track">В конце трека</option>
-      </select>
-    </div>
-  </div>
-  <div class="hig-section-title">Действия</div>
-  <div class="group-card menu-group">
-    <button class="group-row" id="menuPlaylistBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h10M4 11h10M4 16h6M17 15V6l4-1"/><circle cx="15" cy="16" r="2" fill="currentColor" stroke="none"/></svg></span><span>Добавить в плейлист</span></button>
-    <button class="group-row" id="menuEditBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.2 3.6a2.3 2.3 0 0 1 3.25 3.25L18.9 8.4l-3.3-3.3 1.6-1.5ZM14.1 6.6l3.3 3.3-8.6 8.6a2 2 0 0 1-.82.48l-3.32.94a.75.75 0 0 1-.92-.92l.94-3.32a2 2 0 0 1 .48-.82l8.94-8.26Z"/></svg></span><span>Изменить трек, обложку и текст</span></button>
-    <button class="group-row" id="menuCompressBtn"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span><span>Сжать трек (экономия места)</span></button>
-    <button class="group-row" id="menuOfflineBtn" style="display:none"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Скачать офлайн</span></button>
-    <button class="group-row" id="menuOpenSafariBtn" style="display:none"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span><span>Открыть ссылку в Safari</span></button>
-    <button class="group-row" id="menuRemoveFromPlBtn" style="display:none"><span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm4.1 10.35H7.9a1.1 1.1 0 0 1 0-2.2h8.2a1.1 1.1 0 0 1 0 2.2Z"/></svg></span><span class="danger-text">Убрать из этого плейлиста</span></button>
-  </div>
-  <div class="group-card menu-group">
-    <button class="group-row" id="menuDeleteBtn"><span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3.5h5a1.5 1.5 0 0 1 1.5 1.5v1h3.25a1.05 1.05 0 0 1 0 2.1H4.75a1.05 1.05 0 0 1 0-2.1H8V5a1.5 1.5 0 0 1 1.5-1.5Zm-3.1 6.2h11.2l-.78 9.25A2.2 2.2 0 0 1 14.63 21H9.37a2.2 2.2 0 0 1-2.19-2.05L6.4 9.7Zm4.3 2.5a.9.9 0 0 0-1.8 0v5.1a.9.9 0 0 0 1.8 0v-5.1Zm4.4 0a.9.9 0 0 0-1.8 0v5.1a.9.9 0 0 0 1.8 0v-5.1Z"/></svg></span><span class="danger-text">Удалить с устройства</span></button>
-  </div>
-
-  </div>
-</div>
-
-<!-- РЕДАКТИРОВАНИЕ ТРЕКА -->
-<div class="modal-sheet sheet-full" id="editSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-  <div class="modal-head modal-head-centered">
-    <button class="cancel-btn" data-close-modal="editSheet">Отмена</button>
-    <h3>Редактировать</h3>
-    <button class="done-btn" id="saveEditBtn">Сохранить</button>
-  </div>
-  </div>
-  <div class="sheet-body">
-
-  <div class="edit-cover-stage">
-    <div class="cover-preview" id="editCoverPreview" role="button" tabindex="0" aria-label="Выбрать обложку"></div>
-  </div>
-
-  <div class="group-card menu-group">
-    <button class="group-row" id="pickCoverBtn">
-      <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
-      <span>Выбрать обложку</span>
+      <svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
-    <button class="group-row" id="clearCoverBtn">
-      <span class="menu-ico danger-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
-      <span class="danger-text">Убрать обложку</span>
-    </button>
-    <input id="coverInput" type="file" accept="image/*" hidden>
+    <input type="file" id="sBackupFileInput" accept=".json,application/json" style="display:none">
+    <button type="button" class="settings-row-btn" id="clearLocalTracksBtn" style="padding:14px 18px;min-height:52px;font-weight:500;">Очистить все треки и плейлисты</button>
   </div>
 
-  <div class="hig-section-title">Основное</div>
-  <div class="group-card menu-group edit-form-card">
-    <label class="edit-form-row">
-      <span class="edit-form-label">Название</span>
-      <input class="edit-form-input" id="editTitle" placeholder="Название трека">
-    </label>
-    <label class="edit-form-row">
-      <span class="edit-form-label">Исполнитель</span>
-      <input class="edit-form-input" id="editArtist" placeholder="Исполнитель">
-    </label>
-    <label class="edit-form-row">
-      <span class="edit-form-label">Альбом</span>
-      <input class="edit-form-input" id="editAlbum" placeholder="Необязательно">
-    </label>
-    <label class="edit-form-row">
-      <span class="edit-form-label">Жанр</span>
-      <select class="edit-form-input edit-form-select" id="editGenre">
-        <option value="">Без жанра</option>
-        <option value="Хиты">Хиты</option>
-        <option value="Электронная">Электронная</option>
-        <option value="Рэп">Рэп</option>
-        <option value="Поп">Поп</option>
-        <option value="Рок">Рок</option>
-        <option value="Инди">Инди</option>
-        <option value="Классика">Классика</option>
-        <option value="Джаз">Джаз</option>
-      </select>
-    </label>
-    <label class="edit-form-row">
-      <span class="edit-form-label">Категория</span>
-      <select class="edit-form-input edit-form-select" id="editCategory">
-        <option value="">Без категории</option>
-      </select>
-    </label>
-  </div>
-
-  <div class="hig-section-title">Текст и заметка</div>
-  <div class="group-card menu-group edit-form-card">
-    <button class="group-row" id="pickLrcBtn">
-      <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
-      <span>Импортировать файл .lrc</span>
-    </button>
-    <input id="lrcInput" type="file" accept=".lrc,.txt,text/plain" hidden>
-    <div class="edit-lyrics-wrap">
-      <div class="edit-lyrics-label">Текст песни (обычный или .lrc)</div>
-      <textarea class="field" id="editLyrics" placeholder="[00:12.00] Первая строка..."></textarea>
-    </div>
-    <label class="edit-form-row">
-      <span class="edit-form-label">Заметка</span>
-      <input class="edit-form-input" id="editNotes" placeholder="Настроение, комментарий…">
-    </label>
-  </div>
-
-  </div>
-</div>
-
-<!-- ДОБАВИТЬ В ПЛЕЙЛИСТ -->
-<div class="modal-sheet sheet-compact" id="addToPlSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-    <div class="modal-head modal-head-centered">
-      <span aria-hidden="true"></span>
-      <h3>В плейлист</h3>
-      <button class="done-btn" data-close-modal="addToPlSheet">Готово</button>
-    </div>
-  </div>
-  <div class="sheet-body">
-    <div class="hig-section-title">Плейлисты</div>
-    <div id="addToPlList" class="sheet-pl-list"></div>
-    <button class="primary-btn create-pl-inline-btn" id="createPlInlineBtn">＋ Новый плейлист</button>
-  </div>
-</div>
-
-<!-- ОЧЕРЕДЬ -->
-<div class="modal-sheet sheet-full" id="queueSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-  <div class="modal-head modal-head-centered">
-        <span aria-hidden="true"></span>
-        <h3>Очередь</h3>
-        <button class="done-btn" data-close-modal="queueSheet">Готово</button>
+  <!-- 5. О приложении и статистика -->
+  <div class="settings-group-label">О приложении</div>
+  <div class="settings-card">
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V9M12 19V5M19 19v-8"/></svg></span>
+        <span>Всего прослушиваний</span>
       </div>
-  </div>
-  <div class="sheet-body">
-  <div class="queue-toggles">
-    <button class="q-pill" id="qShufflePill"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>Перемешать</span></button>
-    <button class="q-pill" id="qRepeatPill"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Повтор</span></button>
-  </div>
-  <div class="hig-section-title">В очереди</div>
-  <div id="queueList" class="group-card queue-list-pad"></div>
-
-  </div>
-</div>
-
-<!-- ТЕКСТ ПЕСНИ -->
-<div class="modal-sheet sheet-full" id="lyricsSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-  <div class="modal-head modal-head-centered">
-        <span aria-hidden="true"></span>
-        <h3>Текст</h3>
-        <button class="done-btn" data-close-modal="lyricsSheet">Готово</button>
+      <span class="row-val" id="sStatPlaysVal">0</span>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#ff375f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg></span>
+        <span>Любимый артист</span>
       </div>
+      <span class="row-val" id="sStatArtistVal">—</span>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg></span>
+        <span>Версия</span>
+      </div>
+      <span class="row-val">14.0 Liquid Glass</span>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01"/></svg></span>
+        <span>Сеть</span>
+      </div>
+      <span class="row-val" id="sNetStatusVal">Онлайн</span>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 21 8 21 16 12 21 3 16 3 8"/></svg></span>
+        <span>Движок</span>
+      </div>
+      <span class="row-val">WebGL2 HQ</span>
+    </div>
   </div>
-  <div class="sheet-body">
-  <div class="lyrics-toolbar">
-    <button class="lyrics-stamp-pill" id="lyricsStampBtn">+ Тайминг</button>
-  </div>
-  <div id="lyricsBody" class="lyrics-container"></div>
-
   </div>
 </div>
 
-<!-- СОЗДАТЬ ПЛЕЙЛИСТ -->
-<div class="modal-sheet sheet-compact" id="createPlSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-    <div class="modal-head modal-head-centered">
-      <button class="cancel-btn" data-close-modal="createPlSheet">Отмена</button>
-      <h3>Новый плейлист</h3>
-      <button class="done-btn" id="createPlSaveBtn">Создать</button>
-    </div>
-  </div>
-  <div class="sheet-body">
-    <div class="hig-section-title">Название</div>
-    <div class="group-card sheet-field-card">
-      <input class="field" id="createPlInput" placeholder="Название плейлиста" autocomplete="off">
-    </div>
-  </div>
-</div>
-
-<!-- ДЕЙСТВИЯ С ПЛЕЙЛИСТОМ -->
-<div class="modal-sheet sheet-compact" id="plActionSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-    <div class="modal-head modal-head-centered">
-      <button class="cancel-btn" data-close-modal="plActionSheet">Отмена</button>
-      <h3>Плейлист</h3>
-      <button class="done-btn" id="plRenameSaveBtn">Готово</button>
-    </div>
-  </div>
-  <div class="sheet-body">
-    <div class="hig-section-title">Название</div>
-    <div class="group-card sheet-field-card">
-      <input class="field" id="plRenameInput" placeholder="Название плейлиста" autocomplete="off">
-    </div>
-    <div class="sheet-action-spacer">
-      <button class="danger-btn" id="plDeleteBtn">Удалить плейлист</button>
+<!-- Create Playlist / Category Liquid Glass Modal -->
+<div class="pl-modal-overlay" id="plModalOverlay" aria-hidden="true">
+  <div class="pl-modal-card" id="plModalCard" role="dialog" aria-modal="true" aria-labelledby="plModalTitle">
+    <div class="pl-modal-title" id="plModalTitle">Новый плейлист</div>
+    <div class="pl-modal-sub" id="plModalSub">Придумай название для подборки</div>
+    <input type="text" class="pl-modal-input" id="plModalInput" maxlength="60" placeholder="Название плейлиста" autocomplete="off">
+    <div class="pl-modal-err" id="plModalErr"></div>
+    <div class="pl-modal-actions">
+      <button type="button" class="pl-modal-btn cancel" id="plModalCancel"><span>Отмена</span></button>
+      <button type="button" class="pl-modal-btn primary" id="plModalCreate"><span>Создать</span></button>
     </div>
   </div>
 </div>
 
-<!-- ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ -->
-<div class="modal-sheet sheet-compact" id="confirmSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-    <div class="modal-head modal-head-centered">
-      <button class="cancel-btn" data-close-modal="confirmSheet">Отмена</button>
-      <h3>Удаление</h3>
-      <span aria-hidden="true"></span>
+<!-- Track Picker Glass Modal for Playlist -->
+<div class="pl-modal-overlay" id="plPickerOverlay" aria-hidden="true">
+  <div class="pl-modal-card" id="plPickerCard" role="dialog" aria-modal="true" aria-labelledby="plPickerTitle" style="max-width:360px">
+    <div class="pl-modal-title" id="plPickerTitle">Добавить треки</div>
+    <div class="pl-modal-sub" id="plPickerSub">Выбери треки для плейлиста</div>
+    <div class="pl-picker-search-wrap" id="plPickerSearchWrap">
+      <svg class="pl-picker-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+      <input type="search" class="pl-picker-search" id="plPickerSearch" placeholder="Артисты и песни" autocomplete="off">
     </div>
-  </div>
-  <div class="sheet-body">
-    <div class="group-card confirm-card-box">
-      <p id="confirmSheetMsg" class="confirm-msg"></p>
-    </div>
-    <div class="sheet-action-spacer">
-      <button class="danger-btn" id="confirmSheetOkBtn">Удалить</button>
+    <div class="pl-picker-list" id="plPickerList"></div>
+    <div class="pl-modal-actions" style="grid-template-columns:1fr">
+      <button type="button" class="pl-modal-btn primary" id="plPickerDone"><span>Готово</span></button>
     </div>
   </div>
 </div>
 
-<!-- ЭКВАЛАЙЗЕР -->
-<div class="modal-sheet sheet-compact" id="eqSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-    <div class="modal-head modal-head-centered">
-      <span aria-hidden="true"></span>
-      <h3>Эквалайзер</h3>
-      <button class="done-btn" data-close-modal="eqSheet">Готово</button>
-    </div>
-  </div>
-  <div class="sheet-body">
-    <div class="hig-section-title">Пресеты</div>
-    <div class="group-card">
-      <button class="group-row" data-eq="flat"><span class="eq-label">Стандарт</span><span class="eq-check">✓</span></button>
-      <button class="group-row" data-eq="bass"><span class="eq-label">Бас +</span><span class="eq-check">✓</span></button>
-      <button class="group-row" data-eq="vocal"><span class="eq-label">Вокал</span><span class="eq-check">✓</span></button>
-      <button class="group-row" data-eq="night"><span class="eq-label">Ночь</span><span class="eq-check">✓</span></button>
-    </div>
-    <div class="hig-footer-note">Работает через Web Audio API на локальных треках.</div>
+<!-- Playlist Folder Long-Press Glass Context Menu -->
+<div class="lg-pop-overlay" id="plCtxOverlay" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.34);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)">
+  <div class="lg-pop-menu" id="plCtxMenu" role="menu" aria-label="Действия с плейлистом" style="position:relative;top:auto;right:auto;width:min(84%,260px);transform-origin:center center">
+    <div class="lg-pop-label" id="plCtxTitle">Плейлист</div>
+    <button type="button" class="lg-pop-item" id="plCtxOpen" role="menuitem"><span>Открыть</span><span></span></button>
+    <button type="button" class="lg-pop-item" id="plCtxAdd" role="menuitem"><span>Добавить треки</span><span></span></button>
+    <button type="button" class="lg-pop-item" id="plCtxRename" role="menuitem"><span>Переименовать</span><span></span></button>
+    <div class="lg-pop-sep"></div>
+    <button type="button" class="lg-pop-item" id="plCtxDelete" role="menuitem" style="color:#ff453a"><span>Удалить плейлист</span><span></span></button>
   </div>
 </div>
 
-<!-- ТАЙМЕР СНА -->
-<div class="modal-sheet sheet-compact" id="sleepSheet">
-  <div class="sheet-chrome">
-    <div class="sheet-grabber" aria-hidden="true"></div>
-    <div class="modal-head modal-head-centered">
-      <span aria-hidden="true"></span>
-      <h3>Таймер сна</h3>
-      <button class="done-btn" data-close-modal="sleepSheet">Готово</button>
-    </div>
-  </div>
-  <div class="sheet-body">
-    <div class="hig-section-title">Остановить воспроизведение</div>
-    <div class="group-card">
-      <button class="group-row" data-sleep="0"><span>Выключить таймер</span></button>
-      <button class="group-row" data-sleep="15"><span>15 минут</span></button>
-      <button class="group-row" data-sleep="30"><span>30 минут</span></button>
-      <button class="group-row" data-sleep="45"><span>45 минут</span></button>
-      <button class="group-row" data-sleep="60"><span>60 минут</span></button>
-      <button class="group-row" data-sleep="track"><span>В конце этого трека</span></button>
+<!-- Delete Playlist Confirm Glass Modal -->
+<div class="pl-modal-overlay" id="plDeleteOverlay" aria-hidden="true">
+  <div class="pl-modal-card" id="plDeleteCard" role="dialog" aria-modal="true" aria-labelledby="plDeleteTitle">
+    <div class="pl-modal-title" id="plDeleteTitle">Удалить плейлист?</div>
+    <div class="pl-modal-sub" id="plDeleteSub">Сами треки останутся в медиатеке</div>
+    <div class="pl-modal-actions">
+      <button type="button" class="pl-modal-btn cancel" id="plDeleteCancel"><span>Отмена</span></button>
+      <button type="button" class="pl-modal-btn primary" id="plDeleteConfirm"><span>Удалить</span></button>
     </div>
   </div>
 </div>
 
-<div class="compress-banner" id="compressBanner">Сжатие…</div>
-<div class="toast" id="toast"></div>
+<!-- LibSub More Options Real WebGL Glass Popover (•••): View + Sort (Apple Music style) -->
+<div class="lg-pop-overlay" id="libMoreOverlay" aria-hidden="true">
+  <div class="lg-pop-menu" id="libMoreMenu" role="menu" aria-label="Вид и сортировка">
+    <button type="button" class="lg-pop-item has-icon" data-view="grid" role="menuitem">
+      <span class="lm-left">
+        <svg class="lm-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+        <span>Сетка</span>
+      </span>
+      <span class="lm-check">✓</span>
+    </button>
+    <button type="button" class="lg-pop-item has-icon" data-view="list" role="menuitem">
+      <span class="lm-left">
+        <svg class="lm-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+        <span>Список</span>
+      </span>
+      <span class="lm-check">✓</span>
+    </button>
+    <div class="lg-pop-sep"></div>
+    <button type="button" class="lg-pop-item" data-sort="title" role="menuitem">
+      <span>Название<span class="lm-sub" id="sortSubTitle"></span></span>
+      <span class="lm-check">✓</span>
+    </button>
+    <button type="button" class="lg-pop-item" data-sort="date" role="menuitem">
+      <span>Дата добавления<span class="lm-sub" id="sortSubDate"></span></span>
+      <span class="lm-check">✓</span>
+    </button>
+    <button type="button" class="lg-pop-item" data-sort="artist" role="menuitem">
+      <span>Артист<span class="lm-sub" id="sortSubArtist"></span></span>
+      <span class="lm-check">✓</span>
+    </button>
+    <button type="button" class="lg-pop-item" data-sort="year" role="menuitem">
+      <span>Год<span class="lm-sub" id="sortSubYear"></span></span>
+      <span class="lm-check">✓</span>
+    </button>
+    <div id="plOpenMoreActions" style="display:none">
+      <div class="lg-pop-sep"></div>
+      <button type="button" class="lg-pop-item" id="pmAddTracks" role="menuitem"><span>Добавить треки</span><span></span></button>
+      <button type="button" class="lg-pop-item" id="pmRenamePl" role="menuitem"><span>Переименовать</span><span></span></button>
+      <button type="button" class="lg-pop-item" id="pmDeletePl" role="menuitem" style="color:#ff453a"><span>Удалить плейлист</span><span></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- LibSub Filter Real WebGL Glass Popover (≡): Filter ONLY (Apple Music style) -->
+<div class="lg-pop-overlay" id="libFilterOverlay" aria-hidden="true">
+  <div class="lg-pop-menu pop-filter" id="libFilterMenu" role="menu" aria-label="Фильтр">
+    <div id="libFilterItems"></div>
+  </div>
+</div>
+
+<!-- LibSub Context-Aware Add Popover (+) -->
+<div class="lg-pop-overlay" id="libAddOverlay" aria-hidden="true">
+  <div class="lg-pop-menu pop-add" id="libAddMenu" role="menu" aria-label="Добавить">
+    <div class="lg-pop-label" id="libAddLabel">Действия</div>
+    <div id="libAddItems"></div>
+  </div>
+</div>
+
 <audio id="audio" preload="metadata"></audio>
 
-<script src="app.js?v=13.8" defer></script>
+<!-- Bottom Floating Glass Tab Bar (native Lab centering + TabsMotion) -->
+<div class="tabbar-dock">
+  <div id="tabBar">
+    <button type="button" class="tabbtn active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2L3 10.6V20a1 1 0 001 1h5.5v-5.5h5V21H20a1 1 0 001-1v-9.4L12 3.2z"/></svg>
+      <span>Главная</span>
+    </button>
+    <button type="button" class="tabbtn" data-tab="library">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4V6zm2 4h12v2H6v-2zm-2 4h16v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6z"/></svg>
+      <span>Медиатека</span>
+    </button>
+    <button type="button" class="tabbtn" data-tab="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+      <span>Поиск</span>
+    </button>
+  </div>
+</div>
+
+<script src="./glass-engine.js"></script>
+<div class="ctx-overlay" id="ctxOverlay" role="dialog" aria-modal="true" aria-label="Меню трека">
+  <button type="button" class="ctx-close-orb" id="ctxCloseBtn" aria-label="Закрыть">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="ctx-stack" id="ctxStack">
+    <div class="ctx-preview">
+      <div class="ctx-preview-art" id="ctxArt"></div>
+      <div class="ctx-preview-meta">
+        <div class="ctx-preview-title" id="ctxTitle">—</div>
+        <div class="ctx-preview-sub" id="ctxSub">—</div>
+      </div>
+    </div>
+    <div class="ctx-menu">
+      <button type="button" class="ctx-item" id="ctxPlayNext">
+        <span>Воспроизвести следующим</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/></svg>
+      </button>
+      <button type="button" class="ctx-item" id="ctxFav">
+        <span id="ctxFavLabel">В избранное</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6l-1.45-1.32C5.4 14.66 2 11.58 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0116.5 2.3C19.58 2.3 22 4.72 22 7.8c0 3.78-3.4 6.86-8.55 11.49L12 20.6z"/></svg>
+      </button>
+      <button type="button" class="ctx-item" id="ctxEdit">
+        <span>Редактировать</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
+      <button type="button" class="ctx-item" id="ctxShare">
+        <span>Поделиться</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </button>
+      <button type="button" class="ctx-item danger" id="ctxDelete">
+        <span>Удалить с устройства</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+
+
 
 </body>
 </html>
